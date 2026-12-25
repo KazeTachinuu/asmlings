@@ -6,15 +6,16 @@ set -e
 EXERCISES_DIR="exercises"
 EXPECTED_DIR="expected"
 HINTS_DIR="hints"
-TMP_DIR="/tmp/asmlings_reorder_$$"
+SOLUTIONS_DIR="solutions"
 
 show() {
     echo "=== Current Exercise Order ==="
-    for f in $(ls -1 "$EXERCISES_DIR"/*.s 2>/dev/null | sort -V); do
+    for f in "$EXERCISES_DIR"/*.s; do
         num=$(basename "$f" | cut -d_ -f1)
         name=$(basename "$f" .s | cut -d_ -f2-)
         expected=""
-        [ -f "$EXPECTED_DIR/$num.txt" ] && expected=$(head -1 "$EXPECTED_DIR/$num.txt")
+        [ -f "$EXPECTED_DIR/$num.txt" ] && \
+            expected=$(head -1 "$EXPECTED_DIR/$num.txt")
         printf "%s: %-20s %s\n" "$num" "$name" "$expected"
     done
 }
@@ -27,36 +28,46 @@ apply_order() {
         exit 1
     fi
 
-    mkdir -p "$TMP_DIR"/{exercises,expected,hints}
+    # An exercise missing from the list would be deleted
+    local problems
+    problems=$(diff <(grep -vE '^(#|$)' "$orderfile" | sort) \
+        <(basename -s .s "$EXERCISES_DIR"/*.s | cut -d_ -f2- | sort)) || {
+        echo "Error: $orderfile must name each exercise once. Nothing changed."
+        echo "$problems" | sed -n \
+            's/^< /  no such exercise, or named twice: /p; s/^> /  missing: /p'
+        exit 1
+    }
 
-    # Backup README.md if it exists
-    [ -f "$EXPECTED_DIR/README.md" ] && cp "$EXPECTED_DIR/README.md" "$TMP_DIR/"
+    TMP_DIR=$(mktemp -d)
+    trap 'rm -rf "$TMP_DIR"' EXIT
+    mkdir "$TMP_DIR"/{exercises,expected,hints,solutions}
 
     local n=1
     while IFS= read -r name || [ -n "$name" ]; do
         # Skip empty lines and comments
         [[ -z "$name" || "$name" =~ ^# ]] && continue
 
-        local new=$(printf "%02d" $n)
+        local new old oldfile
+        new=$(printf "%02d" $n)
 
         # Find the current file with this name
-        local oldfile=$(ls "$EXERCISES_DIR"/*_${name}.s 2>/dev/null | head -1)
+        oldfile=$(compgen -G "$EXERCISES_DIR/[0-9][0-9]_${name}.s" | head -1)
 
-        if [ -z "$oldfile" ]; then
-            echo "Warning: Exercise '$name' not found, skipping"
-            continue
+        old=$(basename "$oldfile" | cut -d_ -f1)
+
+        # Copy with the new number, also in the title and in its own path
+        local renumber="s/^# Exercise [0-9]*:/# Exercise $new:/
+            s#exercises/${old}_$name#exercises/${new}_$name#g"
+        sed "$renumber" "$oldfile" > "$TMP_DIR/exercises/${new}_${name}.s"
+
+        [ -f "$EXPECTED_DIR/$old.txt" ] && \
+            cp "$EXPECTED_DIR/$old.txt" "$TMP_DIR/expected/$new.txt"
+        if [ -f "$SOLUTIONS_DIR/${old}_${name}.s" ]; then
+            sed "$renumber" "$SOLUTIONS_DIR/${old}_${name}.s" \
+                > "$TMP_DIR/solutions/${new}_${name}.s"
         fi
-
-        local old=$(basename "$oldfile" | cut -d_ -f1)
-
-        # Copy to temp with new number
-        cp "$oldfile" "$TMP_DIR/exercises/${new}_${name}.s"
-
-        # Update exercise number in file header
-        sed -i "s/^# Exercise [0-9]*:/# Exercise $new:/" "$TMP_DIR/exercises/${new}_${name}.s"
-
-        [ -f "$EXPECTED_DIR/$old.txt" ] && cp "$EXPECTED_DIR/$old.txt" "$TMP_DIR/expected/$new.txt"
-        [ -f "$HINTS_DIR/$old.txt" ] && cp "$HINTS_DIR/$old.txt" "$TMP_DIR/hints/$new.txt"
+        [ -f "$HINTS_DIR/$old.txt" ] && \
+            sed "$renumber" "$HINTS_DIR/$old.txt" > "$TMP_DIR/hints/$new.txt"
 
         echo "$old -> $new: $name"
         n=$((n+1))
@@ -66,21 +77,20 @@ apply_order() {
     rm -f "$EXERCISES_DIR"/*.s
     rm -f "$EXPECTED_DIR"/*.txt
     rm -f "$HINTS_DIR"/*.txt
+    rm -f "$SOLUTIONS_DIR"/*.s
 
     cp "$TMP_DIR/exercises"/*.s "$EXERCISES_DIR/" 2>/dev/null || true
     cp "$TMP_DIR/expected"/*.txt "$EXPECTED_DIR/" 2>/dev/null || true
     cp "$TMP_DIR/hints"/*.txt "$HINTS_DIR/" 2>/dev/null || true
 
-    # Restore README.md
-    [ -f "$TMP_DIR/README.md" ] && cp "$TMP_DIR/README.md" "$EXPECTED_DIR/"
+    cp "$TMP_DIR/solutions"/*.s "$SOLUTIONS_DIR/" 2>/dev/null || true
 
-    rm -rf "$TMP_DIR"
     echo "Done! New order applied."
 }
 
 generate_order() {
     local outfile="${1:-order.txt}"
-    for f in $(ls -1 "$EXERCISES_DIR"/*.s 2>/dev/null | sort -V); do
+    for f in "$EXERCISES_DIR"/*.s; do
         basename "$f" .s | cut -d_ -f2-
     done > "$outfile"
     echo "Generated order file: $outfile"
@@ -93,7 +103,7 @@ case "$1" in
     apply)
         if [ -z "$2" ]; then
             echo "Usage: $0 apply <order-file>"
-            echo "Order file format: one exercise name per line (e.g., 'intro', 'exit_code')"
+            echo "Order file: one exercise name per line, such as exit_code"
             exit 1
         fi
         apply_order "$2"

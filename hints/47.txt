@@ -1,0 +1,39 @@
+You already know all the parts:
+argv[1], openat, read, write, and a loop around the last two.
+---
+The program has two parts:
+
+| once | open the file, and save the descriptor in %r12
+| loop | read, stop at 0, write what was read, start again
+
+The file name is at 16(%rsp).
+After each system call, one test is enough for both cases:
+
+  testq %rax, %rax
+  js failed
+  jz finished
+---
+Open the file:
+
+  movq $SYS_openat, %rax
+  movq $AT_FDCWD, %rdi
+  movq 16(%rsp), %rsi
+  movq $O_RDONLY, %rdx
+  syscall
+  testq %rax, %rax
+  js failed
+  movq %rax, %r12
+
+Start the loop with a read:
+
+  copy:
+      movq $SYS_read, %rax
+      movq %r12, %rdi
+      leaq buffer(%rip), %rsi
+      movq $SIZE, %rdx
+      syscall
+      testq %rax, %rax
+      js failed
+      jz finished
+
+Then write %rax bytes to the screen, and jump back to copy.

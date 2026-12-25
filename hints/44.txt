@@ -1,61 +1,20 @@
-════════════════════════════════════════
-file_write - Writing to a File
-════════════════════════════════════════
+Look at one byte. If it is 0, stop. If not, count it and move on.
+---
+cmpb compares a single byte.
+This compares the byte at the address in %rbx with 0:
 
-THE OPEN SYSCALL
+  cmpb $0, (%rbx)
 
-Syscall number: 2
+A loop with its test at the top has three parts:
 
-Arguments:
-  %rdi = pointer to filename (null-terminated)
-  %rsi = flags (577 = O_WRONLY | O_CREAT | O_TRUNC)
-  %rdx = mode (420 = 0644 permissions)
+| 1 | test, and leave if finished
+| 2 | do the work
+| 3 | always jump back to the top
+---
+Test, leave, count, move on, repeat:
 
-Returns: file descriptor in %rax
-
-
-THE SEQUENCE
-
-1. Open the file:
-   movq $2, %rax
-   leaq filename(%rip), %rdi
-   movq $577, %rsi
-   movq $420, %rdx
-   syscall
-
-2. Save the fd (it's in %rax now):
-   movq %rax, %r12
-
-3. Write to the file:
-   movq $1, %rax
-   movq %r12, %rdi         # fd we saved
-   leaq message(%rip), %rsi
-   movq $message_len, %rdx
-   syscall
-
-4. Close the file:
-   movq $3, %rax
-   movq %r12, %rdi
-   syscall
-
-5. Write same message to stdout:
-   movq $1, %rax
-   movq $1, %rdi           # stdout
-   leaq message(%rip), %rsi
-   movq $message_len, %rdx
-   syscall
-
-
-WHY 577?
-
-Flags are combined with bitwise OR:
-  O_WRONLY = 1 (write only)
-  O_CREAT  = 64 (create if missing)
-  O_TRUNC  = 512 (truncate if exists)
-  1 + 64 + 512 = 577
-
-
-WHY 420?
-
-0644 in octal = 420 in decimal
-Owner can read/write, others can read.
+  cmpb $0, (%rdi)
+  je .Lstrlen_done
+  incq %rax
+  incq %rdi
+  jmp .Lstrlen_loop

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220" role="img" aria-labelledby="syscall-fr-title syscall-fr-desc">
+<title id="syscall-fr-title">Un appel système</title>
+<desc id="syscall-fr-desc">Le programme remplit les registres et exécute syscall ; le noyau fait le travail et renvoie le résultat dans rax.</desc>
+<defs><style>
+.eb{font:700 13px 'Inter',sans-serif;letter-spacing:.06em;fill:#555e75}
+.nm{font:600 16px 'Inter',sans-serif;fill:#161b2e}
+.sb{font:500 13px 'Inter',sans-serif;fill:#555e75}
+.cd{font:600 15px 'JetBrains Mono',monospace;fill:#161b2e}
+.cs{font:500 13px 'JetBrains Mono',monospace;fill:#555e75}
+.in{fill:#161b2e}
+.ac{fill:#0b5cad}
+</style><marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555e75"/></marker><marker id="aa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker></defs>
+<rect width="800" height="220" rx="8" fill="#f5f7fb"/>
+<text x="32" y="40" class="eb" text-anchor="start">VOTRE PROGRAMME</text>
+<text x="504" y="40" class="eb" text-anchor="start">LE NOYAU LINUX</text>
+<line x1="296" y1="96" x2="502" y2="96" stroke="#0b5cad" stroke-width="1.4" marker-end="url(#aa)"/>
+<line x1="504" y1="156" x2="298" y2="156" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="400" y="80" class="cd ac" text-anchor="middle">syscall</text>
+<text x="400" y="140" class="sb" text-anchor="middle">résultat dans %rax</text>
+<rect x="32" y="56" width="264" height="132" rx="6" fill="#ffffff" stroke="#161b2e"/>
+<text x="56" y="86" class="cd" text-anchor="start">%rax</text>
+<text x="272" y="86" class="sb" text-anchor="end">numéro</text>
+<text x="56" y="114" class="cd" text-anchor="start">%rdi</text>
+<text x="272" y="114" class="sb" text-anchor="end">1er argument</text>
+<text x="56" y="142" class="cd" text-anchor="start">%rsi</text>
+<text x="272" y="142" class="sb" text-anchor="end">2e argument</text>
+<text x="56" y="170" class="cd" text-anchor="start">%rdx</text>
+<text x="272" y="170" class="sb" text-anchor="end">3e argument</text>
+<rect x="504" y="56" width="264" height="132" rx="6" fill="#e9ecf2" stroke="#555e75"/>
+<text x="636" y="117" class="nm" text-anchor="middle">Exécute l&#x27;appel</text>
+<text x="636" y="139" class="sb" text-anchor="middle">fichiers, écran, mémoire</text>
+</svg>

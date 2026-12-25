@@ -1,59 +1,12 @@
-════════════════════════════════════════
-LESSON 13: Bit Shifting
-════════════════════════════════════════
+What happens when you XOR a value with itself?
+---
+XOR gives a 1 where the bits are different.
+A value is never different from itself, so every bit becomes 0:
 
-SHIFT OPERATIONS
+| value | 0000 1011
+| same value | 0000 1011
+| result | 0000 0000
+---
+Use %edi for both operands. This also clears the upper half of %rdi:
 
-Shifting moves all bits left or right by N positions.
-
-
-LEFT SHIFT (SHL)
-
-  shlq $N, DEST   →   DEST = DEST << N
-
-Shifts bits LEFT, filling with zeros on the right.
-Each position left = multiply by 2.
-
-  shlq $1, %rax     # rax * 2
-  shlq $2, %rax     # rax * 4
-  shlq $3, %rax     # rax * 8
-
-Example: 5 << 3 = 5 * 8 = 40
-  00000101 << 3 = 00101000
-
-
-RIGHT SHIFT (SHR)
-
-  shrq $N, DEST   →   DEST = DEST >> N
-
-Shifts bits RIGHT, filling with zeros on the left.
-Each position right = divide by 2 (unsigned).
-
-  shrq $1, %rax     # rax / 2
-  shrq $2, %rax     # rax / 4
-
-
-WHY SHIFTING?
-
-Shifting is MUCH faster than multiplication/division!
-Compilers often convert "x * 8" to "x << 3".
-
-
-THE MATH
-
-  Left shift by N  = multiply by 2^N
-  Right shift by N = divide by 2^N (unsigned)
-
-  2^1 = 2
-  2^2 = 4
-  2^3 = 8
-  2^4 = 16
-
-
-YOUR TASK
-
-Calculate 5 * 8 using a left shift.
-
-8 = 2^3, so shifting left by 3 multiplies by 8.
-
-  shlq $???, %rdi
+  xorl %edi, %edi

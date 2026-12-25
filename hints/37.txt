@@ -1,19 +1,17 @@
-To call a C function like puts:
+After you make room on the stack,
+the free space is at the address in %rsp.
+---
+Parentheses change the meaning of movq, but leaq never reads memory:
 
-1. Set up the function properly:
-   main:
-       pushq %rbp
-       movq %rsp, %rbp
+| leaq (%rsp), %rdi | gives the address
+| movq (%rsp), %rdi | gives the value stored there
 
-2. Load the string address into %rdi:
-   leaq message(%rip), %rdi
+Give store_42 the address. Read the value after it returns.
+---
+Make room, pass the address, call, read, clean up:
 
-3. Call the function:
-   call puts
-
-4. Return 0:
-   xorq %rax, %rax
-   popq %rbp
-   ret
-
-Note: puts adds a newline automatically!
+  subq $8, %rsp
+  leaq (%rsp), %rdi
+  call store_42
+  movq (%rsp), %rdi
+  addq $8, %rsp

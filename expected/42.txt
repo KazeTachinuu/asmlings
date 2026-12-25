@@ -1,3 +1,5 @@
-# strlen: "Hello" has 5 characters
-T 1000
-X 5
+I Hello
+O Hello
+---
+I Another line\n
+O Another line\n

@@ -1,57 +1,16 @@
-════════════════════════════════════════
-LESSON 14: LEA - The Address Calculator
-════════════════════════════════════════
+8 is 2 x 2 x 2. How many times do you need to double?
+---
+Shifting left by one place doubles a number,
+just as adding a 0 at the end multiplies a decimal number by ten:
 
-WHAT IS LEA?
+| 00101 | 5
+| 01010 | 10, shifted once
+| 10100 | 20, shifted twice
 
-LEA = "Load Effective Address"
+To multiply %rbx by 4, shift it twice:
 
-It COMPUTES an address but DOESN'T access memory.
-Programmers abuse this for fast arithmetic!
+  shlq $2, %rbx
+---
+Doubling three times multiplies by 8:
 
-
-THE SYNTAX
-
-  leaq EXPRESSION, DEST
-
-The expression uses memory addressing syntax:
-  offset(base, index, scale)
-  = base + (index * scale) + offset
-
-Scale can only be 1, 2, 4, or 8.
-
-
-LEA FOR ARITHMETIC
-
-  leaq (%rdi, %rsi), %rax        # rax = rdi + rsi
-  leaq 1(%rdi), %rax             # rax = rdi + 1
-  leaq (%rdi, %rdi, 2), %rax     # rax = rdi + rdi*2 = rdi*3
-  leaq (%rdi, %rdi, 4), %rax     # rax = rdi + rdi*4 = rdi*5
-
-
-WHY USE LEA?
-
-1. Doesn't modify flags (add/sub do)
-2. Can compute in one instruction
-3. Result can go to any register (not just the source)
-
-
-MULTIPLY BY COMMON VALUES
-
-  *2:  leaq (%rdi, %rdi), %rax       # rdi + rdi
-  *3:  leaq (%rdi, %rdi, 2), %rax    # rdi + rdi*2
-  *4:  leaq (,%rdi, 4), %rax         # rdi*4
-  *5:  leaq (%rdi, %rdi, 4), %rax    # rdi + rdi*4
-  *8:  leaq (,%rdi, 8), %rax         # rdi*8
-  *9:  leaq (%rdi, %rdi, 8), %rax    # rdi + rdi*8
-
-
-YOUR TASK
-
-Multiply %rdi by 5 using LEA.
-
-x * 5 = x + x*4
-
-So: leaq (%rdi, %rdi, 4), DEST
-
-The result should end up in %rdi for the exit syscall.
+  shlq $3, %rdi

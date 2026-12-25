@@ -1,3 +1,4 @@
 #!/bin/bash
-# List exercises sorted by filename
-ls -1 exercises/*.s 2>/dev/null | sort
+# List exercises in order (the shell sorts them)
+shopt -s nullglob
+printf '%s\n' exercises/*.s

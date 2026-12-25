@@ -13,85 +13,39 @@ load_expected_file:
     push r15
     mov r12, rdi                    # save exercise path
 
-    # Initialize test variables
-    mov dword ptr [rip + test_exit_code], 0
+    # File-level settings, shared by every case
     mov byte ptr [rip + test_is_predict], 0
+    mov byte ptr [rip + test_use_gcc], 0
+    mov byte ptr [rip + test_c_file], 0
+    mov dword ptr [rip + test_timeout], DEFAULT_TIMEOUT
+
+    # Build "expected/NN.txt"
+    lea rsi, [rip + expected_dir]
+    call build_numbered_path
+
+    lea rdi, [rip + path_buf]
+    lea rsi, [rip + expected_buffer]
+    mov edx, EXPECTED_BUF_SIZE
+    call read_file
+    test rax, rax
+    jle .lef_not_found
+
+    # Parse lines
+    lea rbx, [rip + expected_buffer]
+
+.lef_parse_case:
+    mov qword ptr [rip + expected_next_case], 0
+    mov dword ptr [rip + test_exit_code], 0
     mov dword ptr [rip + test_predict_ans], 0
     mov qword ptr [rip + expected_out_len], 0
     mov qword ptr [rip + expected_in_len], 0
     mov qword ptr [rip + expected_err_len], 0
     mov dword ptr [rip + test_args_count], 0
-    # Initialize args buffer pointer (will be used during parsing)
     lea rax, [rip + test_args_buffer]
     mov [rip + test_args_buf_ptr], rax
-    # Initialize file directives
     mov byte ptr [rip + test_has_file], 0
+    mov byte ptr [rip + test_has_verify], 0
     mov byte ptr [rip + test_has_cleanup], 0
-    mov qword ptr [rip + test_file_len], 0
-    # Initialize gcc mode
-    mov byte ptr [rip + test_use_gcc], 0
-    # Initialize timeout (0 = no timeout)
-    mov dword ptr [rip + test_timeout], DEFAULT_TIMEOUT
-
-    # Extract exercise number from path
-    # Find the filename part (after last /)
-    mov rdi, r12
-    call get_filename_ptr
-    mov r13, rax                    # r13 = filename pointer
-
-    # Build expected path: "expected/XX.txt"
-    lea rdi, [rip + expected_path_buf]
-    lea rsi, [rip + expected_dir]
-    call str_copy
-
-    # Append first 2 chars of filename (exercise number)
-    lea rdi, [rip + expected_path_buf]
-    call str_len
-    lea rdi, [rip + expected_path_buf]
-    add rdi, rax
-    mov al, [r13]
-    mov [rdi], al
-    mov al, [r13 + 1]
-    mov [rdi + 1], al
-    mov byte ptr [rdi + 2], 0
-
-    # Append ".txt"
-    lea rdi, [rip + expected_path_buf]
-    lea rsi, [rip + ext_txt]
-    call str_append
-
-    # Open expected file
-    mov rax, SYS_OPEN
-    lea rdi, [rip + expected_path_buf]
-    xor esi, esi                    # O_RDONLY
-    xor edx, edx
-    syscall
-    test rax, rax
-    js .lef_not_found
-    mov r14, rax                    # r14 = fd
-
-    # Read file
-    mov rax, SYS_READ
-    mov rdi, r14
-    lea rsi, [rip + expected_buffer]
-    mov rdx, EXPECTED_BUF_SIZE - 1
-    syscall
-    mov r15, rax                    # r15 = bytes read
-
-    # Close file
-    mov rax, SYS_CLOSE
-    mov rdi, r14
-    syscall
-
-    test r15, r15
-    jle .lef_not_found
-
-    # Null terminate
-    lea rdi, [rip + expected_buffer]
-    mov byte ptr [rdi + r15], 0
-
-    # Parse lines
-    lea rbx, [rip + expected_buffer]
 
 .lef_parse_loop:
     # Check for end of buffer
@@ -104,6 +58,8 @@ load_expected_file:
     je .lef_next_line
     cmp al, 10                      # newline
     je .lef_skip_newline
+    cmp al, '-'
+    je .lef_case_end
     cmp al, 'X'
     je .lef_parse_exit
     cmp al, 'P'
@@ -118,6 +74,8 @@ load_expected_file:
     je .lef_parse_arg
     cmp al, 'F'
     je .lef_parse_file
+    cmp al, 'V'
+    je .lef_parse_verify
     cmp al, 'C'
     je .lef_parse_cleanup
     cmp al, 'G'
@@ -129,6 +87,17 @@ load_expected_file:
 .lef_skip_newline:
     inc rbx
     jmp .lef_parse_loop
+
+.lef_case_end:
+    # "---": the rest of the file is another case, for load_next_case
+    movzx eax, byte ptr [rbx]
+    test al, al
+    jz .lef_done
+    inc rbx
+    cmp al, 10
+    jne .lef_case_end
+    mov [rip + expected_next_case], rbx
+    jmp .lef_done
 
 .lef_parse_exit:
     # Format: "X 42"
@@ -176,7 +145,7 @@ load_expected_file:
     # Get current buffer position and args count
     mov rdi, [rip + test_args_buf_ptr]
     mov eax, [rip + test_args_count]
-    cmp eax, 7                      # max 8 args (stored in 64 bytes = 8 ptrs)
+    cmp eax, 8                      # test_args_ptrs is full
     jge .lef_next_line              # too many args, skip
     # Store pointer to this arg
     lea rcx, [rip + test_args_ptrs]
@@ -202,64 +171,20 @@ load_expected_file:
 
 .lef_parse_file:
     # Format: "F filename:content"
-    mov byte ptr [rip + test_has_file], 1
-    add rbx, 2                      # skip "F "
-    # Copy filename until ':'
     lea rdi, [rip + test_file_path]
-.lef_copy_filename:
-    movzx eax, byte ptr [rbx]
-    cmp al, ':'
-    je .lef_filename_done
-    cmp al, 10
-    je .lef_next_line               # malformed, skip
-    cmp al, 0
-    je .lef_next_line
-    mov [rdi], al
-    inc rdi
-    inc rbx
-    jmp .lef_copy_filename
-.lef_filename_done:
-    mov byte ptr [rdi], 0           # null terminate filename
-    inc rbx                         # skip ':'
-    # Copy content until newline
-    lea rdi, [rip + test_file_content]
-    xor r12d, r12d                  # length counter
-.lef_copy_content:
-    movzx eax, byte ptr [rbx]
-    cmp al, 10
-    je .lef_content_done
-    cmp al, 0
-    je .lef_content_done
-    cmp r12d, 1023
-    jge .lef_content_done
-    # Check for escape sequences
-    cmp al, '\\'
-    jne .lef_store_char
-    # Check next char for escape
-    movzx ecx, byte ptr [rbx + 1]
-    cmp cl, 'n'
-    jne .lef_check_backslash
-    # \n -> newline
-    mov byte ptr [rdi + r12], 10
-    inc r12d
-    add rbx, 2
-    jmp .lef_copy_content
-.lef_check_backslash:
-    cmp cl, '\\'
-    jne .lef_store_char
-    # \\ -> single backslash
-    mov byte ptr [rdi + r12], '\\'
-    inc r12d
-    add rbx, 2
-    jmp .lef_copy_content
-.lef_store_char:
-    mov [rdi + r12], al
-    inc r12d
-    inc rbx
-    jmp .lef_copy_content
-.lef_content_done:
-    mov byte ptr [rdi + r12], 0
+    lea rsi, [rip + test_file_content]
+    call parse_path_content
     mov [rip + test_file_len], r12
+    mov [rip + test_has_file], al
+    jmp .lef_next_line
+
+.lef_parse_verify:
+    # Format: "V filename:content"
+    lea rdi, [rip + verify_path]
+    lea rsi, [rip + verify_content]
+    call parse_path_content
+    mov [rip + verify_len], r12
+    mov [rip + test_has_verify], al
     jmp .lef_next_line
 
 .lef_parse_cleanup:
@@ -341,6 +266,51 @@ load_expected_file:
     pop r13
     pop r12
     pop rbx
+    ret
+
+# Move on to the next case of the loaded expected file
+# Returns: 1 if there was one, 0 if not
+load_next_case:
+    push rbx
+    push r12
+    push r13
+    push r14
+    push r15
+    mov rbx, [rip + expected_next_case]
+    test rbx, rbx
+    jnz .lef_parse_case
+    xor eax, eax
+    jmp .lef_return
+
+# Parse " path:content" at rbx + 2
+# rdi = path buffer, rsi = content buffer
+# Returns: al = 1 if well formed, content length in r12
+parse_path_content:
+    push rsi
+    xor r12d, r12d
+    add rbx, 2
+.ppc_path:
+    movzx eax, byte ptr [rbx]
+    cmp al, ':'
+    je .ppc_content
+    cmp al, 10
+    je .ppc_malformed
+    test al, al
+    jz .ppc_malformed
+    mov [rdi], al
+    inc rdi
+    inc rbx
+    jmp .ppc_path
+.ppc_content:
+    mov byte ptr [rdi], 0
+    inc rbx
+    pop rdi
+    call parse_escaped_content
+    mov eax, 1
+    ret
+.ppc_malformed:
+    pop rsi
+    xor eax, eax
     ret
 
 # Parse escaped content from rbx to buffer at rdi

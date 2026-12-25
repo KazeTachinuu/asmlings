@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 268" role="img" aria-labelledby="call-ret-fr-title call-ret-fr-desc">
+<title id="call-ret-fr-title">Appel et retour</title>
+<desc id="call-ret-fr-desc">call empile l&#x27;adresse de l&#x27;instruction suivante et saute à la fonction ; ret dépile cette adresse et y retourne.</desc>
+<defs><style>
+.eb{font:700 13px 'Inter',sans-serif;letter-spacing:.06em;fill:#555e75}
+.nm{font:600 16px 'Inter',sans-serif;fill:#161b2e}
+.sb{font:500 13px 'Inter',sans-serif;fill:#555e75}
+.cd{font:600 15px 'JetBrains Mono',monospace;fill:#161b2e}
+.cs{font:500 13px 'JetBrains Mono',monospace;fill:#555e75}
+.in{fill:#161b2e}
+.ac{fill:#0b5cad}
+</style><marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555e75"/></marker><marker id="aa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker></defs>
+<rect width="800" height="268" rx="8" fill="#f5f7fb"/>
+<text x="32" y="40" class="eb" text-anchor="start">L&#x27;APPELANT</text>
+<text x="504" y="40" class="eb" text-anchor="start">LA FONCTION</text>
+<line x1="296" y1="80" x2="502" y2="80" stroke="#0b5cad" stroke-width="1.4" marker-end="url(#aa)"/>
+<line x1="504" y1="212" x2="298" y2="212" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="400" y="64" class="sb ac" text-anchor="middle">1. empile, puis saute</text>
+<text x="400" y="196" class="sb" text-anchor="middle">2. dépile, et revient</text>
+<rect x="32" y="56" width="264" height="48" rx="6" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="164" y="85" class="cd" text-anchor="middle">call add</text>
+<rect x="32" y="188" width="264" height="48" rx="6" fill="#ffffff" stroke="#161b2e"/>
+<text x="164" y="217" class="cd" text-anchor="middle">movq %rax, %rdi</text>
+<text x="164" y="142" class="sb" text-anchor="middle">l&#x27;adresse empilée</text>
+<text x="164" y="160" class="sb" text-anchor="middle">est celle de cette ligne</text>
+<rect x="504" y="56" width="264" height="48" rx="6" fill="#ffffff" stroke="#161b2e"/>
+<text x="636" y="85" class="cd" text-anchor="middle">add:</text>
+<rect x="504" y="122" width="264" height="48" rx="6" fill="#ffffff" stroke="#161b2e"/>
+<text x="636" y="151" class="cd" text-anchor="middle">leaq (%rdi, %rsi), %rax</text>
+<rect x="504" y="188" width="264" height="48" rx="6" fill="#ffffff" stroke="#161b2e"/>
+<text x="636" y="217" class="cd" text-anchor="middle">ret</text>
+</svg>

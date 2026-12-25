@@ -1,4 +1,7 @@
-# greet: print "Hello, <name>"
-A World
-O Hello, World
-X 0
+# argc = arguments + 1 (the program name)
+A one
+A two
+A three
+X 4
+---
+X 1

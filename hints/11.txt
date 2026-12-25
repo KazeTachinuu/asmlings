@@ -1,47 +1,17 @@
-════════════════════════════════════════
-LESSON 11: Bitwise OR - Combining Values
-════════════════════════════════════════
+Which mask has only its lowest 4 bits set?
+---
+AND keeps a bit only where the mask has a 1:
 
-OR OPERATION
+| value | 1010 1011
+| mask | 0000 1111
+| result | 0000 1011
 
-  orq SOURCE, DEST   →   DEST = DEST | SOURCE
+One hexadecimal digit is exactly 4 bits,
+which makes masks easy to write:
 
-OR produces 1 if EITHER bit is 1:
+| 0x0F | keeps one digit
+| 0xFF | keeps two digits
+---
+Apply the mask to %rdi:
 
-  1 OR 1 = 1
-  1 OR 0 = 1
-  0 OR 1 = 1
-  0 OR 0 = 0
-
-
-USES OF OR
-
-1. Combining values:
-   0x30 = 0011 0000
-   0x05 = 0000 0101
-   OR   = 0011 0101 = 0x35
-
-2. Setting specific bits:
-   value | 0x80 sets the high bit of a byte
-
-3. Combining flags:
-   O_WRONLY | O_CREAT = open for write + create if needed
-
-
-THE PROBLEM
-
-You have:
-  %rdi = 0x30 = 48 decimal
-  %rsi = 0x05 = 5 decimal
-
-Combine them with OR to get:
-  0x35 = 53 decimal
-
-
-YOUR TASK
-
-Use OR to combine %rsi into %rdi.
-
-  orq SOURCE, DEST
-
-Which is source? Which is destination?
+  andq $0x0F, %rdi

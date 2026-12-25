@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>name</key><string>Assembly 101</string>
+<key>settings</key><array>
+<dict><key>settings</key><dict><key>foreground</key><string>#161b2e</string></dict></dict>
+<dict><key>name</key><string>Instructions</string><key>scope</key><string>keyword.mnemonic, keyword.control, storage, keyword.other</string><key>settings</key><dict><key>foreground</key><string>#0b5cad</string><key>fontStyle</key><string>bold</string></dict></dict>
+<dict><key>name</key><string>Directives</string><key>scope</key><string>keyword.directive</string><key>settings</key><dict><key>foreground</key><string>#555e75</string></dict></dict>
+<dict><key>name</key><string>Registers</string><key>scope</key><string>variable.register</string><key>settings</key><dict><key>foreground</key><string>#6b3fa0</string></dict></dict>
+<dict><key>name</key><string>Numbers</string><key>scope</key><string>constant.numeric</string><key>settings</key><dict><key>foreground</key><string>#b4541a</string></dict></dict>
+<dict><key>name</key><string>Strings</string><key>scope</key><string>string</string><key>settings</key><dict><key>foreground</key><string>#1d7a4f</string></dict></dict>
+<dict><key>name</key><string>Labels</string><key>scope</key><string>entity.name.label, entity.name.function</string><key>settings</key><dict><key>foreground</key><string>#161b2e</string><key>fontStyle</key><string>bold</string></dict></dict>
+<dict><key>name</key><string>Comments</string><key>scope</key><string>comment</string><key>settings</key><dict><key>foreground</key><string>#555e75</string><key>fontStyle</key><string>italic</string></dict></dict>
+</array></dict></plist>

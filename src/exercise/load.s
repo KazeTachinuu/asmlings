@@ -38,6 +38,10 @@ load_exercises:
     mov edi, [rsp + 4]
     syscall
 
+    # Outside the asmlings folder, bash would complain about the script
+    mov rax, SYS_CLOSE
+    mov edi, 2
+    syscall
     sub rsp, 32
     lea rax, [rip + cmd_bash]
     mov [rsp], rax

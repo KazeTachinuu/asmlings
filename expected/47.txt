@@ -1,0 +1,13 @@
+F test.txt:File content here
+A test.txt
+O File content here
+C test.txt
+---
+F other.txt:Two\nlines\n
+A other.txt
+O Two\nlines\n
+C other.txt
+---
+# A missing file: exit code 1
+A missing.txt
+X 1

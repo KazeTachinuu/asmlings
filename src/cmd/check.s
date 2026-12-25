@@ -1,51 +1,31 @@
 .section .text
 
-# Check command - check status of a specific exercise
+# Check command - check a specific exercise
 # rdi = argc, rsi = argv
+# Returns: exit status, 0 if the exercise passes
 cmd_check:
     push rbx
-    push r12
-    push r13
-    mov rbx, rdi                    # argc
-    mov r13, rsi                    # argv
-
-    cmp rbx, 3
-    jl .chk_usage
-
-    call load_exercises
-
-    mov rdi, [r13 + 16]             # argv[2]
-    call find_exercise
+    lea rdx, [rip + msg_check_usage]
+    call exercise_from_args
     test rax, rax
-    jz .chk_not_found
+    jz .chk_fail
+    mov rbx, rax
 
-    mov r12, rax
-
-    # Print checking header
-    mov rdi, r12
-    call print_checking_header
-
-    # Check exercise
-    mov rdi, r12
+    mov rdi, rbx
+    call print_header_alone
+    mov rdi, rbx
     call check_exercise
-
-    # Display result using shared helper
     mov edi, eax
+    mov rsi, rbx
     call print_result
-    jmp .chk_exit
-
-.chk_not_found:
-    lea rdi, [rip + color_red]
-    lea rsi, [rip + msg_not_found]
-    call print_colored
-    jmp .chk_exit
-
-.chk_usage:
-    lea rdi, [rip + msg_check_usage]
-    call print_str
-
-.chk_exit:
-    pop r13
-    pop r12
+    call print_newline
+    call remove_exe
+    cmp byte ptr [rbx + MAX_PATH], STATE_PASSED
+    jne .chk_fail
+    xor eax, eax
+    pop rbx
+    ret
+.chk_fail:
+    mov eax, 1
     pop rbx
     ret

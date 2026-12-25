@@ -3,12 +3,12 @@ asmlings
 asmlings.o
 *.o
 
-# Test binaries
-tests/test_asmlings
-
 # Temp files
-/tmp/
 *.tmp
+.asmlings_tmp_*
+
+# Made by ./asmlings reset
+*.bak
 
 # Editor files
 *~
@@ -21,7 +21,8 @@ tests/test_asmlings
 # IDE
 .vscode/
 .idea/
-*.sublime-*
+*.sublime-project
+*.sublime-workspace
 
 # OS
 .DS_Store

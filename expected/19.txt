@@ -1,1 +1,2 @@
-P 10
+# a - b: 20 - 10 once both are swapped
+X 10

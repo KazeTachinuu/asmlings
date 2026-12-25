@@ -1,71 +1,19 @@
-════════════════════════════════════════
-LESSON 35: Passing Addresses to Functions
-════════════════════════════════════════
+Save the register as you did before,
+but this time inside the function.
+---
+The calling convention splits the registers in two groups.
+A function must preserve the first, and may freely change the second:
 
-WHY PASS ADDRESSES?
+| preserve | %rbx %rbp %r12 %r13 %r14 %r15
+| free | %rax %rcx %rdx %rsi %rdi, %r8 to %r11
 
-Some functions need to WRITE data back to the caller.
-They can't do this through return values alone.
+To use one of the first group, save it at the start
+and restore it before ret.
+---
+At the start of the function:
 
-Example: scanf("%d", &x) - writes the parsed number to &x
+  pushq %rbx
 
+Just before ret:
 
-THE PATTERN
-
-  1. Allocate space on the stack
-  2. Get the address of that space
-  3. Pass the address to the function
-  4. Function writes to that address
-  5. Read the value back
-
-
-ALLOCATING STACK SPACE
-
-  subq $8, %rsp       # Allocate 8 bytes
-
-The stack grows DOWN, so we subtract to allocate.
-
-
-GETTING THE ADDRESS
-
-  leaq (%rsp), %rdi   # Load address of stack top into %rdi
-
-LEA (Load Effective Address) computes an address without
-dereferencing it.
-
-
-READING THE VALUE BACK
-
-  movq (%rsp), %rdi   # Read the value at that address
-
-
-CLEANING UP
-
-  addq $8, %rsp       # Deallocate the 8 bytes
-
-Always clean up what you allocate!
-
-
-COMPLETE EXAMPLE
-
-  subq $8, %rsp       # 1. Allocate space
-  leaq (%rsp), %rdi   # 2. Get address into first argument
-  call store_42       # 3. Function writes 42 to that address
-  movq (%rsp), %rdi   # 4. Read the value back
-  addq $8, %rsp       # 5. Clean up
-
-
-STACK ALIGNMENT
-
-On x86-64, the stack should be 16-byte aligned before a call.
-Since 'call' pushes 8 bytes, allocating 8 more keeps it aligned.
-
-
-YOUR TASK
-
-  1. subq $8, %rsp        - Allocate space
-  2. leaq (%rsp), %rdi    - Pass address to store_42
-  3. call store_42        - Let it write
-  4. movq (%rsp), %rdi    - Read the stored value
-  5. addq $8, %rsp        - Clean up
-  6. Exit with that value
+  popq %rbx

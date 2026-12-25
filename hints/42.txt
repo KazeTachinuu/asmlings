@@ -1,51 +1,16 @@
-════════════════════════════════════════
-strlen - String Length
-════════════════════════════════════════
+After read, move the byte count out of %rax before you set up write.
+---
+read leaves the count in %rax, but write needs it in %rdx,
+and needs its own number in %rax.
+So move the count first, then overwrite %rax.
 
-C STRINGS
+A system call only changes %rax, %rcx and %r11.
+Your other registers are safe.
+---
+Read as in the previous exercise, then write:
 
-Strings in C end with a null terminator (byte value 0).
-
-  "Hello" in memory: 'H' 'e' 'l' 'l' 'o' '\0'
-                      72  101 108 108 111  0
-
-The null terminator marks the end.
-
-
-THE ALGORITHM
-
-  length = 0
-  while (*ptr != 0):      # While byte at pointer is not null
-      length++            # Increment counter
-      ptr++               # Move to next byte
-  return length
-
-
-BYTE COMPARISON
-
-  cmpb $0, (%rdi)
-
-cmpb = compare BYTE (8-bit, not 64-bit!)
-(%rdi) = dereference: "the byte at address rdi"
-
-
-THE LOOP
-
-  strlen_loop:
-      cmpb $0, (%rdi)     # Is current byte null?
-      je strlen_done      # If yes, we're done
-      incq %rax           # length++
-      incq %rdi           # ptr++
-      jmp strlen_loop     # Check next byte
-
-  strlen_done:
-      ret                 # Return length in %rax
-
-
-YOUR TASK
-
-Complete the loop body:
-  1. Compare byte at (%rdi) with 0
-  2. Jump to strlen_done if equal
-  3. Increment %rax and %rdi
-  4. Jump back to strlen_loop
+  movq %rax, %rdx
+  movq $SYS_write, %rax
+  movq $STDOUT, %rdi
+  leaq buffer(%rip), %rsi
+  syscall

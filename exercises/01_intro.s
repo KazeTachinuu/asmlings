@@ -1,26 +1,32 @@
-# ======================================
-# Exercise 01: Your First Assembly Program
-# ======================================
+# ----------------------------------------------------------------------
+# Exercise 01: Your First Program
+# ----------------------------------------------------------------------
 #
-# Welcome! This program already works. Your job is to UNDERSTAND it.
+# This is a complete program. It asks Linux to do one thing: exit.
 #
-# Before removing the marker below, answer these questions to yourself:
-#   1. What does "movq $60, %rax" do?
-#   2. Why is the number 60 special?
-#   3. What register holds the exit code?
-#   4. What does "syscall" actually do?
+# %rax and %rdi are registers, small storage slots inside the CPU.
+# The program fills them, then calls Linux.
 #
-# If you can't answer these, read the hint: ./asmlings hint 01
+#     SYS_exit = 60           give the number 60 a name
+#     movq $SYS_exit, %rax    choose the service: exit
+#     movq $1, %rdi           choose the exit code
+#     syscall                 call Linux, which reads both registers
 #
-# ======================================
-
-
-# I AM NOT DONE
+# An exit code of 0 means success. Anything else means failure.
+#
+# TASK
+#
+# This program reports a failure. Make it report success, then save.
+#
+# ----------------------------------------------------------------------
 
 .global _start
+
+SYS_exit = 60
+
 .text
 
 _start:
-    movq $60, %rax          # syscall number
-    movq $0, %rdi           # first argument
-    syscall                 # invoke kernel
+    movq $SYS_exit, %rax
+    movq $1, %rdi
+    syscall

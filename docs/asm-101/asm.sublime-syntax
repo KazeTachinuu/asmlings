@@ -1,0 +1,29 @@
+%YAML 1.2
+---
+# x86-64 assembly for the GNU assembler. AT&T, with enough Intel for appendix A.
+name: GNU Assembly
+file_extensions: [asm]
+scope: source.asm
+contexts:
+  main:
+    - match: '#.*$'
+      scope: comment.line.asm
+    - match: '\$''\\?.'''
+      scope: string.quoted.asm
+    - match: '"'
+      push:
+        - meta_scope: string.quoted.asm
+        - match: '"'
+          pop: true
+    - match: '^\s*[\w.]+:'
+      scope: entity.name.label.asm
+    - match: '(?<![\w)])\.(global|text|section|data|rodata|bss|quad|long|byte|asciz|ascii|skip|intel_syntax)\b'
+      scope: keyword.directive.asm
+    - match: '%[a-z][a-z0-9]*\b(?!\()'
+      scope: variable.register.asm
+    - match: '\$?\b([re](ax|bx|cx|dx|si|di|sp|bp|ip))\b'
+      scope: variable.register.asm
+    - match: '\$?-?\b(0x[0-9a-fA-F]+|[0-9]+)\b|\$-?[0-9]+|\$\w+|\$\([^)]*\)'
+      scope: constant.numeric.asm
+    - match: '\b(mov(zb|sb|sl|zx)?[bwlq]?|(add|sub|imul|inc|dec|neg|idiv|div|and|or|xor|not|shl|shr|sar|lea|cmp|test|push|pop)[bwlq]|lea|cmp|test|cqto|call|ret|leave|syscall|movaps|j(mp|e|ne|l|le|g|ge|b|be|a|ae|z|nz|s|ns)|int(?= \$)|add(?= [xa]0))\b'
+      scope: keyword.mnemonic.asm

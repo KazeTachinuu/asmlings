@@ -1,44 +1,20 @@
-════════════════════════════════════════
-hello - Your First Output
-════════════════════════════════════════
+This function calls nothing, so it needs no stack frame.
+Build the product in %rax.
+---
+C follows the same calling convention:
 
-THE WRITE SYSCALL
+| %rdi | a
+| %rsi | b
+| %rdx | c
+| %rax | the result
 
-To write to the screen:
+The label must be exactly multiply3.
+If the exit code is 1, 2 or 3, that test in the C code failed.
+---
+Copy a, multiply by b, multiply by c:
 
-  movq $1, %rax         # syscall number (write = 1)
-  movq $1, %rdi         # file descriptor (stdout = 1)
-  movq $???, %rsi       # pointer to data
-  movq $???, %rdx       # number of bytes
-  syscall
-
-
-FILE DESCRIPTORS
-
-Every program starts with three open file descriptors:
-  0 = stdin  (keyboard input)
-  1 = stdout (screen output)
-  2 = stderr (error output)
-
-
-GETTING THE ADDRESS
-
-The message is defined in .rodata. To get its address:
-
-  leaq message(%rip), %rsi
-
-This loads the EFFECTIVE ADDRESS of 'message' into %rsi.
-
-
-THE LENGTH
-
-"Hello\n" is 6 bytes (5 letters + newline). Put 6 in %rdx.
-
-
-PUT IT TOGETHER
-
-Four instructions before syscall:
-  1. Set %rax to 1 (write syscall)
-  2. Set %rdi to 1 (stdout)
-  3. Load address of message into %rsi
-  4. Set %rdx to 6 (length including newline)
+  multiply3:
+      movq %rdi, %rax
+      imulq %rsi, %rax
+      imulq %rdx, %rax
+      ret

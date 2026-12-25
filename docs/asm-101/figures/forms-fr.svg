@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 288" role="img" aria-labelledby="forms-fr-title forms-fr-desc">
+<title id="forms-fr-title">Une ligne de C, trois formes</title>
+<desc id="forms-fr-desc">return a + b en C devient deux instructions assembleur, leaq et ret. Chacune devient quelques octets de code machine.</desc>
+<defs><style>
+.eb{font:700 13px 'Inter',sans-serif;letter-spacing:.06em;fill:#555e75}
+.nm{font:600 16px 'Inter',sans-serif;fill:#161b2e}
+.sb{font:500 13px 'Inter',sans-serif;fill:#555e75}
+.cd{font:600 15px 'JetBrains Mono',monospace;fill:#161b2e}
+.cs{font:500 13px 'JetBrains Mono',monospace;fill:#555e75}
+.in{fill:#161b2e}
+.ac{fill:#0b5cad}
+</style><marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555e75"/></marker><marker id="aa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker></defs>
+<rect width="800" height="288" rx="8" fill="#f5f7fb"/>
+<text x="32" y="44" class="nm" text-anchor="start">C</text>
+<text x="32" y="64" class="sb" text-anchor="start">vous l&#x27;écrivez</text>
+<text x="32" y="140" class="nm" text-anchor="start">Assembleur</text>
+<text x="32" y="160" class="sb" text-anchor="start">une ligne par instruction</text>
+<text x="32" y="236" class="nm" text-anchor="start">Code machine</text>
+<text x="32" y="256" class="sb" text-anchor="start">le processeur l&#x27;exécute</text>
+<rect x="232" y="24" width="536" height="48" rx="6" fill="#ffffff" stroke="#161b2e"/>
+<text x="500" y="53" class="cd" text-anchor="middle">return a + b;</text>
+<rect x="232" y="120" width="336" height="48" rx="6" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="400" y="149" class="cd" text-anchor="middle">leaq (%rdi, %rsi), %rax</text>
+<rect x="232" y="216" width="336" height="48" rx="6" fill="#e9ecf2" stroke="#555e75"/>
+<text x="400" y="245" class="cd" text-anchor="middle">48 8d 04 37</text>
+<line x1="400.0" y1="76" x2="400.0" y2="116" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="412" y="100" class="cs ac" text-anchor="start">gcc</text>
+<line x1="400.0" y1="172" x2="400.0" y2="212" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="412" y="196" class="cs ac" text-anchor="start">as</text>
+<rect x="584" y="120" width="184" height="48" rx="6" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="676" y="149" class="cd" text-anchor="middle">ret</text>
+<rect x="584" y="216" width="184" height="48" rx="6" fill="#e9ecf2" stroke="#555e75"/>
+<text x="676" y="245" class="cd" text-anchor="middle">c3</text>
+<line x1="676.0" y1="76" x2="676.0" y2="116" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="688" y="100" class="cs ac" text-anchor="start">gcc</text>
+<line x1="676.0" y1="172" x2="676.0" y2="212" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="688" y="196" class="cs ac" text-anchor="start">as</text>
+</svg>

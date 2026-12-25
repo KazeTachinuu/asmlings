@@ -1,25 +1,26 @@
-# ======================================
+# ----------------------------------------------------------------------
 # Exercise 02: Exit Codes
-# ======================================
+# ----------------------------------------------------------------------
 #
-# Exit codes tell the operating system if your program succeeded or failed.
+# When a program ends, it gives the system a number from 0 to 255:
+# its exit code. Other programs use it to know what happened.
 #
-# Convention:
-#   0     = success
-#   1-255 = various error conditions
+#     0           success
+#     1 to 255    an error, whose meaning is up to the program
 #
-# The shell command "echo $?" shows the last program's exit code.
+# TASK
 #
-# YOUR TASK: Make this program exit with code 42.
+# Make this program exit with code 42.
 #
-# ======================================
-
-# I AM NOT DONE
+# ----------------------------------------------------------------------
 
 .global _start
+
+SYS_exit = 60
+
 .text
 
 _start:
-    movq $60, %rax
-    movq $0, %rdi           # What should this value be?
+    movq $SYS_exit, %rax
+    movq $0, %rdi
     syscall

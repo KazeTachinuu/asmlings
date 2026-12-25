@@ -16,9 +16,25 @@ test_cleanup() {
     rm -rf "$TESTDIR"
 }
 
-# Run asmlings in test directory (stdin from /dev/null)
+# Run asmlings in test directory (stdin from /dev/null), whatever it returns
+# To test the exit status, use: run asmlings_status ...
 asmlings() {
-    (cd "$TESTDIR" && timeout 2 ./asmlings "$@" 2>&1) </dev/null
+    asmlings_status "$@" || true
+}
+
+asmlings_status() {
+    (cd "$TESTDIR" && timeout 5 ./asmlings "$@" 2>&1) </dev/null
+}
+
+# Write an exercise from the instructions given on stdin
+# Usage: write_exercise NUM <<< "movq \$60, %rax ..."
+write_exercise() {
+    { printf '.global _start\n.text\n_start:\n'; cat; } > "$TESTDIR/exercises/${1}_test.s"
+}
+
+# Set the content of an expected file
+expect() {
+    printf '%b' "$2" > "$TESTDIR/expected/${1}.txt"
 }
 
 # Load a test case from fixtures
@@ -53,14 +69,9 @@ load_fixtures() {
     done
 }
 
-# Add marker to exercise file
-add_marker() {
-    local num="${1:-01}"
-    local file="$TESTDIR/exercises/${num}_test.s"
-    local tmp=$(mktemp)
-    echo "# I AM NOT DONE" > "$tmp"
-    cat "$file" >> "$tmp"
-    mv "$tmp" "$file"
+# Make an exercise fail, as if the learner had not solved it yet
+unsolve() {
+    echo "X 99" > "$TESTDIR/expected/${1:-01}.txt"
 }
 
 # Set prediction in exercise file

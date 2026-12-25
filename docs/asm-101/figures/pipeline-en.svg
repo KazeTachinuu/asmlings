@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 144" role="img" aria-labelledby="pipeline-en-title pipeline-en-desc">
+<title id="pipeline-en-title">Building a program</title>
+<desc id="pipeline-en-desc">as turns hello.s into hello.o, ld turns it into the program hello, and running it creates a process.</desc>
+<defs><style>
+.eb{font:700 13px 'Inter',sans-serif;letter-spacing:.06em;fill:#555e75}
+.nm{font:600 16px 'Inter',sans-serif;fill:#161b2e}
+.sb{font:500 13px 'Inter',sans-serif;fill:#555e75}
+.cd{font:600 15px 'JetBrains Mono',monospace;fill:#161b2e}
+.cs{font:500 13px 'JetBrains Mono',monospace;fill:#555e75}
+.in{fill:#161b2e}
+.ac{fill:#0b5cad}
+</style><marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555e75"/></marker><marker id="aa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker></defs>
+<rect width="800" height="144" rx="8" fill="#f5f7fb"/>
+<line x1="168" y1="80" x2="230" y2="80" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="200" y="64" class="cs ac" text-anchor="middle">as</text>
+<line x1="368" y1="80" x2="430" y2="80" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="400" y="64" class="cs ac" text-anchor="middle">ld</text>
+<line x1="568" y1="80" x2="630" y2="80" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="600" y="64" class="cs ac" text-anchor="middle">./hello</text>
+<rect x="32" y="40" width="136" height="72" rx="6" fill="#ffffff" stroke="#161b2e"/>
+<text x="100" y="71" class="cd" text-anchor="middle">hello.s</text>
+<text x="100" y="93" class="sb" text-anchor="middle">your text</text>
+<rect x="232" y="40" width="136" height="72" rx="6" fill="#ffffff" stroke="#161b2e"/>
+<text x="300" y="71" class="cd" text-anchor="middle">hello.o</text>
+<text x="300" y="93" class="sb" text-anchor="middle">machine code</text>
+<rect x="432" y="40" width="136" height="72" rx="6" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="500" y="71" class="cd" text-anchor="middle">hello</text>
+<text x="500" y="93" class="sb" text-anchor="middle">a program</text>
+<rect x="632" y="40" width="136" height="72" rx="6" fill="#e9ecf2" stroke="#555e75"/>
+<text x="700" y="71" class="nm" text-anchor="middle">Process</text>
+<text x="700" y="93" class="sb" text-anchor="middle">running</text>
+</svg>

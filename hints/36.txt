@@ -1,9 +1,19 @@
-This is a "leaf function" - it doesn't call other functions,
-so you don't need a stack frame!
+The first local is at -8(%rbp), the second at -16(%rbp).
+---
+-8(%rbp) means "the memory 8 bytes below the address in %rbp".
+You can use it like a register.
 
-Steps:
-1. Multiply rdi by rsi, store in rax
-2. Multiply rax by rdx
-3. Return (rax already has the result)
+To write 1 to the first local:
 
-Remember: imulq can do rax = src * rax, or dst = src * dst
+  movq $1, -8(%rbp)
+
+To read it into %rax:
+
+  movq -8(%rbp), %rax
+---
+Write both locals, then read them back:
+
+  movq $10, -8(%rbp)
+  movq $20, -16(%rbp)
+  movq -8(%rbp), %rdi
+  addq -16(%rbp), %rdi

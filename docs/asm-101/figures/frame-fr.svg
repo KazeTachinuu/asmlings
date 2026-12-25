@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 352" role="img" aria-labelledby="frame-fr-title frame-fr-desc">
+<title id="frame-fr-title">Le cadre de pile</title>
+<desc id="frame-fr-desc">Des adresses hautes aux basses : les arguments 8 et 7, l&#x27;adresse de retour, le rbp sauvé que pointe rbp, et deux variables locales.</desc>
+<defs><style>
+.eb{font:700 13px 'Inter',sans-serif;letter-spacing:.06em;fill:#555e75}
+.nm{font:600 16px 'Inter',sans-serif;fill:#161b2e}
+.sb{font:500 13px 'Inter',sans-serif;fill:#555e75}
+.cd{font:600 15px 'JetBrains Mono',monospace;fill:#161b2e}
+.cs{font:500 13px 'JetBrains Mono',monospace;fill:#555e75}
+.in{fill:#161b2e}
+.ac{fill:#0b5cad}
+</style><marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555e75"/></marker><marker id="aa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker></defs>
+<rect width="800" height="352" rx="8" fill="#f5f7fb"/>
+<text x="32" y="36" class="eb" text-anchor="start">ADRESSES HAUTES</text>
+<text x="32" y="332" class="eb" text-anchor="start">ADRESSES BASSES</text>
+<rect x="232" y="44" width="236" height="44" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="350" y="71" class="nm" text-anchor="middle">8e argument</text>
+<text x="216" y="71" class="cs" text-anchor="end">24(%rbp)</text>
+<text x="484" y="71" class="sb" text-anchor="start">empilé par l&#x27;appelant</text>
+<rect x="232" y="88" width="236" height="44" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="350" y="115" class="nm" text-anchor="middle">7e argument</text>
+<text x="216" y="115" class="cs" text-anchor="end">16(%rbp)</text>
+<text x="484" y="115" class="sb" text-anchor="start">empilé par l&#x27;appelant</text>
+<rect x="232" y="132" width="236" height="44" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="350" y="159" class="nm" text-anchor="middle">adresse de retour</text>
+<text x="216" y="159" class="cs" text-anchor="end">8(%rbp)</text>
+<text x="484" y="159" class="sb" text-anchor="start">empilée par call</text>
+<rect x="232" y="176" width="236" height="44" rx="0" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="350" y="203" class="nm" text-anchor="middle">%rbp sauvé</text>
+<text x="216" y="203" class="cs" text-anchor="end">(%rbp)</text>
+<text x="484" y="203" class="sb ac" text-anchor="start">%rbp pointe ici</text>
+<rect x="232" y="220" width="236" height="44" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="350" y="247" class="nm" text-anchor="middle">1re variable</text>
+<text x="216" y="247" class="cs" text-anchor="end">-8(%rbp)</text>
+<text x="484" y="247" class="sb" text-anchor="start"></text>
+<rect x="232" y="264" width="236" height="44" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="350" y="291" class="nm" text-anchor="middle">2e variable</text>
+<text x="216" y="291" class="cs" text-anchor="end">-16(%rbp)</text>
+<text x="484" y="291" class="sb" text-anchor="start">%rsp pointe ici</text>
+</svg>

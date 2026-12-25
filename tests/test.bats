@@ -3,9 +3,7 @@
 
 load helpers
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# CLI - Basic command line interface
-# ═══════════════════════════════════════════════════════════════════════════════
+# CLI: Basic command line interface
 
 @test "cli: binary exists and is executable" {
     [[ -x ./asmlings ]]
@@ -43,15 +41,13 @@ load helpers
     assert_contains "$output" "USAGE"
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# LIST - Exercise listing
-# ═══════════════════════════════════════════════════════════════════════════════
+# LIST: Exercise listing
 
 @test "list: displays exercises" {
     test_setup
     load_fixtures "exit0:exit0:01" "exit0:exit0:02"
-    add_marker 01
-    add_marker 02
+    unsolve 01
+    unsolve 02
 
     out=$(asmlings list)
     assert_contains "$out" "01_test"
@@ -84,7 +80,7 @@ load helpers
 @test "list: shows progress count" {
     test_setup
     load_fixtures "exit0:exit0:01" "exit0:exit0:02"
-    add_marker 02
+    unsolve 02
 
     out=$(asmlings list)
     assert_contains "$out" "1/2"
@@ -92,21 +88,10 @@ load helpers
     test_cleanup
 }
 
-@test "list: shows progress percentage" {
-    test_setup
-    load_fixtures "exit0:exit0:01" "exit0:exit0:02"
-    add_marker 02
-
-    out=$(asmlings list)
-    assert_contains "$out" "50%"
-
-    test_cleanup
-}
-
 @test "list: marks current exercise with >" {
     test_setup
     load_fixture exit0 exit0
-    add_marker
+    unsolve
 
     out=$(asmlings list)
     assert_contains "$out" ">"
@@ -114,9 +99,7 @@ load helpers
     test_cleanup
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# X DIRECTIVE - Exit code validation
-# ═══════════════════════════════════════════════════════════════════════════════
+# X DIRECTIVE: Exit code validation
 
 @test "X: correct exit code passes" {
     test_setup
@@ -158,20 +141,7 @@ load helpers
     test_cleanup
 }
 
-@test "X: marker blocks validation" {
-    test_setup
-    load_fixture exit0 exit0
-    add_marker
-
-    out=$(asmlings list)
-    assert_contains "$out" "0/1"
-
-    test_cleanup
-}
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# O DIRECTIVE - Output validation
-# ═══════════════════════════════════════════════════════════════════════════════
+# O DIRECTIVE: Output validation
 
 @test "O: correct output passes" {
     test_setup
@@ -213,9 +183,7 @@ load helpers
     test_cleanup
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# I DIRECTIVE - Input piping
-# ═══════════════════════════════════════════════════════════════════════════════
+# I DIRECTIVE: Input piping
 
 @test "I: pipes input to stdin" {
     test_setup
@@ -267,9 +235,7 @@ load helpers
     test_cleanup
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# A DIRECTIVE - Command line arguments
-# ═══════════════════════════════════════════════════════════════════════════════
+# A DIRECTIVE: Command line arguments
 
 @test "A: passes argument to exercise" {
     test_setup
@@ -311,9 +277,7 @@ load helpers
     test_cleanup
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# P DIRECTIVE - Prediction exercises
-# ═══════════════════════════════════════════════════════════════════════════════
+# P DIRECTIVE: Prediction exercises
 
 @test "P: ??? shows not done" {
     test_setup
@@ -358,9 +322,7 @@ load helpers
     test_cleanup
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# F DIRECTIVE - File creation
-# ═══════════════════════════════════════════════════════════════════════════════
+# F DIRECTIVE: File creation
 
 @test "F: creates file before run" {
     test_setup
@@ -403,9 +365,7 @@ load helpers
     test_cleanup
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# C DIRECTIVE - File cleanup
-# ═══════════════════════════════════════════════════════════════════════════════
+# C DIRECTIVE: File cleanup
 
 @test "C: deletes file after run" {
     test_setup
@@ -427,9 +387,7 @@ load helpers
     test_cleanup
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# G DIRECTIVE - GCC mode
-# ═══════════════════════════════════════════════════════════════════════════════
+# G DIRECTIVE: GCC mode
 
 @test "G: uses gcc for linking" {
     test_setup
@@ -452,14 +410,12 @@ load helpers
     test_cleanup
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
 # HINT COMMAND
-# ═══════════════════════════════════════════════════════════════════════════════
 
 @test "hint: shows hint for current exercise" {
     test_setup
     load_fixture exit0 exit0
-    add_marker
+    unsolve
     hint 01 "Test hint content"
 
     out=$(asmlings hint)
@@ -471,7 +427,7 @@ load helpers
 @test "hint: shows hint for specific exercise" {
     test_setup
     load_fixtures "exit0:exit0:01" "exit0:exit0:02"
-    add_marker 01
+    unsolve 01
     hint 02 "Hint for exercise 02"
 
     out=$(asmlings hint 02)
@@ -483,7 +439,7 @@ load helpers
 @test "hint: shows message when no hint" {
     test_setup
     load_fixture exit0 exit0
-    add_marker
+    unsolve
 
     out=$(asmlings hint)
     assert_contains "$out" "No hint"
@@ -491,9 +447,7 @@ load helpers
     test_cleanup
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
 # WATCH COMMAND
-# ═══════════════════════════════════════════════════════════════════════════════
 
 @test "watch: shows complete when all done" {
     test_setup
@@ -505,20 +459,42 @@ load helpers
     test_cleanup
 }
 
+@test "watch: the finish screen plays, and a key skips it" {
+    test_setup
+    printf '# Exercise 01: The Only One\n.global _start\n_start:\nmovq $60, %%rax\nsyscall\n' > "$TESTDIR/exercises/01_test.s"
+    expect 01 'X 0\n'
+    for key in "" x; do
+        out=$(cd "$TESTDIR" && { sleep 0.6; printf "$key"; sleep 2; } |
+            script -qec "stty cols 80 rows 30; ./asmlings" /dev/null)
+        assert_contains "$out" "The Only One"
+        assert_contains "$out" "complete!"
+        for idea in calculator src/ gcc reset; do assert_contains "$out" "$idea"; done
+        # the cursor is hidden, then shown again
+        [[ $out == *$'\e[?25l'*$'\e[?25h'* ]]
+    done
+    # a narrow window: no logo, the same text
+    out=$(cd "$TESTDIR" && script -qec "stty cols 60 rows 30; ./asmlings" /dev/null < /dev/null)
+    assert_contains "$out" "calculator"
+    assert_not_contains "$out" "d8888"
+    # without a terminal: no animation, the same text
+    out=$(asmlings watch)
+    assert_contains "$out" "calculator"
+    assert_not_contains "$out" $'\e'
+    test_cleanup
+}
+
 @test "watch: shows current exercise status" {
     test_setup
     load_fixture exit0 exit0
-    add_marker
+    unsolve
 
-    out=$(timeout 1 bash -c "cd '$TESTDIR' && ./asmlings watch" 2>&1 || true)
+    out=$(timeout 2 bash -c "cd '$TESTDIR' && ./asmlings watch" 2>&1 || true)
     assert_contains "$out" "01_test"
 
     test_cleanup
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
 # RUN COMMAND
-# ═══════════════════════════════════════════════════════════════════════════════
 
 @test "run: shows usage without arguments" {
     run ./asmlings run
@@ -530,7 +506,7 @@ load helpers
     load_fixture exit42 exit42
 
     out=$(asmlings run 01)
-    assert_contains "$out" "Exit code: 42"
+    assert_contains "$out" "exit code   42"
 
     test_cleanup
 }
@@ -550,14 +526,12 @@ load helpers
     load_fixture read_stdin read_stdin
 
     out=$(cd "$TESTDIR" && echo "hello" | timeout 2 ./asmlings run 01 2>&1)
-    assert_contains "$out" "Exit code: 6"
+    assert_contains "$out" "exit code   6"
 
     test_cleanup
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
 # CHECK COMMAND
-# ═══════════════════════════════════════════════════════════════════════════════
 
 @test "check: shows usage without arguments" {
     run ./asmlings check
@@ -584,17 +558,6 @@ load helpers
     test_cleanup
 }
 
-@test "check: shows not done for marked exercise" {
-    test_setup
-    load_fixture exit0 exit0
-    add_marker
-
-    out=$(asmlings check 01)
-    assert_contains "$out" "NOT DONE"
-
-    test_cleanup
-}
-
 @test "check: accepts exercise by name" {
     test_setup
     load_fixture exit0 exit0
@@ -615,9 +578,7 @@ load helpers
     test_cleanup
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# T DIRECTIVE - Timeout
-# ═══════════════════════════════════════════════════════════════════════════════
+# T DIRECTIVE: Timeout
 
 @test "T: infinite loop times out" {
     test_setup
@@ -659,9 +620,7 @@ load helpers
     test_cleanup
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# E DIRECTIVE - Stderr capture
-# ═══════════════════════════════════════════════════════════════════════════════
+# E DIRECTIVE: Stderr capture
 
 @test "E: correct stderr passes" {
     test_setup
@@ -691,4 +650,480 @@ load helpers
     assert_contains "$out" "1/1"
 
     test_cleanup
+}
+
+# FEEDBACK: What the learner sees when something is wrong
+
+EXIT0='movq $60, %rax
+xorq %rdi, %rdi
+syscall'
+
+@test "feedback: a crash never passes" {
+    test_setup
+    write_exercise 01 <<< 'movq (%rbx), %rax'
+    expect 01 'X 0\n'
+
+    out=$(asmlings check 01)
+    assert_contains "$out" "segmentation fault"
+    assert_contains "$out" "line 4      movq (%rbx), %rax"
+    assert_not_contains "$out" "passed"
+
+    test_cleanup
+}
+
+@test "feedback: division error is explained" {
+    test_setup
+    write_exercise 01 <<< 'divq %rcx'
+    expect 01 'X 0\n'
+
+    assert_contains "$(asmlings check 01)" "division error"
+
+    test_cleanup
+}
+
+@test "feedback: wrong exit code shows registers" {
+    test_setup
+    write_exercise 01 <<< 'movq $1234, %rbx
+movq $60, %rax
+movq $999, %rdi
+syscall'
+    expect 01 'X 42\n'
+
+    out=$(asmlings check 01)
+    assert_contains "$out" "expected    42"
+    assert_contains "$out" "got         231"
+    assert_contains "$out" "%rbx        1234         0x4d2"
+    assert_contains "$out" "lowest 8 bits"
+
+    test_cleanup
+}
+
+@test "feedback: shows what is left on the stack" {
+    test_setup
+    write_exercise 01 <<< 'pushq $42
+call f
+f: pushq %rsp
+movq $60, %rax
+syscall'
+    expect 01 'X 42\n'
+    out=$(asmlings check 01)
+    assert_contains "$out" "Stack at exit"
+    grep -qE '^ +\(%rsp\) +0x7ff[0-9a-f]+ +stack address$' <<< "$out"
+    grep -qE '^ +8\(%rsp\) +0x401[0-9a-f]+ +return address$' <<< "$out"
+    grep -qE '^ +16\(%rsp\) +42 +0x2a$' <<< "$out"
+
+    # an empty stack is not shown
+    write_exercise 01 <<< 'movq $60, %rax
+syscall'
+    out=$(asmlings check 01)
+    [[ $out != *Stack* ]]
+
+    write_exercise 01 <<< 'f: call f'
+    out=$(asmlings check 01)
+    assert_contains "$out" "The stack is full"
+    assert_contains "$out" " more"
+    test_cleanup
+}
+
+@test "feedback: shows variables, and names addresses" {
+    test_setup
+    write_exercise 01 <<< 'movq $7, b(%rip)
+leaq a(%rip), %rdi
+movq $60, %rax
+syscall
+.data
+a: .quad 1, 2, 3
+b: .quad 4
+c: .ascii "text"'
+    expect 01 'X 42\n'
+    out=$(asmlings check 01)
+    grep -qE '^ +%rdi +0x40[0-9a-f]+ +data address$' <<< "$out"
+    assert_contains "$out" "Did you want the value stored there?"
+    grep -qE '^ +a +1, 2, 3$' <<< "$out"
+    grep -qE '^ +b +7$' <<< "$out"
+    test_cleanup
+}
+
+@test "feedback: a failed system call is explained" {
+    test_setup
+    write_exercise 01 <<< 'movq $1, %rax
+movq $1, %rdi
+movq $5, %rsi
+movq $5, %rdx
+syscall
+movq $60, %rax
+xorl %edi, %edi
+syscall'
+    expect 01 'O Hello\n'
+    out=$(asmlings check 01)
+    grep -qE '^ +write +failed: bad address$' <<< "$out"
+    test_cleanup
+}
+
+@test "runner: cleans up when it is stopped" {
+    test_setup
+    write_exercise 01 <<< 'l: jmp l'
+    expect 01 'T 3000\n'
+    for signal in HUP TERM; do
+        (cd "$TESTDIR" && exec timeout -s "$signal" 0.7 ./asmlings check 01) || true
+        [ -z "$(find "$TESTDIR" -name '.asmlings_tmp_*')" ]
+    done
+    test_cleanup
+}
+
+@test "runner: nothing an exercise starts outlives it" {
+    test_setup
+    # fork, then loop in both
+    write_exercise 01 <<< 'movq $57, %rax
+syscall
+l: jmp l'
+    expect 01 'T 300\n'
+    assert_contains "$(asmlings check 01)" "Timeout"
+    sleep 0.3
+    for pid in $(pgrep -f "asmlings_tmp_"); do
+        [[ $(readlink "/proc/$pid/cwd") != "$TESTDIR" ]]
+    done
+    test_cleanup
+}
+
+@test "feedback: a save shows that it is being checked" {
+    test_setup
+    write_exercise 01 <<< 'movq $60, %rax
+syscall'
+    expect 01 'X 42\n'
+    out=$(cd "$TESTDIR" && { sleep 1; touch exercises/01_test.s; sleep 1; printf q; } |
+        script -qec "stty cols 80; ./asmlings" /dev/null)
+    assert_contains "$out" "Checking your progress   0/1"
+    assert_contains "$out" "Compiling..."
+    assert_contains "$out" "Running..."
+    assert_contains "$out" "checked in "
+    test_cleanup
+}
+
+@test "feedback: endless loop shows where it is" {
+    test_setup
+    write_exercise 01 <<< 'here: jmp here'
+    expect 01 'T 200\nX 0\n'
+
+    out=$(asmlings check 01)
+    assert_contains "$out" "Timeout"
+    assert_contains "$out" "jmp here"
+
+    test_cleanup
+}
+
+@test "feedback: endless loop after some output times out" {
+    test_setup
+write_exercise 01 <<< 'movq $1, %rax
+movq $1, %rdi
+leaq text(%rip), %rsi
+movq $2, %rdx
+syscall
+here: jmp here
+text: .ascii "Hi"'
+    expect 01 'T 200\nO Hi\n'
+
+    assert_contains "$(asmlings check 01)" "Timeout"
+
+    test_cleanup
+}
+
+@test "feedback: timeout applies without a T directive" {
+    test_setup
+    write_exercise 01 <<< 'here: jmp here'
+    expect 01 'X 0\n'
+
+    assert_contains "$(asmlings check 01)" "Timeout"
+
+    test_cleanup
+}
+
+@test "feedback: shows expected and actual output with visible newlines" {
+    test_setup
+    load_fixture print_hi print_hi
+    expect 01 'O Hi\\\\nthere\n'
+
+    out=$(asmlings check 01)
+    assert_contains "$out" "Wrong output"
+    assert_contains "$out" 'expected    "Hi\nthere"'
+
+    test_cleanup
+}
+
+@test "feedback: missing _start is a compile error" {
+    test_setup
+    echo '.text' > "$TESTDIR/exercises/01_test.s"
+    expect 01 'X 0\n'
+
+    out=$(asmlings check 01)
+    assert_contains "$out" "_start"
+    assert_contains "$out" "failed"
+
+    test_cleanup
+}
+
+@test "feedback: no escape codes when output is not a terminal" {
+    test_setup
+    load_fixture exit0 exit0
+
+    assert_not_contains "$(asmlings check 01)" $'\033'
+
+    test_cleanup
+}
+
+@test "layout: blocks are separated and tables aligned" {
+    test_setup
+    load_fixture exit0 exit0
+    printf 'Text\n| a | one\n| long | two\n  code\n' > "$TESTDIR/hints/01.txt"
+
+    out=$(asmlings hint 1)
+    assert_contains "$out" $'  Text\n\n    a       one\n    long    two\n\n      code'
+
+    test_cleanup
+}
+
+@test "layout: compiler errors become a table" {
+    test_setup
+    write_exercise 01 <<< 'bogus %rax
+call nowhere'
+    expect 01 'X 0\n'
+    assert_contains "$(asmlings check 01)" "line 4      no such instruction"
+
+    write_exercise 01 <<< 'call nowhere'
+    assert_contains "$(asmlings check 01)" "line 4      undefined reference to"
+
+    test_cleanup
+}
+
+# RUNNER: Reliability
+
+@test "runner: collects output written in several pieces" {
+    test_setup
+    write_exercise 01 <<< 'movq $20, %rbx
+again:
+movq $1, %rax
+movq $1, %rdi
+leaq text(%rip), %rsi
+movq $1, %rdx
+syscall
+movq $1000, %rcx
+wait: decq %rcx
+jnz wait
+decq %rbx
+jnz again
+movq $60, %rax
+xorq %rdi, %rdi
+syscall
+text: .ascii "a"'
+    expect 01 'O aaaaaaaaaaaaaaaaaaaa\n'
+
+    for _ in $(seq 20); do
+        (cd "$TESTDIR" && taskset -c 0 ./asmlings check 01 >/dev/null)
+    done
+
+    test_cleanup
+}
+
+@test "runner: survives an exercise that ignores its input" {
+    test_setup
+    write_exercise 01 <<< "$EXIT0"
+    expect 01 'I unread\nX 0\n'
+
+    for _ in $(seq 20); do
+        (cd "$TESTDIR" && taskset -c 0 ./asmlings check 01 >/dev/null)
+    done
+
+    test_cleanup
+}
+
+@test "runner: survives endless output" {
+    test_setup
+    write_exercise 01 <<< 'again: movq $1, %rax
+movq $1, %rdi
+leaq _start(%rip), %rsi
+movq $64, %rdx
+syscall
+jmp again'
+    expect 01 'T 200\nO x\n'
+
+    assert_contains "$(asmlings check 01)" "Timeout"
+
+    test_cleanup
+}
+
+@test "runner: two instances do not disturb each other" {
+    test_setup
+    load_fixtures "exit0:exit0:01" "exit42:exit42:02"
+
+    for _ in $(seq 15); do asmlings_status check 01 >/dev/null || echo bad; done > "$TESTDIR/one" &
+    for _ in $(seq 15); do asmlings_status check 02 >/dev/null || echo bad; done > "$TESTDIR/two"
+    wait $!
+    [[ ! -s "$TESTDIR/one" && ! -s "$TESTDIR/two" ]]
+
+    test_cleanup
+}
+
+@test "runner: lines fit a narrow terminal" {
+    make -s asmlings
+    for args in "hint 6 2" "hint 31 2" "check 1" "list"; do
+        out=$(script -qec "stty cols 53; ./asmlings $args" /dev/null |
+            sed 's/\x1b\[[0-9;]*m//g; s/\r//')
+        assert_contains "$out" "──────"
+        [[ $(LC_ALL=C.UTF-8 wc -L <<< "$out") -le 53 ]]
+    done
+}
+
+@test "runner: leaves no temporary file" {
+    test_setup
+    load_fixture exit0 exit0
+    pid=$(cd "$TESTDIR" && sh -c 'echo $$; exec ./asmlings check 01 >/dev/null')
+    [[ -z $(compgen -G "$TESTDIR/.asmlings_tmp_$(printf %x "$pid")*") ]]
+
+    test_cleanup
+}
+
+# CASES, V, ANSWERS
+
+@test "cases: every case must pass" {
+    test_setup
+    load_exercise echo_stdin 'I one\nO one\n---\nI two\nO two\n'
+    assert_contains "$(asmlings check 01)" "passed"
+
+    expect 01 'I one\nO one\n---\nI two\nO other\n'
+    out=$(asmlings check 01)
+    assert_contains "$out" "Wrong output"
+    assert_contains "$out" 'stdin       "two"'
+
+    test_cleanup
+}
+
+@test "V: checks a file written by the exercise" {
+    test_setup
+    write_exercise 01 <<< "$EXIT0"
+    expect 01 'V out.txt:data\nX 0\n'
+    assert_contains "$(asmlings check 01)" "not created"
+
+    echo -n data > "$TESTDIR/out.txt"
+    assert_contains "$(asmlings check 01)" "passed"
+
+    echo -n other > "$TESTDIR/out.txt"
+    assert_contains "$(asmlings check 01)" "Wrong file content"
+
+    test_cleanup
+}
+
+@test "P: Answer: works, also above 255" {
+    test_setup
+    printf '# Answer: ???\n' > "$TESTDIR/exercises/01_test.s"
+    expect 01 'P 32037\n'
+    assert_contains "$(asmlings check 01)" "Waiting for your answer"
+
+    printf '# Answer: 32037\n' > "$TESTDIR/exercises/01_test.s"
+    assert_contains "$(asmlings check 01)" "passed"
+
+    test_cleanup
+}
+
+# COMMAND LINE COMFORT
+
+@test "check: exit status tells whether it passed" {
+    test_setup
+    load_fixture exit0 exit0
+    run asmlings_status check 01
+    [[ "$status" -eq 0 ]]
+    unsolve
+    run asmlings_status check 01
+    [[ "$status" -eq 1 ]]
+
+    test_cleanup
+}
+
+@test "check: accepts a number, a name or a path" {
+    test_setup
+    load_fixture exit0 exit0
+    for name in 1 01 test 01_test 01_test.s exercises/01_test.s; do
+        assert_contains "$(asmlings check $name)" "passed"
+    done
+    for name in 01x 0 x 01_tes ""; do
+        assert_contains "$(asmlings check "$name")" "not found"
+    done
+
+    test_cleanup
+}
+
+@test "hint: levels are shown one at a time" {
+    test_setup
+    load_fixture exit0 exit0
+    printf 'first\n---\nsecond\n---\nthird\n' > "$TESTDIR/hints/01.txt"
+
+    out=$(asmlings hint 1)
+    assert_contains "$out" "first"
+    assert_not_contains "$out" "second"
+    assert_contains "$out" "hint 1 2"
+    out=$(asmlings hint 1 2)
+    assert_contains "$out" "second"
+    assert_not_contains "$out" "third"
+    out=$(asmlings hint 1 9)
+    assert_contains "$out" "third"
+
+    test_cleanup
+}
+
+@test "reset: restores the original and keeps a backup" {
+    test_setup
+    load_fixture exit0 exit0
+    git -C "$TESTDIR" init -q
+    git -C "$TESTDIR" add exercises
+    git -C "$TESTDIR" -c user.name=t -c user.email=t@t commit -qm original
+    cp "$TESTDIR/exercises/01_test.s" "$TESTDIR/original"
+    echo "my work" > "$TESTDIR/exercises/01_test.s"
+
+    asmlings reset 1
+    cmp "$TESTDIR/original" "$TESTDIR/exercises/01_test.s"
+    assert_contains "$(cat "$TESTDIR/exercises/01_test.s.bak")" "my work"
+
+    test_cleanup
+}
+
+# COURSE: The real exercises
+
+@test "course: every solution passes" {
+    test_setup
+    cp -r c_helpers "$TESTDIR/"
+    cp solutions/*.s "$TESTDIR/exercises/"
+    cp expected/*.txt "$TESTDIR/expected/"
+
+    out=$(asmlings list)
+    assert_contains "$out" "48/48"
+    assert_not_contains "$out" ">"
+
+    test_cleanup
+}
+
+@test "course: no exercise passes before it is solved" {
+    test_setup
+    cp -r c_helpers "$TESTDIR/"
+    cp exercises/*.s "$TESTDIR/exercises/"     # needs an unsolved checkout, as in CI
+    cp expected/*.txt "$TESTDIR/expected/"
+
+    assert_not_contains "$(asmlings list)" "✓"
+
+    test_cleanup
+}
+
+@test "course: every exercise has a solution, a check and three hints" {
+    for f in exercises/*.s; do
+        name=$(basename "$f")
+        num=${name%%_*}
+        assert_file_exists "solutions/$name"
+        assert_file_exists "expected/$num.txt"
+        [[ $(grep -c '^---$' "hints/$num.txt") -eq 2 ]]
+        [[ $(wc -c < "hints/$num.txt") -lt 4096 ]]
+        [[ $(wc -L < "hints/$num.txt") -le 70 ]]
+        grep -q "^# Exercise $num: " "$f"
+    done
+}
+
+@test "course: the examples of Assembly 101 work, in C and in assembly" {
+    python3 docs/asm-101/check.py
 }

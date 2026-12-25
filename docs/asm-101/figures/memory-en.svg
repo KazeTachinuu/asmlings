@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 424" role="img" aria-labelledby="memory-en-title memory-en-desc">
+<title id="memory-en-title">Memory of a program</title>
+<desc id="memory-en-desc">From high to low addresses: the stack, free space, the heap, then the bss, data, rodata and text sections.</desc>
+<defs><style>
+.eb{font:700 13px 'Inter',sans-serif;letter-spacing:.06em;fill:#555e75}
+.nm{font:600 16px 'Inter',sans-serif;fill:#161b2e}
+.sb{font:500 13px 'Inter',sans-serif;fill:#555e75}
+.cd{font:600 15px 'JetBrains Mono',monospace;fill:#161b2e}
+.cs{font:500 13px 'JetBrains Mono',monospace;fill:#555e75}
+.in{fill:#161b2e}
+.ac{fill:#0b5cad}
+</style><marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555e75"/></marker><marker id="aa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker></defs>
+<rect width="800" height="424" rx="8" fill="#f5f7fb"/>
+<text x="32" y="44" class="eb" text-anchor="start">HIGH</text>
+<text x="32" y="60" class="eb" text-anchor="start">ADDRESSES</text>
+<text x="32" y="376" class="eb" text-anchor="start">LOW</text>
+<text x="32" y="392" class="eb" text-anchor="start">ADDRESSES</text>
+<rect x="152" y="72" width="616" height="100" rx="4" fill="none" stroke="#b4bac8" stroke-dasharray="4,4"/>
+<text x="460" y="127" class="sb" text-anchor="middle">free</text>
+<line x1="212" y1="72" x2="212" y2="112" stroke="#0b5cad" stroke-width="1.4" marker-end="url(#aa)"/>
+<line x1="212" y1="176" x2="212" y2="136" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="232" y="96" class="sb ac" text-anchor="start">grows down</text>
+<text x="232" y="158" class="sb" text-anchor="start">grows up</text>
+<rect x="152" y="28" width="616" height="40" rx="4" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="172" y="53" class="nm" text-anchor="start">Stack</text>
+<text x="748" y="53" class="sb" text-anchor="end">return addresses, local variables</text>
+<rect x="152" y="180" width="616" height="40" rx="4" fill="#ffffff" stroke="#161b2e"/>
+<text x="172" y="205" class="nm" text-anchor="start">Heap</text>
+<text x="748" y="205" class="sb" text-anchor="end">memory asked for while running</text>
+<rect x="152" y="224" width="616" height="40" rx="4" fill="#e9ecf2" stroke="#555e75"/>
+<text x="172" y="249" class="cd" text-anchor="start">.bss</text>
+<text x="748" y="249" class="sb" text-anchor="end">variables that start at zero</text>
+<rect x="152" y="268" width="616" height="40" rx="4" fill="#e9ecf2" stroke="#555e75"/>
+<text x="172" y="293" class="cd" text-anchor="start">.data</text>
+<text x="748" y="293" class="sb" text-anchor="end">variables with a starting value</text>
+<rect x="152" y="312" width="616" height="40" rx="4" fill="#e9ecf2" stroke="#555e75"/>
+<text x="172" y="337" class="cd" text-anchor="start">.rodata</text>
+<text x="748" y="337" class="sb" text-anchor="end">constants and strings</text>
+<rect x="152" y="356" width="616" height="40" rx="4" fill="#e9ecf2" stroke="#555e75"/>
+<text x="172" y="381" class="cd" text-anchor="start">.text</text>
+<text x="748" y="381" class="sb" text-anchor="end">your instructions</text>
+</svg>

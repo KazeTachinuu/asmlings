@@ -1,59 +1,34 @@
-════════════════════════════════════════
-final - The Capstone Challenge
-════════════════════════════════════════
+openat returns a file descriptor.
+Use it where you used STDOUT for the screen.
+---
+You need three system calls in a row:
 
-YOU MADE IT!
+| openat | returns the descriptor in %rax
+| write | takes the descriptor in %rdi
+| close | takes the descriptor in %rdi
 
-Write a program that:
-  - If argc > 1: open argv[1] as file, output contents
-  - If argc == 1: read stdin, output to stdout
+After openat, test the result. If it is negative,
+there is no file to write to. Otherwise save the descriptor in %r12,
+because the next line overwrites %rax.
 
+The assembler combines the options for you:
 
-THE STRUCTURE
+  movq $(O_WRONLY | O_CREAT | O_TRUNC), %rdx
+---
+Open the file, check, and save the descriptor:
 
-.global _start
+  movq $SYS_openat, %rax
+  movq $AT_FDCWD, %rdi
+  leaq filename(%rip), %rsi
+  movq $(O_WRONLY | O_CREAT | O_TRUNC), %rdx
+  movq $0644, %r10
+  syscall
+  testq %rax, %rax
+  js failed
+  movq %rax, %r12
 
-.section .bss
-buffer: .skip 4096
+Write as usual, with %r12 in %rdi. Then close:
 
-.section .text
-_start:
-    # Check argc
-    # Branch to file_mode or stdin_mode
-    # Read (from file or stdin)
-    # Write to stdout
-    # Exit
-
-
-CHECKING ARGC
-
-At _start, the stack contains:
-    [rsp]     = argc
-    [rsp+8]   = argv[0]
-    [rsp+16]  = argv[1]  (if argc > 1)
-
-Compare argc with 1:
-    cmpq $1, (%rsp)
-    je stdin_mode       # argc == 1, no file arg
-
-
-FILE MODE
-
-Open: rax=2, rdi=filename, rsi=0 (O_RDONLY)
-Read: rax=0, rdi=fd, rsi=buffer, rdx=size
-Write: rax=1, rdi=1, rsi=buffer, rdx=bytes
-Close: rax=3, rdi=fd
-
-
-STDIN MODE
-
-Read: rax=0, rdi=0, rsi=buffer, rdx=size
-Write: rax=1, rdi=1, rsi=buffer, rdx=bytes
-
-
-REFERENCE
-
-Look back at:
-  - Exercise 37 (argc)
-  - Exercise 41 (cat)
-  - Exercise 36 (echo)
+  movq $SYS_close, %rax
+  movq %r12, %rdi
+  syscall

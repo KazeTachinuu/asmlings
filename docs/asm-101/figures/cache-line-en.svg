@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 232" role="img" aria-labelledby="cache-line-en-title cache-line-en-desc">
+<title id="cache-line-en-title">Why alignment matters</title>
+<desc id="cache-line-en-desc">A 16-byte value at address 0x30 is inside one cache line. At address 0x38, it is split between two lines.</desc>
+<defs><style>
+.eb{font:700 13px 'Inter',sans-serif;letter-spacing:.06em;fill:#555e75}
+.nm{font:600 16px 'Inter',sans-serif;fill:#161b2e}
+.sb{font:500 13px 'Inter',sans-serif;fill:#555e75}
+.cd{font:600 15px 'JetBrains Mono',monospace;fill:#161b2e}
+.cs{font:500 13px 'JetBrains Mono',monospace;fill:#555e75}
+.in{fill:#161b2e}
+.ac{fill:#0b5cad}
+</style><marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555e75"/></marker><marker id="aa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker></defs>
+<rect width="800" height="232" rx="8" fill="#f5f7fb"/>
+<text x="328" y="32" class="eb" text-anchor="middle">CACHE LINE</text>
+<text x="624" y="32" class="eb" text-anchor="middle">NEXT LINE</text>
+<text x="32" y="72" class="nm" text-anchor="start">Aligned</text>
+<text x="32" y="92" class="sb" text-anchor="start">1 line to read</text>
+<rect x="184" y="52" width="292" height="48" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<rect x="476" y="52" width="292" height="48" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<rect x="328" y="52" width="148" height="48" rx="0" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="402" y="81" class="sb" text-anchor="middle">16 bytes</text>
+<text x="328" y="118" class="cs" text-anchor="middle">0x30</text>
+<text x="476" y="118" class="cs" text-anchor="middle">0x40</text>
+<line x1="476" y1="44" x2="476" y2="104" stroke="#0b5cad" stroke-width="2.5"/>
+<text x="32" y="164" class="nm" text-anchor="start">Misaligned</text>
+<text x="32" y="184" class="sb" text-anchor="start">2 lines to read</text>
+<rect x="184" y="144" width="292" height="48" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<rect x="476" y="144" width="292" height="48" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<rect x="402" y="144" width="74" height="48" rx="0" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="439" y="173" class="sb" text-anchor="middle">8 bytes</text>
+<rect x="476" y="144" width="74" height="48" rx="0" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="513" y="173" class="sb" text-anchor="middle">8 bytes</text>
+<text x="402" y="210" class="cs" text-anchor="middle">0x38</text>
+<text x="476" y="210" class="cs" text-anchor="middle">0x40</text>
+<line x1="476" y1="136" x2="476" y2="196" stroke="#0b5cad" stroke-width="2.5"/>
+</svg>

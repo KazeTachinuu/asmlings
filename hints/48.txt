@@ -1,0 +1,28 @@
+Both cases read from a file descriptor.
+Only the way you get it is different.
+---
+The standard input is file descriptor 0. So the plan is:
+
+| 1 | start with descriptor 0
+| 2 | if there is an argument, open it instead
+| 3 | read from the descriptor, and stop at 0
+| 4 | write to the screen, and go back to 3
+| 5 | exit
+
+argc is at (%rsp), and it is 1 when there is no argument.
+You also need a buffer in the .bss section,
+and the constants of the previous exercise.
+---
+The part that chooses the descriptor:
+
+  _start:
+      movq $STDIN, %r12
+      cmpq $1, (%rsp)
+      je copy
+
+Open the file after it, and put the descriptor in %r12.
+Then add the loop that both cases share:
+
+  copy:
+
+It is the same loop as in the previous exercise.

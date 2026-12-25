@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 268" role="img" aria-labelledby="call-ret-en-title call-ret-en-desc">
+<title id="call-ret-en-title">Call and return</title>
+<desc id="call-ret-en-desc">call pushes the address of the next instruction and jumps to the function; ret pops that address and jumps back to it.</desc>
+<defs><style>
+.eb{font:700 13px 'Inter',sans-serif;letter-spacing:.06em;fill:#555e75}
+.nm{font:600 16px 'Inter',sans-serif;fill:#161b2e}
+.sb{font:500 13px 'Inter',sans-serif;fill:#555e75}
+.cd{font:600 15px 'JetBrains Mono',monospace;fill:#161b2e}
+.cs{font:500 13px 'JetBrains Mono',monospace;fill:#555e75}
+.in{fill:#161b2e}
+.ac{fill:#0b5cad}
+</style><marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555e75"/></marker><marker id="aa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker></defs>
+<rect width="800" height="268" rx="8" fill="#f5f7fb"/>
+<text x="32" y="40" class="eb" text-anchor="start">THE CALLER</text>
+<text x="504" y="40" class="eb" text-anchor="start">THE FUNCTION</text>
+<line x1="296" y1="80" x2="502" y2="80" stroke="#0b5cad" stroke-width="1.4" marker-end="url(#aa)"/>
+<line x1="504" y1="212" x2="298" y2="212" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="400" y="64" class="sb ac" text-anchor="middle">1. pushes, then jumps</text>
+<text x="400" y="196" class="sb" text-anchor="middle">2. pops, and comes back</text>
+<rect x="32" y="56" width="264" height="48" rx="6" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="164" y="85" class="cd" text-anchor="middle">call add</text>
+<rect x="32" y="188" width="264" height="48" rx="6" fill="#ffffff" stroke="#161b2e"/>
+<text x="164" y="217" class="cd" text-anchor="middle">movq %rax, %rdi</text>
+<text x="164" y="142" class="sb" text-anchor="middle">the pushed address</text>
+<text x="164" y="160" class="sb" text-anchor="middle">is the one of this line</text>
+<rect x="504" y="56" width="264" height="48" rx="6" fill="#ffffff" stroke="#161b2e"/>
+<text x="636" y="85" class="cd" text-anchor="middle">add:</text>
+<rect x="504" y="122" width="264" height="48" rx="6" fill="#ffffff" stroke="#161b2e"/>
+<text x="636" y="151" class="cd" text-anchor="middle">leaq (%rdi, %rsi), %rax</text>
+<rect x="504" y="188" width="264" height="48" rx="6" fill="#ffffff" stroke="#161b2e"/>
+<text x="636" y="217" class="cd" text-anchor="middle">ret</text>
+</svg>

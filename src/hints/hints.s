@@ -1,66 +1,102 @@
 .section .text
 
-# Get hint from file
-# rdi = exercise path
-# Returns: pointer to hint text
-get_hint:
-    push r12
-    push r13
+# Hint files hold several levels separated by "---" lines, from a small nudge
+# to nearly the answer. Only one level is shown at a time.
 
-    call get_filename_ptr
-    mov r12, rax
-
-    # Build hint path: hints/XX.txt
-    lea rdi, [rip + hint_path_buf]
+# Load the hint file of an exercise. rdi = path
+# Returns: number of levels, 0 if there is no hint
+load_hint:
     lea rsi, [rip + hints_dir]
-    call str_copy
-
-    lea rdi, [rip + hint_path_buf + 6]
-    mov al, [r12]
-    mov [rdi], al
-    mov al, [r12 + 1]
-    mov [rdi + 1], al
-    mov byte ptr [rdi + 2], '.'
-    mov byte ptr [rdi + 3], 't'
-    mov byte ptr [rdi + 4], 'x'
-    mov byte ptr [rdi + 5], 't'
-    mov byte ptr [rdi + 6], 0
-
-    # Open hint file
-    mov rax, SYS_OPEN
-    lea rdi, [rip + hint_path_buf]
-    mov rsi, O_RDONLY
-    xor rdx, rdx
-    syscall
-    test rax, rax
-    js .gh_not_found
-    mov r13, rax
-
-    # Read
-    mov rax, SYS_READ
-    mov rdi, r13
+    call build_numbered_path
+    lea rdi, [rip + path_buf]
     lea rsi, [rip + hint_buffer]
-    mov rdx, HINT_BUFFER_SIZE - 1
-    syscall
-    lea rdi, [rip + hint_buffer]
+    mov edx, HINT_BUFFER_SIZE
+    call read_file
     test rax, rax
-    js .gh_close
-    mov byte ptr [rdi + rax], 0
+    jle .lh_none
 
-.gh_close:
-    mov rax, SYS_CLOSE
-    mov rdi, r13
-    syscall
-
-    lea rax, [rip + hint_buffer]
-    jmp .gh_done
-
-.gh_not_found:
-    lea rax, [rip + hint_default]
-
-.gh_done:
-    pop r13
-    pop r12
+    # Cut the text at each separator
+    mov eax, 1
+    lea rdi, [rip + hint_buffer]
+.lh_loop:
+    mov cl, [rdi]
+    test cl, cl
+    jz .lh_done
+    cmp dword ptr [rdi], 0x2d2d2d0a # "\n---"
+    jne .lh_next
+    cmp byte ptr [rdi + 4], 10
+    jne .lh_next
+    mov byte ptr [rdi + 1], 0
+    inc eax
+    add rdi, 4
+.lh_next:
+    inc rdi
+    jmp .lh_loop
+.lh_none:
+    xor eax, eax
+.lh_done:
     ret
 
-hint_default: .asciz "No hint available for this exercise."
+# Print one hint level, clamped to what exists
+# rdi = exercise, rsi = level (from 1)
+# Returns: 1 if there are more levels after this one
+print_hint:
+    push rbx
+    push r12
+    push r13
+    mov r12, rsi
+    call load_hint
+    mov r13d, eax
+    test eax, eax
+    jnz .ph_header
+    call print_newline
+    lea rdi, [rip + msg_margin]
+    call print_str
+    lea rdi, [rip + hint_default]
+    call print_str
+    call print_newline
+    xor eax, eax
+    jmp .ph_done
+
+.ph_header:
+    cmp r12, r13
+    cmova r12, r13
+    call print_newline
+    lea rdi, [rip + msg_margin]
+    call print_str
+    lea rdi, [rip + color_yellow]
+    call print_str
+    lea rdi, [rip + style_bold]
+    call print_str
+    lea rdi, [rip + msg_hint]
+    call print_str
+    mov rdi, r12
+    call print_number
+    lea rdi, [rip + msg_hint_of]
+    call print_str
+    mov rdi, r13
+    call print_number
+    call print_reset
+    call print_newline
+    call print_newline
+
+    # Skip to the level: each one ends with a null, then "--\n"
+    lea rdi, [rip + hint_buffer]
+    mov rbx, r12
+.ph_skip:
+    dec rbx
+    jz .ph_print
+    call str_len
+    lea rdi, [rdi + rax + 4]
+    jmp .ph_skip
+.ph_print:
+    xor esi, esi
+    call render_text
+    xor eax, eax
+    cmp r12, r13
+    setb al
+.ph_done:
+    pop r13
+    pop r12
+    pop rbx
+    ret

@@ -3,6 +3,7 @@
 # Part 1: Basics
 intro
 exit_code
+build
 mov
 registers
 add
@@ -20,6 +21,7 @@ xor
 shifts
 lea
 debug1
+gdb
 
 # Part 4: Memory
 load

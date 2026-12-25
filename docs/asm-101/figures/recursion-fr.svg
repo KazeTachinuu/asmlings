@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 264" role="img" aria-labelledby="recursion-fr-title recursion-fr-desc">
+<title id="recursion-fr-title">La pile pendant une récursion</title>
+<desc id="recursion-fr-desc">Chaque appel de power_of_two ajoute à la pile une adresse de retour et son propre n : 2, puis 1, jusqu&#x27;à ce que n soit 0.</desc>
+<defs><style>
+.eb{font:700 13px 'Inter',sans-serif;letter-spacing:.06em;fill:#555e75}
+.nm{font:600 16px 'Inter',sans-serif;fill:#161b2e}
+.sb{font:500 13px 'Inter',sans-serif;fill:#555e75}
+.cd{font:600 15px 'JetBrains Mono',monospace;fill:#161b2e}
+.cs{font:500 13px 'JetBrains Mono',monospace;fill:#555e75}
+.in{fill:#161b2e}
+.ac{fill:#0b5cad}
+</style><marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555e75"/></marker><marker id="aa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker></defs>
+<rect width="800" height="264" rx="8" fill="#f5f7fb"/>
+<rect x="232" y="24" width="236" height="44" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="350" y="51" class="nm" text-anchor="middle">adresse de retour</text>
+<text x="216" y="51" class="cs" text-anchor="end"></text>
+<text x="484" y="51" class="sb" text-anchor="start">appel avec n = 2</text>
+<rect x="232" y="68" width="236" height="44" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="350" y="95" class="cd" text-anchor="middle">2</text>
+<text x="216" y="95" class="cs" text-anchor="end"></text>
+<text x="484" y="95" class="sb" text-anchor="start">n, sauvé par cet appel</text>
+<rect x="232" y="112" width="236" height="44" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="350" y="139" class="nm" text-anchor="middle">adresse de retour</text>
+<text x="216" y="139" class="cs" text-anchor="end"></text>
+<text x="484" y="139" class="sb" text-anchor="start">appel avec n = 1</text>
+<rect x="232" y="156" width="236" height="44" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="350" y="183" class="cd" text-anchor="middle">1</text>
+<text x="216" y="183" class="cs" text-anchor="end"></text>
+<text x="484" y="183" class="sb" text-anchor="start">n, sauvé par cet appel</text>
+<rect x="232" y="200" width="236" height="44" rx="0" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="350" y="227" class="nm" text-anchor="middle">adresse de retour</text>
+<text x="216" y="227" class="cs" text-anchor="end">%rsp</text>
+<text x="484" y="227" class="sb ac" text-anchor="start">appel avec n = 0</text>
+</svg>

@@ -1,83 +1,85 @@
 .section .text
 
-# Run command - execute a specific exercise with stdin passthrough
+# Run command - execute an exercise directly in the terminal
 # rdi = argc, rsi = argv
+# Returns: exit status
 cmd_run:
     push rbx
-    push r12
-    push r13
-    mov rbx, rdi                    # argc
-    mov r13, rsi                    # argv
-
-    cmp rbx, 3
-    jl .run_usage
-
-    call load_exercises
-
-    mov rdi, [r13 + 16]             # argv[2]
-    call find_exercise
+    lea rdx, [rip + msg_run_usage]
+    call exercise_from_args
     test rax, rax
-    jz .run_not_found
+    jz .run_fail
+    mov rbx, rax
 
-    mov r12, rax
-
-    # Print "Running <exercise>"
-    lea rdi, [rip + msg_running]
-    call print_str
-    lea rdi, [rip + style_bold]
-    call print_str
-    mov rdi, r12
-    call get_filename_ptr
-    mov rdi, rax
-    call print_str
-    call print_reset
+    mov rdi, rbx
+    call print_header_alone
     call print_newline
 
-    # Load expected file (sets up gcc mode flag, etc.)
-    mov rdi, r12
+    # The expected file says whether gcc is needed, and gives the arguments
+    mov rdi, rbx
     call load_expected_file
-
-    # Disable timeout for interactive run
-    mov dword ptr [rip + test_timeout], 0
-
-    # Compile
-    mov rdi, r12
+    mov rdi, rbx
     call compile_exercise
     test al, al
     jz .run_compile_failed
 
-    # Run with stdin passthrough
-    xor edi, edi                    # no output capture
-    mov rsi, -1                     # stdin passthrough
-    call run_exercise
-    mov r12, rax                    # save exit code
-
-    # Print exit code
-    lea rdi, [rip + msg_exit_code]
-    call print_str
-    mov rdi, r12
-    call print_number
+    cmp dword ptr [rip + test_args_count], 0
+    je .run_go
+    push qword ptr [rip + expected_in_len]
+    mov qword ptr [rip + expected_in_len], 0    # stdin is the terminal here
+    call print_how_it_ran
+    pop qword ptr [rip + expected_in_len]
     call print_newline
-    jmp .run_exit
+.run_go:
+    call create_test_file
+    cmp qword ptr [rip + expected_in_len], 0
+    je .run_start
+    mov rax, SYS_IOCTL              # is a person typing?
+    xor edi, edi
+    mov esi, TCGETS
+    lea rdx, [rip + term_raw]
+    syscall
+    test rax, rax
+    js .run_start
+    mov byte ptr [rip + has_rows], 0
+    lea rdi, [rip + tip_input]
+    call print_tip
+    call print_newline
+.run_start:
+    xor edi, edi                    # interactive
+    call run_exercise
+    mov rbx, rax
+    call cleanup_test_file
+    call remove_exe
+    cmp rbx, RUN_CRASHED
+    je .run_crashed
 
+    call print_newline
+    lea rdi, [rip + lbl_exit_code]
+    mov rsi, rbx
+    call print_number_row
+    call print_newline
+    xor eax, eax
+    pop rbx
+    ret
+
+.run_crashed:
+    call print_newline
+    call print_crash
+    test rax, rax
+    jz .run_fail
+    mov byte ptr [rip + has_rows], 0
+    mov rdi, rax
+    call print_tip
+    call print_newline
+    jmp .run_fail
 .run_compile_failed:
-    lea rdi, [rip + color_red]
     lea rsi, [rip + msg_failed]
-    call print_colored
-    jmp .run_exit
-
-.run_not_found:
-    lea rdi, [rip + color_red]
-    lea rsi, [rip + msg_not_found]
-    call print_colored
-    jmp .run_exit
-
-.run_usage:
-    lea rdi, [rip + msg_run_usage]
-    call print_str
-
-.run_exit:
-    pop r13
-    pop r12
+    call print_error
+    call print_log
+    call print_newline
+    call remove_exe
+.run_fail:
+    mov eax, 1
     pop rbx
     ret

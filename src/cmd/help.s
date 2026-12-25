@@ -2,68 +2,25 @@
 
 # Help command
 cmd_help:
-    push rbx
-
-    # Title
-    lea rdi, [rip + color_cyan]
-    call print_str
-    lea rdi, [rip + style_bold]
-    call print_str
-    lea rdi, [rip + help_title]
-    call print_str
-    call print_reset
-    lea rdi, [rip + help_subtitle]
-    call print_str
-
-    # Usage section
-    lea rdi, [rip + style_bold]
-    call print_str
-    lea rdi, [rip + help_usage_hdr]
-    call print_str
-    call print_reset
-    lea rdi, [rip + help_usage]
-    call print_str
-
-    # Commands section
-    lea rdi, [rip + style_bold]
-    call print_str
-    lea rdi, [rip + help_cmds_hdr]
-    call print_str
-    call print_reset
-    lea rdi, [rip + help_cmds]
-    call print_str
-
-    # Getting started section
-    lea rdi, [rip + style_bold]
-    call print_str
-    lea rdi, [rip + help_start_hdr]
-    call print_str
-    call print_reset
-    lea rdi, [rip + help_start]
-    call print_str
-
-    pop rbx
-    ret
+    call print_banner
+    lea rdi, [rip + help_text]
+    xor esi, esi
+    call render_text
+    jmp print_newline
 
 .section .data
-help_title:     .asciz "asmlings"
-help_subtitle:  .asciz " - Learn x86-64 assembly by fixing exercises\n\n"
-help_usage_hdr: .asciz "USAGE:\n"
-help_usage:     .asciz "    ./asmlings [COMMAND]\n\n"
-help_cmds_hdr:  .asciz "COMMANDS:\n"
-help_cmds:
-    .ascii "    watch      Watch for changes and check exercises (default)\n"
-    .ascii "    run N      Run exercise N with stdin passthrough (e.g. run 35)\n"
-    .ascii "    check N    Check status of exercise N (e.g. check 05)\n"
-    .ascii "    list       Show all exercises with status\n"
-    .ascii "    hint [N]   Show hint for current or exercise N (e.g. hint 05)\n"
-    .ascii "    help       Show this help message\n\n"
-    .byte 0
-help_start_hdr: .asciz "GETTING STARTED:\n"
-help_start:
-    .ascii "    1. Run ./asmlings watch\n"
-    .ascii "    2. Open exercises/01_intro.s in your editor\n"
-    .ascii "    3. Read the instructions and fix the code\n"
-    .ascii "    4. Remove '# I AM NOT DONE' when ready\n"
-    .ascii "    5. Save - asmlings will check your solution!\n\n"
+help_text:
+    .ascii "Learn x86-64 assembly by fixing small programs.\n\n"
+    .ascii "USAGE\n\n"
+    .ascii "  ./asmlings\n\n"
+    .ascii "Shows the current exercise, and checks it each time you save.\n\n"
+    .ascii "COMMANDS\n\n"
+    .ascii "| list | show all exercises and your progress\n"
+    .ascii "| hint [N] [LEVEL] | show a hint, from 1 (small) to 3 (big)\n"
+    .ascii "| check N | check one exercise\n"
+    .ascii "| run N | run one exercise with your own input\n"
+    .ascii "| reset N | start an exercise again, yours is kept as .bak\n"
+    .ascii "| watch | same as no command\n"
+    .ascii "| help | show this message\n\n"
+    .ascii "N is a number or a name: 6, add or exercises/06_add.s\n"
     .byte 0

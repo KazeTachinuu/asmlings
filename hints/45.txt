@@ -1,50 +1,19 @@
-════════════════════════════════════════
-cat - Read and Print a File
-════════════════════════════════════════
+You need two writes: one for "Hello, " and one for the name.
+---
+For the first write, the length is already a constant. Use $hello_len.
 
-THE COMPLETE PIPELINE
+For the second, call strlen to get the length of the name.
+Two things to watch:
 
-1. Get filename from argv[1]
-2. Open the file (read-only)
-3. Read into buffer
-4. Write buffer to stdout
-5. Close file
-6. Exit
+| %rdi | strlen moves it, but %r12 still has the name
+| %rax | copy the length to %rdx before reusing it
+---
+The second write:
 
-
-OPENING FOR READ
-
-  movq $2, %rax           # syscall: open
-  movq %r12, %rdi         # filename from argv[1]
-  xorq %rsi, %rsi         # flags: 0 = O_RDONLY
-  syscall
-
-No mode needed for read-only (only used when creating).
-
-
-READING THE FILE
-
-After open, save fd then read:
-  movq %rax, %r13         # save fd
-  movq $0, %rax           # syscall: read
-  movq %r13, %rdi         # fd
-  leaq buffer(%rip), %rsi
-  movq $4096, %rdx        # buffer size
-  syscall
-
-
-WRITING TO STDOUT
-
-Read returns byte count in %rax. Save it, then:
-  movq $1, %rax           # syscall: write
-  movq $1, %rdi           # fd: stdout
-  leaq buffer(%rip), %rsi
-  movq %r14, %rdx         # saved byte count
-  syscall
-
-
-CLOSING THE FILE
-
-  movq $3, %rax           # syscall: close
-  movq %r13, %rdi         # saved fd
+  movq %r12, %rdi
+  call strlen
+  movq %rax, %rdx
+  movq $SYS_write, %rax
+  movq $STDOUT, %rdi
+  movq %r12, %rsi
   syscall

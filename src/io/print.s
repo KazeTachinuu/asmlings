@@ -1,16 +1,12 @@
 .section .text
 
+# Print the logo, or only a blank line if it does not fit
 print_banner:
-    push rbx
-    lea rdi, [rip + color_cyan]
-    call print_str
-    lea rdi, [rip + style_bold]
-    call print_str
-    lea rdi, [rip + banner]
-    call print_str
-    call print_reset
-    pop rbx
-    ret
+    cmp qword ptr [rip + term_width], LOGO_WIDTH
+    jl print_newline
+    lea rdi, [rip + style_logo]
+    lea rsi, [rip + banner]
+    jmp print_colored
 
 # Print colored message: rdi = color, rsi = message
 # Prints: color + message + reset
@@ -56,122 +52,127 @@ print_reset:
     lea rdi, [rip + color_reset]
     jmp print_str
 
-# Print number in rdi (base 10)
+# Print rdi as an unsigned number
 print_number:
-    sub rsp, 24
+    call format_number
+    mov rdi, rax
+    jmp print_str
+
+# Write rdi in base 10 into dec_buf
+# Returns: pointer to the first digit in rax
+format_number:
     mov rax, rdi
-    lea rdi, [rsp + 20]
-    mov byte ptr [rdi], 0
-    dec rdi
-    test rax, rax
-    jnz .pn_loop
-    mov byte ptr [rdi], '0'
-    dec rdi
-    jmp .pn_print
-.pn_loop:
-    test rax, rax
-    jz .pn_print
-    xor rdx, rdx
-    mov rcx, 10
+    lea rsi, [rip + dec_buf + 23]
+    mov byte ptr [rsi], 0
+    mov ecx, 10
+.fn_loop:
+    xor edx, edx
     div rcx
     add dl, '0'
-    mov [rdi], dl
-    dec rdi
-    jmp .pn_loop
-.pn_print:
-    inc rdi
-    call print_str
-    add rsp, 24
+    dec rsi
+    mov [rsi], dl
+    test rax, rax
+    jnz .fn_loop
+    mov rax, rsi
     ret
 
-# Print progress bar
-# rdi = passed count, rsi = total count
-print_progress_bar:
+format_signed:
+    test rdi, rdi
+    jns format_number
+    neg rdi
+    call format_number
+    dec rax
+    mov byte ptr [rax], '-'
+    ret
+
+# Write rdi as "0x..." into hex_buf
+# Returns: hex_buf in rax
+format_hex:
+    lea rsi, [rip + hex_buf + 20]
+    mov byte ptr [rsi], 0
+.fh_loop:
+    mov eax, edi
+    and eax, 15
+    add al, '0'
+    cmp al, '9'
+    jbe .fh_store
+    add al, 'a' - '9' - 1
+.fh_store:
+    dec rsi
+    mov [rsi], al
+    shr rdi, 4
+    jnz .fh_loop
+    mov byte ptr [rsi - 1], 'x'
+    mov byte ptr [rsi - 2], '0'
+    lea rax, [rsi - 2]
+    ret
+
+# Print a text in quotes with \n, \0... made visible, then a newline
+# rdi = text, rsi = length
+print_quoted:
     push rbx
     push r12
     push r13
     push r14
-    mov r12, rdi                    # passed
-    mov r13, rsi                    # total
-
-    lea rdi, [rip + msg_progress]
+    mov rbx, rdi
+    lea r12, [rdi + rsi]
+    lea r13, [rdi + QUOTED_MAX]     # where to cut
+    mov r14d, LABEL_WIDTH + 5       # column, after the label and the quote
+    lea rdi, [rip + msg_quote]
     call print_str
-
-    # Calculate filled blocks
-    mov rax, r12
-    imul rax, PROGRESS_WIDTH
-    test r13, r13
-    jz .ppb_skip_div
-    xor rdx, rdx
-    div r13
-.ppb_skip_div:
-    mov r14, rax                    # filled count
-
-    # Print filled (green)
-    lea rdi, [rip + color_green]
-    call print_str
-    xor rbx, rbx
-.ppb_filled:
-    cmp rbx, r14
-    jge .ppb_filled_done
-    lea rdi, [rip + progress_filled]
-    push rbx
-    call print_str
-    pop rbx
+.pq_loop:
+    cmp rbx, r12
+    jae .pq_done
+    cmp rbx, r13
+    jae .pq_cut
+    lea rax, [r14 + 6]              # room for \x00 and the last quote
+    cmp rax, [rip + term_width]
+    jle .pq_fits
+    call print_newline
+    lea rdi, [rip + msg_empty]
+    mov esi, LABEL_WIDTH + 5
+    mov r14d, esi
+    call print_padding
+.pq_fits:
+    movzx edi, byte ptr [rbx]
     inc rbx
-    jmp .ppb_filled
-
-.ppb_filled_done:
-    call print_reset
-
-    # Print empty (dim)
-    lea rdi, [rip + style_dim]
-    call print_str
-
-.ppb_empty:
-    cmp rbx, PROGRESS_WIDTH
-    jge .ppb_empty_done
-    lea rdi, [rip + progress_empty]
-    push rbx
-    call print_str
-    pop rbx
-    inc rbx
-    jmp .ppb_empty
-
-.ppb_empty_done:
-    call print_reset
-
-.ppb_counts:
-    lea rdi, [rip + msg_bracket_close]
-    call print_str
-
-    mov rdi, r12
-    call print_number
-    lea rdi, [rip + msg_slash]
-    call print_str
-    mov rdi, r13
-    call print_number
-
-    # Percentage
-    mov rax, r12
-    imul rax, 100
-    test r13, r13
-    jz .ppb_skip_pct
-    xor rdx, rdx
-    div r13
-.ppb_skip_pct:
-    push rax
-    mov rdi, ' '
+    inc r14
+    cmp dil, 10
+    je .pq_newline
+    cmp dil, 32
+    jb .pq_binary
+    cmp dil, 127
+    je .pq_binary
     call print_char
-    mov rdi, '('
-    call print_char
+    jmp .pq_loop
+.pq_newline:
+    inc r14
+    lea rdi, [rip + esc_newline]
+    call print_str
+    jmp .pq_loop
+.pq_binary:
+    sub r13, QUOTED_BINARY - 1
+    add r14, 3
+    push rdi
+    lea rdi, [rip + esc_byte]
+    call print_str
     pop rdi
-    call print_number
-    lea rdi, [rip + msg_pct_close]
+    or edi, 0x100                   # force two digits: 0x1NN
+    call format_hex
+    lea rdi, [rax + 3]
     call print_str
-
+    jmp .pq_loop
+.pq_cut:
+    lea rdi, [rip + msg_ellipsis]
+    call print_str
+.pq_done:
+    lea rdi, [rip + msg_quote_end]
+    call print_str
     pop r14
     pop r13
     pop r12
     pop rbx
     ret
+
+esc_newline: .asciz "\\n"
+esc_byte:    .asciz "\\x"

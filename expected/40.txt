@@ -1,5 +1,2 @@
-# echo: read then write
-T 1000
 X 0
-I Hello
-O Hello
+O Hello\n

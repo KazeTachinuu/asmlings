@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 236" role="img" aria-labelledby="registers-en-title registers-en-desc">
+<title id="registers-en-title">Parts of a register</title>
+<desc id="registers-en-desc">rax is 64 bits wide; eax is its lower 32 bits, ax its lower 16, and ah and al the two bytes of ax.</desc>
+<defs><style>
+.eb{font:700 13px 'Inter',sans-serif;letter-spacing:.06em;fill:#555e75}
+.nm{font:600 16px 'Inter',sans-serif;fill:#161b2e}
+.sb{font:500 13px 'Inter',sans-serif;fill:#555e75}
+.cd{font:600 15px 'JetBrains Mono',monospace;fill:#161b2e}
+.cs{font:500 13px 'JetBrains Mono',monospace;fill:#555e75}
+.in{fill:#161b2e}
+.ac{fill:#0b5cad}
+</style><marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555e75"/></marker><marker id="aa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker></defs>
+<rect width="800" height="236" rx="8" fill="#f5f7fb"/>
+<line x1="32" y1="44" x2="32" y2="212" stroke="#c9cfdb" stroke-dasharray="3,4"/>
+<text x="32" y="34" class="cs" text-anchor="start">64</text>
+<line x1="400" y1="44" x2="400" y2="212" stroke="#c9cfdb" stroke-dasharray="3,4"/>
+<text x="400" y="34" class="cs" text-anchor="middle">32</text>
+<line x1="584" y1="44" x2="584" y2="212" stroke="#c9cfdb" stroke-dasharray="3,4"/>
+<text x="584" y="34" class="cs" text-anchor="middle">16</text>
+<line x1="676" y1="44" x2="676" y2="212" stroke="#c9cfdb" stroke-dasharray="3,4"/>
+<text x="676" y="34" class="cs" text-anchor="middle">8</text>
+<line x1="768" y1="44" x2="768" y2="212" stroke="#c9cfdb" stroke-dasharray="3,4"/>
+<text x="768" y="34" class="cs" text-anchor="end">0</text>
+<rect x="32.0" y="48" width="736.0" height="34" rx="4" fill="#ffffff" stroke="#161b2e"/>
+<text x="400" y="70" class="cd" text-anchor="middle">%rax</text>
+<rect x="400.0" y="90" width="368.0" height="34" rx="4" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="584" y="112" class="cd" text-anchor="middle">%eax</text>
+<rect x="584.0" y="132" width="184.0" height="34" rx="4" fill="#ffffff" stroke="#161b2e"/>
+<text x="676" y="154" class="cd" text-anchor="middle">%ax</text>
+<rect x="584.0" y="174" width="92.0" height="34" rx="4" fill="#ffffff" stroke="#161b2e"/>
+<text x="630" y="196" class="cd" text-anchor="middle">%ah</text>
+<rect x="676.0" y="174" width="92" height="34" rx="4" fill="#ffffff" stroke="#161b2e"/>
+<text x="722" y="196" class="cd" text-anchor="middle">%al</text>
+<text x="384" y="112" class="sb" text-anchor="end">32 bits</text>
+<text x="568" y="154" class="sb" text-anchor="end">16 bits</text>
+<text x="568" y="196" class="sb" text-anchor="end">8 bits each</text>
+</svg>

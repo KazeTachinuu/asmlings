@@ -1,49 +1,17 @@
-════════════════════════════════════════
-LESSON 15: Debug Challenge - Think Like a Debugger
-════════════════════════════════════════
+Write 5 times x as "x plus something times x".
+---
+leaq calculates an address, but does not read it.
+Compilers use it to do several operations at once.
 
-THE CODE CLAIMS TO COMPUTE
+  leaq (BASE, INDEX, SCALE), DESTINATION
 
-  (10 + 5) * 4 = 60
+The result is BASE + INDEX x SCALE. SCALE can only be 1, 2, 4 or 8.
 
-Let's trace it:
+The same register can be used in all three places.
+To multiply %rbx by 3:
 
-  movq $10, %rdi       # rdi = 10
-  movq $5, %rsi        # rsi = 5
-  movq $4, %rdx        # rdx = 4
-  addq %rsi, %rdi      # rdi = 10 + 5 = 15  ✓
-  imulq %rdi, %rdx     # rdx = rdx * rdi = 4 * 15 = 60  ✓
+  leaq (%rbx, %rbx, 2), %rbx
+---
+5 times x is x + 4 times x:
 
-
-SO WHAT'S WRONG?
-
-After imulq, where is the result?
-
-  imulq %rdi, %rdx
-
-The result (60) is in %rdx.
-
-
-BUT WHERE DOES EXIT READ?
-
-The exit syscall reads the exit code from %rdi, not %rdx!
-
-After the multiply:
-  %rdi = 15 (unchanged by imulq)
-  %rdx = 60 (the result)
-
-The program exits with 15, not 60!
-
-
-THE FIX
-
-You need to either:
-1. Use a different destination for imulq so result ends up in %rdi
-2. Move the result to %rdi after multiplication
-
-Think about what the destination of imulq should be.
-
-
-YOUR TASK
-
-Fix the bug so the calculation result ends up in %rdi.
+  leaq (%rdi, %rdi, 4), %rdi

@@ -9,6 +9,8 @@
 # I/O
 .include "src/io/print.s"
 .include "src/io/file.s"
+.include "src/io/term.s"
+.include "src/io/render.s"
 
 # Parsing
 .include "src/parse/decimal.s"
@@ -18,7 +20,9 @@
 # Compilation and execution
 .include "src/compile/testfile.s"
 .include "src/compile/compile.s"
-.include "src/compile/wait.s"
+.include "src/compile/script.s"
+.include "src/compile/inspect.s"
+.include "src/compile/output.s"
 .include "src/compile/run.s"
 
 # Exercise handling
@@ -32,14 +36,17 @@
 
 # Command helpers
 .include "src/cmd/common.s"
+.include "src/cmd/state.s"
 .include "src/cmd/result.s"
 
 # Commands
 .include "src/cmd/list.s"
+.include "src/cmd/finish.s"
 .include "src/cmd/watch.s"
 .include "src/cmd/hint.s"
 .include "src/cmd/run.s"
 .include "src/cmd/check.s"
+.include "src/cmd/reset.s"
 .include "src/cmd/help.s"
 
 # Entry point

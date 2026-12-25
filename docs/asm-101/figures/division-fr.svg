@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 232" role="img" aria-labelledby="division-fr-title division-fr-desc">
+<title id="division-fr-title">Ce que fait divq</title>
+<desc id="division-fr-desc">divq divise le nombre contenu dans rdx et rax par son opérande, et met le quotient dans rax et le reste dans rdx.</desc>
+<defs><style>
+.eb{font:700 13px 'Inter',sans-serif;letter-spacing:.06em;fill:#555e75}
+.nm{font:600 16px 'Inter',sans-serif;fill:#161b2e}
+.sb{font:500 13px 'Inter',sans-serif;fill:#555e75}
+.cd{font:600 15px 'JetBrains Mono',monospace;fill:#161b2e}
+.cs{font:500 13px 'JetBrains Mono',monospace;fill:#555e75}
+.in{fill:#161b2e}
+.ac{fill:#0b5cad}
+</style><marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555e75"/></marker><marker id="aa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker></defs>
+<rect width="800" height="232" rx="8" fill="#f5f7fb"/>
+<text x="32" y="40" class="eb" text-anchor="start">AVANT</text>
+<text x="560" y="40" class="eb" text-anchor="start">APRÈS</text>
+<rect x="32" y="56" width="120" height="64" rx="4" fill="#ffffff" stroke="#161b2e"/>
+<text x="92" y="83" class="cd" text-anchor="middle">%rdx</text>
+<text x="92" y="105" class="cs" text-anchor="middle">0</text>
+<rect x="152" y="56" width="120" height="64" rx="4" fill="#ffffff" stroke="#161b2e"/>
+<text x="212" y="83" class="cd" text-anchor="middle">%rax</text>
+<text x="212" y="105" class="cs" text-anchor="middle">100</text>
+<text x="152" y="140" class="sb" text-anchor="middle">le nombre à diviser</text>
+<rect x="32" y="156" width="240" height="48" rx="4" fill="#e9ecf2" stroke="#555e75"/>
+<text x="152" y="185" class="cd" text-anchor="middle">%rcx = 7</text>
+<line x1="272" y1="88" x2="342" y2="88" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M272,180 H408 Q416,180 416,172 V122" fill="none" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="424" y="164" class="sb" text-anchor="start">le diviseur</text>
+<rect x="344" y="56" width="144" height="64" rx="6" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="416" y="93" class="cd" text-anchor="middle">divq %rcx</text>
+<line x1="488" y1="88" x2="558" y2="88" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="560" y="56" width="208" height="64" rx="4" fill="#ffffff" stroke="#161b2e"/>
+<text x="664" y="83" class="cd" text-anchor="middle">%rax = 14</text>
+<text x="664" y="105" class="sb" text-anchor="middle">quotient</text>
+<rect x="560" y="140" width="208" height="64" rx="4" fill="#ffffff" stroke="#161b2e"/>
+<text x="664" y="167" class="cd" text-anchor="middle">%rdx = 2</text>
+<text x="664" y="189" class="sb" text-anchor="middle">reste</text>
+<path d="M488,104 H516 Q524,104 524,112 V164 Q524,172 532,172 H558" fill="none" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+</svg>

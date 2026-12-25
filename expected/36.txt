@@ -1,3 +1,1 @@
-# C calls assembly function
-G c_helpers/c_call_asm.c
-X 0
+X 30

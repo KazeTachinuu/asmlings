@@ -1,66 +1,20 @@
-════════════════════════════════════════
-LESSON 26: Tracing Control Flow
-════════════════════════════════════════
+Each element takes 8 bytes. How do you reach element number %r8?
+---
+An address can have a base, an index and a scale.
+The CPU reads the memory at base + index x scale:
 
-EXECUTION PATH
+| index 0 | offset 0, value 10
+| index 1 | offset 8, value 20
+| index 2 | offset 16, value 15
+| index 3 | offset 24, value 5
 
-Programs don't always run top-to-bottom. Jumps change the flow.
+Lower the counter last, just before the jump.
+addq and incq also change the flag that jnz looks at.
+---
+Load, add, move on, count down, repeat:
 
-
-TRACING A CONDITIONAL
-
-  cmpq %rbx, %rax     # Compute rax - rbx, set flags
-  jge somewhere       # Jump if rax >= rbx
-
-To trace:
-  1. What are the values in rax and rbx?
-  2. Compute the comparison (is rax >= rbx?)
-  3. Determine if the jump is taken or not taken
-  4. Follow the corresponding path
-
-
-THE TWO PATHS
-
-  cmpq %rbx, %rax         # Line A
-  jge greater_or_equal    # Line B
-
-  addq %rbx, %rax         # Line C (not-taken path)
-  jmp done                # Line D
-
-greater_or_equal:
-  subq %rbx, %rax         # Line E (taken path)
-
-done:
-  # Exit here             # Line F
-
-Path if rax >= rbx: A → B → E → F
-Path if rax < rbx:  A → B → C → D → F
-
-
-SIGNED VS UNSIGNED
-
-  jge = jump if greater or equal (SIGNED comparison)
-  jae = jump if above or equal (UNSIGNED comparison)
-
-For positive numbers, they behave the same.
-The difference matters for negative numbers.
-
-
-EXAMPLE TRACE
-
-  rax = 10, rbx = 20
-  cmpq %rbx, %rax     # 10 - 20 = -10 (negative)
-  jge greater_or_equal # 10 >= 20? NO! Jump NOT taken.
-
-Since the jump is not taken, fall through to addq.
-
-
-YOUR TASK
-
-Trace through the code carefully:
-  1. What are rax and rbx at the start?
-  2. Is rax >= rbx?
-  3. Which path is taken?
-  4. What is the final value in rdi?
-
-Replace ??? with your answer, then remove the marker.
+  movq (%rsi, %r8, 8), %rax
+  addq %rax, %rdi
+  incq %r8
+  decq %rcx
+  jnz sum_loop

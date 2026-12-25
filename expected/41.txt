@@ -1,6 +1,5 @@
-# argc: exit code = argc (number of arguments + 1)
-# With 3 arguments: ./program a b c → argc = 4
-A one
-A two
-A three
+I test
 X 4
+---
+I a longer line\n
+X 14

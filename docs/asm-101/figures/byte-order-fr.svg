@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 188" role="img" aria-labelledby="byte-order-fr-title byte-order-fr-desc">
+<title id="byte-order-fr-title">Ordre des octets</title>
+<desc id="byte-order-fr-desc">La valeur 0x0A0B est rangée avec son octet le plus bas, 0B, en premier.</desc>
+<defs><style>
+.eb{font:700 13px 'Inter',sans-serif;letter-spacing:.06em;fill:#555e75}
+.nm{font:600 16px 'Inter',sans-serif;fill:#161b2e}
+.sb{font:500 13px 'Inter',sans-serif;fill:#555e75}
+.cd{font:600 15px 'JetBrains Mono',monospace;fill:#161b2e}
+.cs{font:500 13px 'JetBrains Mono',monospace;fill:#555e75}
+.in{fill:#161b2e}
+.ac{fill:#0b5cad}
+</style><marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555e75"/></marker><marker id="aa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker></defs>
+<rect width="800" height="188" rx="8" fill="#f5f7fb"/>
+<text x="32" y="40" class="cd" text-anchor="start">value: .quad 0x0A0B</text>
+<rect x="32" y="60" width="92" height="48" rx="0" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="78" y="89" class="cd" text-anchor="middle">0B</text>
+<text x="78" y="128" class="cs" text-anchor="middle">value</text>
+<rect x="124" y="60" width="92" height="48" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="170" y="89" class="cd" text-anchor="middle">0A</text>
+<text x="170" y="128" class="cs" text-anchor="middle">+1</text>
+<rect x="216" y="60" width="92" height="48" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="262" y="89" class="cd" text-anchor="middle">00</text>
+<text x="262" y="128" class="cs" text-anchor="middle">+2</text>
+<rect x="308" y="60" width="92" height="48" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="354" y="89" class="cd" text-anchor="middle">00</text>
+<text x="354" y="128" class="cs" text-anchor="middle">+3</text>
+<rect x="400" y="60" width="92" height="48" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="446" y="89" class="cd" text-anchor="middle">00</text>
+<text x="446" y="128" class="cs" text-anchor="middle">+4</text>
+<rect x="492" y="60" width="92" height="48" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="538" y="89" class="cd" text-anchor="middle">00</text>
+<text x="538" y="128" class="cs" text-anchor="middle">+5</text>
+<rect x="584" y="60" width="92" height="48" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="630" y="89" class="cd" text-anchor="middle">00</text>
+<text x="630" y="128" class="cs" text-anchor="middle">+6</text>
+<rect x="676" y="60" width="92" height="48" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="722" y="89" class="cd" text-anchor="middle">00</text>
+<text x="722" y="128" class="cs" text-anchor="middle">+7</text>
+<text x="32" y="164" class="sb ac" text-anchor="start">l&#x27;octet le plus bas en premier</text>
+<text x="768" y="164" class="sb" text-anchor="end">adresses plus hautes</text>
+<line x1="304" y1="160" x2="600" y2="160" stroke="#555e75" stroke-width="1.4" marker-end="url(#a)"/>
+</svg>

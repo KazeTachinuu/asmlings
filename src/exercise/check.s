@@ -1,157 +1,134 @@
 .section .text
 
-# Check exercise: compile and run
-# rdi = exercise path pointer
-# Returns: STATE_NOT_DONE, STATE_PASSED, STATE_FAILED, STATE_WRONG_EXIT, or STATE_WRONG_OUTPUT
+# Check exercise: compile it, then run every case of its expected file
+# rdi = exercise path pointer. Its state byte is updated.
+# Returns: one of the STATE_ constants
+# The compiled file is left in place for print_result; see remove_exe
 check_exercise:
-    push r12
-    push r13
-    push r14
-    push r15
     push rbx
-    mov r12, rdi
+    mov rbx, rdi
 
-    # Load source file first (needed for both marker check and prediction)
-    mov rdi, r12
-    call file_has_marker            # loads source into source_buffer
-    mov r13d, eax                   # save marker result
+    call load_source
 
-    # Load expected file
-    mov rdi, r12
+    mov rdi, rbx
     call load_expected_file
     test al, al
-    jz .check_failed                # expected file not found
+    mov eax, STATE_NO_EXPECTED
+    jz .check_done
 
-    # Check if prediction exercise
-    movzx eax, byte ptr [rip + test_is_predict]
-    test al, al
-    jnz .check_prediction
+    cmp byte ptr [rip + test_is_predict], 0
+    jne .check_answer
 
-    # Regular exercise: check for "I AM NOT DONE" marker
-    test r13d, r13d
-    jnz .check_not_done
-
-    # Regular exercise - compile and run
-    mov rdi, r12
+    lea rdi, [rip + msg_compiling]
+    call show_status
+    mov rdi, rbx
     call compile_exercise
     test al, al
-    jz .check_failed
-
-    # Create test file if needed (F directive)
-    call create_test_file
-    test al, al
-    jz .check_failed
-
-    # Get expected output and input lengths
-    mov r15, [rip + expected_out_len]   # r15 = expected output length
-    mov rbx, [rip + expected_in_len]    # rbx = expected input length
-
-    # Run exercise
-    mov rdi, r15                    # expected output length
-    mov rsi, rbx                    # expected input length
-    call run_exercise
-    mov r13, rax                    # r13 = actual exit code
-
-    # Check for timeout (-2 return value)
-    cmp r13, -2
-    je .check_timeout
-
-    # Cleanup test file if needed (C directive)
-    call cleanup_test_file
-
-    # Compare exit codes
-    mov r14d, [rip + test_exit_code]
-    cmp r13d, r14d
-    jne .check_wrong_exit
-
-    # If expected output, compare it
-    test r15, r15
-    jz .check_stderr                # no stdout expected, check stderr
-
-    # Compare actual output with expected
-    mov rdi, [rip + actual_out_len]
-    cmp rdi, r15
-    jne .check_wrong_output
-
-    lea rdi, [rip + actual_output]
-    lea rsi, [rip + expected_output]
-    mov rcx, r15
-    call memcmp
-    test eax, eax
-    jnz .check_wrong_output
-
-.check_stderr:
-    # If expected stderr, compare it
-    mov r15, [rip + expected_err_len]
-    test r15, r15
-    jz .check_passed
-
-    # Compare actual stderr with expected
-    mov rdi, [rip + actual_err_len]
-    cmp rdi, r15
-    jne .check_wrong_stderr
-
-    lea rdi, [rip + actual_stderr]
-    lea rsi, [rip + expected_stderr]
-    mov rcx, r15
-    call memcmp
-    test eax, eax
-    jnz .check_wrong_stderr
-
-.check_passed:
-    mov eax, STATE_PASSED
-    jmp .check_done
-
-.check_prediction:
-    # Get student's prediction from source file
-    call get_student_prediction
-    cmp eax, 256
-    je .check_not_done              # "???" not filled in yet
-
-    # Compare with expected answer
-    mov r13d, eax                   # student's prediction
-    mov r14d, [rip + test_predict_ans]
-    cmp r13d, r14d
-    jne .check_wrong_predict
-
-    mov eax, STATE_PASSED
-    jmp .check_done
-
-.check_timeout:
-    call cleanup_test_file          # still need to cleanup
-    mov eax, STATE_TIMEOUT
-    jmp .check_done
-
-.check_wrong_predict:
-    mov eax, STATE_WRONG_PREDICT
-    jmp .check_done
-
-.check_wrong_output:
-    mov eax, STATE_WRONG_OUTPUT
-    jmp .check_done
-
-.check_wrong_stderr:
-    mov eax, STATE_WRONG_STDERR
-    jmp .check_done
-
-.check_wrong_exit:
-    mov [rip + last_exit_actual], r13
-    movsx r14, r14d
-    mov [rip + last_exit_expected], r14
-    mov eax, STATE_WRONG_EXIT
-    jmp .check_done
-
-.check_failed:
     mov eax, STATE_FAILED
+    jz .check_done
+
+    lea rdi, [rip + msg_running]
+    call show_status
+.check_case:
+    call check_case
+    cmp eax, STATE_PASSED
+    jne .check_done
+    call load_next_case
+    test al, al
+    jnz .check_case
+    mov eax, STATE_PASSED
     jmp .check_done
 
-.check_not_done:
+.check_answer:
+    call get_student_prediction
+    mov [rip + last_prediction], rax
+    mov rcx, rax
     mov eax, STATE_NOT_DONE
+    test rcx, rcx
+    js .check_done                  # still ???
+    mov eax, STATE_WRONG_PREDICT
+    cmp ecx, [rip + test_predict_ans]
+    jne .check_done
+    mov eax, STATE_PASSED
 
 .check_done:
+    mov [rbx + MAX_PATH], al
     pop rbx
-    pop r15
-    pop r14
-    pop r13
-    pop r12
+    ret
+
+# Read an exercise into source_buffer. rdi = path
+load_source:
+    lea rsi, [rip + source_buffer]
+    mov edx, SOURCE_BUFFER_SIZE
+    jmp read_file
+
+# Run the compiled exercise once and compare with the current case
+# Returns: state in eax
+check_case:
+    push rbx
+    call create_test_file
+    test al, al
+    mov ebx, STATE_RUN_ERROR
+    jz .case_done
+
+    mov edi, 1
+    call run_exercise
+
+    # A crash or timeout explains everything else, so report it first
+    mov ebx, STATE_TIMEOUT
+    cmp rax, RUN_TIMEOUT
+    je .case_cleanup
+    mov ebx, STATE_CRASHED
+    cmp rax, RUN_CRASHED
+    je .case_cleanup
+    mov ebx, STATE_RUN_ERROR
+    test rax, rax
+    js .case_cleanup
+
+    mov ecx, [rip + test_exit_code]
+    mov [rip + last_exit_actual], rax
+    mov [rip + last_exit_expected], rcx
+    mov ebx, STATE_WRONG_EXIT
+    cmp rax, rcx
+    jne .case_cleanup
+
+    mov ebx, STATE_WRONG_OUTPUT
+    lea rdi, [rip + actual_output]
+    lea rsi, [rip + expected_output]
+    mov rcx, [rip + expected_out_len]
+    mov rdx, [rip + actual_out_len]
+    call output_matches
+    jne .case_cleanup
+
+    mov ebx, STATE_WRONG_STDERR
+    lea rdi, [rip + actual_stderr]
+    lea rsi, [rip + expected_stderr]
+    mov rcx, [rip + expected_err_len]
+    mov rdx, [rip + actual_err_len]
+    call output_matches
+    jne .case_cleanup
+
+    mov ebx, STATE_WRONG_FILE
+    call verify_test_file
+    test al, al
+    jz .case_cleanup
+    mov ebx, STATE_PASSED
+
+.case_cleanup:
+    call cleanup_test_file
+.case_done:
+    mov eax, ebx
+    pop rbx
+    ret
+
+# rdi/rdx = actual text and length, rsi/rcx = expected text and length
+# Sets ZF if they match, or if nothing is expected
+output_matches:
+    test rcx, rcx
+    jz .om_done
+    cmp rcx, rdx
+    jne .om_done
+    call memcmp
+    test eax, eax
+.om_done:
     ret

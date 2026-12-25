@@ -1,110 +1,70 @@
-# Expected Files Format
+# Expected Files
 
-Each exercise has a corresponding `XX.txt` file that defines validation rules.
+`NN.txt` says how exercise `NN` is checked, with one directive per line. This
+one runs the program with an argument, and expects a text and exit code 0:
+
+```
+A World
+O Hello, World\n
+X 0
+```
 
 ## Directives
 
-| Code | Purpose | Format | Example |
-|------|---------|--------|---------|
-| `#` | Comment | `# text` | `# This is a comment` |
-| `X` | Exit code | `X <code>` | `X 42` |
-| `O` | Expected output | `O <text>` | `O Hello` |
-| `I` | Stdin input | `I <text>` | `I input data` |
-| `A` | Argument | `A <value>` | `A filename.txt` |
-| `P` | Prediction | `P <answer>` | `P 67` |
-| `F` | Create file | `F <path>:<content>` | `F test.txt:data` |
-| `C` | Cleanup file | `C <path>` | `C test.txt` |
-| `G` | GCC mode | `G [c_file]` | `G` or `G helper.c` |
-| `T` | Timeout | `T <ms>` | `T 2000` |
-| `E` | Expected stderr | `E <text>` | `E Error message` |
+What the program receives:
 
-## Escape Sequences
+| Directive | Meaning |
+|-----------|---------|
+| `A text` | An argument. One line for each, 8 at most |
+| `I text` | The standard input |
+| `F path:text` | Create a file before the program runs |
 
-For `O`, `I`, `E`, and `F` directives:
-- `\n` = newline
-- `\\` = literal backslash
+What it must do:
 
-## Examples
+| Directive | Meaning |
+|-----------|---------|
+| `X 42` | Exit with this code. Without `X`, the code must be 0 |
+| `O text` | Write exactly this to the standard output |
+| `E text` | Write exactly this to the standard error |
+| `V path:text` | Write a file with exactly this content |
 
-### Exit code only
+Without `O`, `E` or `V`, asmlings does not look at them.
+
+How it is built and run:
+
+| Directive | Meaning |
+|-----------|---------|
+| `G` | Build with `gcc` and the C library |
+| `G path.c` | The same, together with a C file |
+| `T 500` | Stop after 500 ms. Without `T`, the limit is 2000 ms |
+| `C path` | Delete a file afterwards |
+| `# text` | A comment |
+
+In the text of `I`, `O`, `E`, `F` and `V`, write `\n` for a new line and `\\`
+for a backslash.
+
+A program that crashes always fails, whatever the file says.
+
+## Several cases
+
+A line with `---` starts another case. The exercise is built once, runs for each
+case, and must pass them all, so a hard-coded answer does not work:
+
 ```
-X 42
-```
-
-### Output matching
-```
-X 0
-O Hello, World!\n
-```
-
-### Input/output
-```
-X 0
 I Hello
 O Hello
+---
+I Another line\n
+O Another line\n
 ```
 
-### With arguments
-```
-X 0
-A arg1
-A arg2
-O arg1 arg2
-```
+`G` and `T` go in the first case and apply to all of them.
 
-### Prediction exercise
+## Questions
+
+With `P`, the program does not run. The learner writes a number in place of
+`???`, after `# Prediction:` or `# Answer:` in the exercise:
+
 ```
 P 67
 ```
-Student fills in `# Prediction: ???` in the exercise file.
-
-### File creation and cleanup
-```
-X 0
-F input.txt:file content
-A input.txt
-O file content
-C input.txt
-```
-
-### Multiline content
-```
-X 0
-O Line1\nLine2\nLine3
-```
-
-### GCC mode (C library calls)
-```
-G
-X 0
-O Hello from puts
-```
-
-### GCC mode with C helper file
-```
-G c_helpers/helper.c
-X 0
-```
-
-### Timeout (prevent infinite loops)
-```
-T 1000
-X 0
-O Done
-```
-Exercise must complete within 1000ms or fail.
-
-### Stderr validation
-```
-X 0
-E Error: file not found
-```
-Validates output written to stderr (fd 2).
-
-## Notes
-
-- One directive per line
-- Order doesn't matter (except multiple `A` directives are passed in order)
-- `X` defaults to 0 if omitted
-- Exercise files use `# I AM NOT DONE` marker for incomplete exercises
-- Prediction exercises use `# Prediction: ???` (student replaces `???` with their answer)

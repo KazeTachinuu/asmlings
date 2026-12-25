@@ -1,10 +1,10 @@
-// C driver that calls your assembly function
-// Your task: implement multiply3 in assembly
+// Calls the learner's assembly function with a few different values
 
 extern long multiply3(long a, long b, long c);
 
 int main(void) {
-    long result = multiply3(2, 3, 7);
-    // Return 0 if correct (42), non-zero otherwise
-    return (result == 42) ? 0 : 1;
+    if (multiply3(2, 3, 7) != 42) return 1;
+    if (multiply3(10, 10, 10) != 1000) return 2;
+    if (multiply3(-1, 5, 4) != -20) return 3;
+    return 0;
 }

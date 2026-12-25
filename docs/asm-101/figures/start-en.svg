@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 224" role="img" aria-labelledby="start-en-title start-en-desc">
+<title id="start-en-title">The stack at the start</title>
+<desc id="start-en-desc">When ./greet World starts, rsp points to argc, followed by the addresses of ./greet and World, then a zero.</desc>
+<defs><style>
+.eb{font:700 13px 'Inter',sans-serif;letter-spacing:.06em;fill:#555e75}
+.nm{font:600 16px 'Inter',sans-serif;fill:#161b2e}
+.sb{font:500 13px 'Inter',sans-serif;fill:#555e75}
+.cd{font:600 15px 'JetBrains Mono',monospace;fill:#161b2e}
+.cs{font:500 13px 'JetBrains Mono',monospace;fill:#555e75}
+.in{fill:#161b2e}
+.ac{fill:#0b5cad}
+</style><marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555e75"/></marker><marker id="aa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5cad"/></marker></defs>
+<rect width="800" height="224" rx="8" fill="#f5f7fb"/>
+<rect x="232" y="24" width="236" height="44" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="350" y="51" class="cd" text-anchor="middle">0</text>
+<text x="216" y="51" class="cs" text-anchor="end">24(%rsp)</text>
+<text x="484" y="51" class="sb" text-anchor="start">end of the list</text>
+<rect x="232" y="68" width="236" height="44" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="350" y="95" class="cd" text-anchor="middle">argv[1]</text>
+<text x="216" y="95" class="cs" text-anchor="end">16(%rsp)</text>
+<text x="484" y="95" class="sb" text-anchor="start">address of &quot;World&quot;</text>
+<rect x="232" y="112" width="236" height="44" rx="0" fill="#ffffff" stroke="#161b2e"/>
+<text x="350" y="139" class="cd" text-anchor="middle">argv[0]</text>
+<text x="216" y="139" class="cs" text-anchor="end">8(%rsp)</text>
+<text x="484" y="139" class="sb" text-anchor="start">address of &quot;./greet&quot;</text>
+<rect x="232" y="156" width="236" height="44" rx="0" fill="#dde8f4" stroke="#0b5cad"/>
+<text x="350" y="183" class="cd" text-anchor="middle">argc = 2</text>
+<text x="216" y="183" class="cs" text-anchor="end">(%rsp)</text>
+<text x="484" y="183" class="sb ac" text-anchor="start">%rsp points here</text>
+</svg>

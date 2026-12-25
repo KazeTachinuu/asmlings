@@ -1,49 +1,15 @@
-════════════════════════════════════════
-LESSON 05: The ADD Instruction
-════════════════════════════════════════
+exit takes one argument. Which register holds the first argument?
+---
+System calls read their arguments in this order:
 
-ADDITION IN ASSEMBLY
+| %rax | the system call number
+| %rdi | 1st argument
+| %rsi | 2nd argument
+| %rdx | 3rd argument
+| %r10 | 4th argument
+| %r8 | 5th argument
+| %r9 | 6th argument
+---
+The exit code is the first argument, so it goes in %rdi:
 
-  addq SOURCE, DEST
-
-This computes:  DEST = DEST + SOURCE
-
-The result REPLACES the destination. The source is unchanged.
-
-
-EXAMPLES
-
-  addq $10, %rax     # rax = rax + 10
-  addq %rbx, %rax    # rax = rax + rbx
-  addq $1, %rdi      # rdi = rdi + 1 (increment)
-
-
-FLAGS
-
-Addition also sets CPU flags:
-  - ZF (Zero Flag) = 1 if result is zero
-  - SF (Sign Flag) = 1 if result is negative
-  - CF (Carry Flag) = 1 if unsigned overflow
-  - OF (Overflow Flag) = 1 if signed overflow
-
-We'll use these later for conditional jumps.
-
-
-THE PROBLEM
-
-You have 10 in %rdi.
-You need 42 in %rdi.
-
-The difference is: 42 - 10 = ???
-
-You need to add that difference.
-
-
-YOUR TASK
-
-Write an addq instruction that adds the right value to %rdi.
-
-The general form is:
-  addq $VALUE, %REGISTER
-
-What should VALUE be to turn 10 into 42?
+  movq $99, %rdi
