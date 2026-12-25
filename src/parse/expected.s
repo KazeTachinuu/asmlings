@@ -43,6 +43,7 @@ load_expected_file:
     mov dword ptr [rip + test_args_count], 0
     lea rax, [rip + test_args_buffer]
     mov [rip + test_args_buf_ptr], rax
+    mov byte ptr [rip + test_has_input], 0
     mov byte ptr [rip + test_has_file], 0
     mov byte ptr [rip + test_has_verify], 0
     mov byte ptr [rip + test_has_cleanup], 0
@@ -126,7 +127,12 @@ load_expected_file:
     jmp .lef_next_line
 
 .lef_parse_input:
-    add rbx, 2                      # skip "I "
+    mov byte ptr [rip + test_has_input], 1
+    inc rbx                         # "I" alone is an empty input
+    cmp byte ptr [rbx], ' '
+    jne .lef_input_text
+    inc rbx
+.lef_input_text:
     lea rdi, [rip + expected_input]
     call parse_escaped_content
     mov [rip + expected_in_len], r12

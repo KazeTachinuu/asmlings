@@ -32,10 +32,26 @@ result_handlers:                    # indexed by STATE_
 .section .text
 
 .pr_passed:
+    mov rdi, r12
+    call is_project
+    mov ebx, eax                    # the state is not needed anymore
     lea rdi, [rip + symbol_check]
     lea rsi, [rip + msg_passed]
+    lea rdx, [rip + msg_project]
+    test ebx, ebx
+    cmovnz rsi, rdx
     lea rdx, [rip + color_green]
     call print_headline
+    mov rdi, r12
+    call keep_exe
+    test eax, eax
+    jz .pr_solution                 # a question: there is no program
+    lea rdi, [rip + lbl_program]
+    call start_row
+    lea rdi, [rip + path_buf]
+    call print_str
+    call print_newline
+.pr_solution:
     # Point to the reference solution, if there is one
     mov rdi, r12
     lea rsi, [rip + solutions_dir]
@@ -45,12 +61,17 @@ result_handlers:                    # indexed by STATE_
     mov edx, 2
     call read_file
     test rax, rax
-    jle .pr_done
+    jle .pr_project
     lea rdi, [rip + lbl_solution]
     call start_row
     lea rdi, [rip + path_buf]
     call print_str
     call print_newline
+.pr_project:
+    test ebx, ebx
+    jz .pr_done
+    lea rdi, [rip + tip_project]
+    call print_tip
     jmp .pr_done
 
 .pr_not_answered:
@@ -105,6 +126,8 @@ result_handlers:                    # indexed by STATE_
     mov rdi, [rip + run_regs + REG_RDI]
     cmp rdi, 255
     jbe .pr_exit_regs
+    cmp qword ptr [rip + run_failed_error], 0
+    jne .pr_exit_regs               # already explained
     call name_address
     lea rdi, [rip + tip_address]
     lea rcx, [rip + tip_exit_byte]
@@ -135,6 +158,17 @@ result_handlers:                    # indexed by STATE_
     mov rcx, [rip + actual_out_len]
     call print_difference
     call print_failed_syscall
+    mov rax, [rip + run_did_write]
+    or rax, [rip + actual_out_len]
+    jnz .pr_done
+    cmp qword ptr [rip + run_has_regs], 0
+    je .pr_done                     # its system calls were not seen
+    cmp byte ptr [rip + test_use_gcc], 0
+    jne .pr_done
+    cmp byte ptr [rip + is_first_look], 0
+    jne .pr_done
+    lea rdi, [rip + tip_no_write]
+    call print_tip
     jmp .pr_done
 
 .pr_wrong_stderr:
@@ -164,11 +198,19 @@ result_handlers:                    # indexed by STATE_
     mov rsi, [rip + verify_len]
     lea rdx, [rip + verify_actual]
     call print_difference
+    call print_what_it_printed
     call print_failed_syscall
     jmp .pr_done
 .pr_file_missing:
+    call print_what_it_printed
     call print_failed_syscall
-    lea rdi, [rip + tip_no_file]
+    lea rdi, [rip + tip_wrong_name]
+    lea rax, [rip + tip_no_file]
+    cmp qword ptr [rip + run_failed_error], 0
+    cmovne rdi, rax
+    lea rax, [rip + tip_no_access]
+    cmp qword ptr [rip + verify_actual_len], -13    # EACCES
+    cmove rdi, rax
     call print_tip
     jmp .pr_done
 
@@ -178,6 +220,7 @@ result_handlers:                    # indexed by STATE_
     call print_location
     call print_how_it_ran
     call print_what_it_printed
+    call print_failed_syscall
     lea rdi, [rip + tip_timeout]
     call print_tip
     jmp .pr_stop_regs
@@ -190,10 +233,23 @@ result_handlers:                    # indexed by STATE_
     jnz .pr_crash_details
     cmp qword ptr [rip + run_has_regs], 0
     je .pr_crash_details
+    call has_functions
     lea rbx, [rip + tip_outside]
+    lea rcx, [rip + tip_no_exit]
+    test eax, eax
+    cmovz rbx, rcx
+    mov rax, [rip + run_regs + REG_RIP]
+    lea rcx, [rip + tip_no_text]
+    cmp rax, [rip + run_start_rip]  # not even one instruction
+    cmove rbx, rcx
+    cmp byte ptr [rip + test_use_gcc], 0
+    je .pr_crash_details
+    lea rbx, [rip + tip_in_c]
+    mov qword ptr [rip + run_has_regs], 0   # they belong to the C library
 .pr_crash_details:
     call print_how_it_ran
     call print_what_it_printed
+    call print_failed_syscall
     test rbx, rbx
     jz .pr_stop_regs
     mov rdi, rbx
@@ -234,9 +290,57 @@ print_headline:
 
 # rsi = message
 print_error:
+    cmp byte ptr [rip + is_first_look], 0
+    jne print_first_look
     lea rdi, [rip + symbol_cross]
     lea rdx, [rip + color_red]
     jmp print_headline
+
+# The learner has only opened the exercise: say what it does now, but not as a
+# mistake. rsi = message
+print_first_look:
+    push rsi
+    lea rdi, [rip + symbol_waiting]
+    lea rsi, [rip + msg_your_turn]
+    lea rdx, [rip + color_yellow]
+    call print_headline
+    lea rdi, [rip + lbl_now]
+    call start_row
+    pop rdi
+    call print_str
+    jmp print_newline
+
+# Does the exercise use functions or the stack? They are taught late, so a
+# message should not name them before.
+# Returns: not 0 if it does
+has_functions:
+    lea rdi, [rip + source_buffer]
+    lea rsi, [rip + code_call]
+    call str_find
+    test rax, rax
+    jnz .hf_done
+    lea rdi, [rip + source_buffer]
+    lea rsi, [rip + code_push]
+    call str_find
+    test rax, rax
+.hf_done:
+    setnz al
+    movzx eax, al
+    ret
+
+# Is this exercise a project? Its title says so. rdi = exercise
+# Returns: 1 or 0, and the title in rdx
+is_project:
+    call load_title
+    mov rdx, rax
+    test rax, rax
+    jz .ip_done
+    mov rcx, [rax]
+    xor eax, eax
+    cmp rcx, [rip + project_prefix]
+    sete al
+.ip_done:
+    ret
 
 # A sentence on its own, after a blank line. rdi = text
 # The headline already leaves a blank line, so a result without a table must
@@ -279,6 +383,9 @@ print_crash:
     sub rcx, [rip + run_regs + REG_RSP]
     lea rdx, [rip + tip_overflow]
     cmp rcx, OVERFLOW_SIZE
+    cmovg rbx, rdx
+    lea rdx, [rip + tip_lost_stack]
+    cmp rcx, STACK_LIMIT
     cmovg rbx, rdx
     cmp eax, SIGSEGV
     je .pc_print
@@ -346,13 +453,13 @@ print_how_it_ran:
     jl .phr_arg
     call print_newline
 .phr_stdin:
-    cmp qword ptr [rip + expected_in_len], 0
+    cmp byte ptr [rip + test_has_input], 0
     je .phr_done
     lea rdi, [rip + lbl_stdin]
     call start_row
     lea rdi, [rip + expected_input]
     mov rsi, [rip + expected_in_len]
-    call print_quoted
+    call print_quoted_short
 .phr_done:
     pop rbx
     ret
@@ -364,7 +471,7 @@ print_what_it_printed:
     call start_row
     lea rdi, [rip + actual_output]
     mov rsi, [rip + actual_out_len]
-    jmp print_quoted
+    jmp print_quoted_short
 .pwp_done:
     ret
 
@@ -400,13 +507,12 @@ print_failed_syscall:
     call format_signed
     mov rdi, rax
     call print_str
-    mov edi, ' '
-    call print_char
-    jmp .pfs_failed
+    lea rdi, [rip + msg_sys_unknown]
+    call print_str
+    jmp print_newline
 .pfs_label:
     mov rdi, rax
     call start_row
-.pfs_failed:
     lea rdi, [rip + msg_sys_failed]
     call print_str
     mov rdi, [rip + run_failed_error]

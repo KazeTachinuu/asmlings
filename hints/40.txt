@@ -1,21 +1,26 @@
-write needs three arguments: where, what, and how many bytes.
+Write the label print_line, and ret below it.
+Between them, you need a write, like the one for the title.
 ---
-Fill four registers, then run syscall:
+call remembers where to come back, by pushing an address:
 
-| %rax | SYS_write
-| %rdi | STDOUT
-| %rsi | the address of the message
-| %rdx | how many bytes to write
+> _start:                     print_line:
+>     call print_line  ────>      ...
+>     (next line)      <────      ret
+>
+>            stack during the function
+>          ┌──────────────────────────┐
+> %rsp ──> │ address of the next line │
+>          └──────────────────────────┘
 
-message_len already holds the number of bytes.
-To get the address of a label:
+The second call pushes another address,
+so the same ret comes back to another place.
 
-  leaq label(%rip), %rsi
+Without ret, the CPU continues into whatever comes next in memory,
+and the program crashes.
 ---
-The complete call:
+Copy the write of the title between these two lines:
 
-  movq $SYS_write, %rax
-  movq $STDOUT, %rdi
-  leaq message(%rip), %rsi
-  movq $message_len, %rdx
-  syscall
+  print_line:
+      ret
+
+Then change the address and the length, to those of the line.

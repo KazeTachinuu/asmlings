@@ -1,0 +1,37 @@
+Part 1 is the loop of the exercise All the Digits.
+But store the digit in memory, in place of calling print_char.
+Go back before you store: digits_end is just after the buffer.
+---
+The buffer during the work on 357, and where %rsi points:
+
+>                   ┌───┬───┬───┬───┐
+> at the start      │   │   │   │   │ <── %rsi, after the end
+>                   ├───┼───┼───┼───┤
+> 357: go back, 7   │   │   │   │ 7 │
+>                   ├───┼───┼───┼───┤
+>  35: go back, 5   │   │   │ 5 │ 7 │
+>                   ├───┼───┼───┼───┤
+>   3: go back, 3   │   │ 3 │ 5 │ 7 │
+>                   └───┴───┴───┴───┘
+>                         ^
+>                         %rsi at the end: the text starts here
+
+The text goes from %rsi to digits_end.
+So its length is digits_end - %rsi, which is 3.
+
+Test the quotient at the end of the loop, not at the start:
+0 has one digit too.
+---
+One turn of the loop:
+
+  .Lnext_digit:
+      xorl %edx, %edx
+      divq %rcx
+      addq $48, %rdx
+      decq %rsi
+      movb %dl, (%rsi)
+
+Finish it: jump back if %rax is not 0.
+
+For part 2, load the address of digits_end in %rdx with leaq,
+then subtract %rsi from it.

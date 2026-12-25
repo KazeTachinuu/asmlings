@@ -1,8 +1,6 @@
-An exit code of 0 means success. Which line sets the exit code?
+Find the line that sets the exit code, and change its number.
 ---
-Linux provides services called system calls.
-To use one, put its number in %rax
-and its arguments in the next registers, then run syscall.
+The program fills two registers, then runs syscall:
 
 | %rax | which service: SYS_exit, a name for 60
 | %rdi | its first argument: the exit code

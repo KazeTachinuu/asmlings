@@ -1,17 +1,21 @@
-Type the commands in a second terminal.
-print/d shows the value in decimal.
+Write down the values of a and b after each line of the swap.
+When does one of them disappear?
 ---
-A breakpoint stops the program just before an instruction.
-At the label checkpoint, %rbx still has its value:
-the line that erases it has not run yet.
+Here is what the program does now:
 
-If GDB says "No symbol table is loaded",
-you started it without the name of the program:
+>                      a     b     %rax   %rcx
+> start               10    20
+> read b              10    20      20
+> write to a          20    20      20           <── 10 is lost
+> read a              20    20      20     20
+> write to b          20    20      20     20
 
-  gdb /tmp/gdb
+Writing to memory erases the old value.
+So both values must be in registers before you write anything.
 ---
-Inside GDB, type these three lines:
+No new line is needed, only another order.
+This line reads a too late:
 
-  break checkpoint
-  run
-  print/d $rbx
+  movq a(%rip), %rcx
+
+Move it up, so that it runs before a is erased.

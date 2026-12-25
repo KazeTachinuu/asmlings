@@ -1,73 +1,81 @@
 # Asmlings Exercise Order
 
-# Part 1: Basics
+# Part 1: First programs
 intro
 exit_code
 build
 mov
 registers
-add
-sub
+hello
+card
 
-# Part 2: Arithmetic
+# Part 2: Numbers and memory
+add_sub
 predict1
 mul
 div
-
-# Part 3: Logic
-and
-or
-xor
-shifts
-lea
+remainder
 debug1
 gdb
-
-# Part 4: Memory
+lea
 load
 swap
 bytes
+write_byte
+read_count
+add_digits
 
-# Part 5: Control Flow
+# Part 3: Decisions and loops
+and
+or_xor
+shifts
 predict2
 cmp
 jumps
 test
-loop
-loop_sum
-debug2
 predict3
+loop
+debug2
+sum_to_n
+loop_sum
+loop_max
+count_letter
+echo
+shout
 
-# Part 6: Stack & Functions
+# Part 4: The stack, functions and C
 push_pop
 save_restore
 call_ret
 add_leaf
-factorial
-stack_frame
 callee_save
+mirror
+stack_frame
 locals
 pass_addr
-
-# Part 7: C Interop
 c_call_asm
 asm_call_c
+scanf
+factorial
+debug3
+read_asm
 
-# Part 8: I/O - Output
-hello
+# Part 5: Printing and reading numbers
+print_char
+last_digit
+backwards
+print_number
+to_number
+countdown
+one_write
 
-# Part 9: I/O - Input
-read_count
-echo
-
-# Part 10: I/O - Arguments
+# Part 6: Real commands
 argc
 strlen
 greet
-
-# Part 11: I/O - Files
+calc
 file_write
+read_file
 cat
-
-# Part 12: Capstone
-final
+count_words
+wc

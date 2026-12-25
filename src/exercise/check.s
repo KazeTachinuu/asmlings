@@ -66,6 +66,7 @@ load_source:
 # Returns: state in eax
 check_case:
     push rbx
+    call enter_tmp_dir
     call create_test_file
     test al, al
     mov ebx, STATE_RUN_ERROR
@@ -117,8 +118,43 @@ check_case:
 .case_cleanup:
     call cleanup_test_file
 .case_done:
+    call leave_tmp_dir
     mov eax, ebx
     pop rbx
+    ret
+
+# An exercise that writes files does it in a folder of its own: with a wrong
+# address, the name of the file can be anything
+enter_tmp_dir:
+    cmp byte ptr [rip + test_has_verify], 0
+    je .etd_done
+    mov rax, SYS_MKDIR
+    lea rdi, [rip + tmp_dir]
+    mov esi, DIR_PERM
+    syscall
+    mov rax, SYS_CHDIR
+    lea rdi, [rip + tmp_dir]
+    syscall
+    test rax, rax
+    jnz .etd_done
+    lea rax, [rip + tmp_exe_up]
+    mov [rip + exe_path], rax
+.etd_done:
+    ret
+
+leave_tmp_dir:
+    lea rax, [rip + tmp_exe]
+    cmp [rip + exe_path], rax
+    je .ltd_done
+    mov [rip + exe_path], rax
+    mov rax, SYS_CHDIR
+    lea rdi, [rip + parent_dir]
+    syscall
+    lea rdi, [rip + clean_script]
+    lea rsi, [rip + tmp_dir]
+    xor edx, edx
+    call run_script
+.ltd_done:
     ret
 
 # rdi/rdx = actual text and length, rsi/rcx = expected text and length

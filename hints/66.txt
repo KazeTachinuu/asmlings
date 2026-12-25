@@ -1,0 +1,29 @@
+For step 1, write a loop that reads and writes, as in Echo.
+The first case then passes. After that, add the file.
+---
+Only the start is different. After that, it is the same loop:
+
+> no argument ──> 0, the standard input ──┐
+>                                         ├──> %r12 ──> the loop
+> a file name ──> openat ─────────────────┘
+
+How do you know if there is an argument?
+argc is at (%rsp), and it is 1 when there is only the program name.
+
+You also need a buffer in .bss.
+---
+The part that chooses the descriptor:
+
+  _start:
+      movq $STDIN, %r12
+      cmpq $1, (%rsp)
+      je copy
+
+After it, open the file, and put its descriptor in %r12.
+Then comes the loop that both cases share:
+
+  copy:
+
+It is the same loop as in the previous exercise,
+with the same ends: finished, failed and exit.
+The error message at failed is there too: copy it, with its text.

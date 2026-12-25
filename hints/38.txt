@@ -1,20 +1,27 @@
-This function calls nothing, so it needs no stack frame.
-Build the product in %rax.
+Write one popq, and note which value it takes: 42 or 99?
+Then write the second one, into another register.
 ---
-C follows the same calling convention:
+The stack works like a pile of plates:
+the last one placed is the first one taken.
 
-| %rdi | a
-| %rsi | b
-| %rdx | c
-| %rax | the result
+>                 99
+>     42          42          42
+> ─────────   ─────────   ─────────   ─────────
+> pushq $42   pushq $99     popq        popq
+>                         takes 99    takes 42
 
-The label must be exactly multiply3.
-If the exit code is 1, 2 or 3, that test in the C code failed.
+In memory, each value takes 8 bytes, and %rsp follows the last one:
+
+>             ┌──────┐
+>             │  42  │   higher address
+>             ├──────┤
+>   %rsp ──>  │  99  │   8 bytes lower
+>             └──────┘
 ---
-Copy a, multiply by b, multiply by c:
+The first pop gives 99. You subtract from it, so put it in %rdi.
+The second pop gives 42, in any other register:
 
-  multiply3:
-      movq %rdi, %rax
-      imulq %rsi, %rax
-      imulq %rdx, %rax
-      ret
+  popq %rdi
+  popq %rcx
+
+Now subtract %rcx from %rdi.

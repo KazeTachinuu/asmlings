@@ -1,19 +1,34 @@
-Save the register as you did before,
-but this time inside the function.
+Write a loop that only looks for the end:
+load a byte, leave if it is 0, go to the next index, jump back.
+Then add the counting.
 ---
-The calling convention splits the registers in two groups.
-A function must preserve the first, and may freely change the second:
+Go through the text one byte at a time, until you find the 0:
 
-| preserve | %rbx %rbp %r12 %r13 %r14 %r15
-| free | %rax %rcx %rdx %rsi %rdi, %r8 to %r11
+> letter   a    n         a    v    o   ...    n    a   end
+> byte    97  110   32   97  118  111   ...  110   97    0
+> %rdi     1    1    1    2    2    2   ...    7    8   stop
 
-To use one of the first group, save it at the start
-and restore it before ret.
+Three things change from the array of numbers:
+
+| the size | a letter is 1 byte, so load it with movzbl
+| the choice | is this byte equal to 97?
+| the end | no count: leave the loop when the byte is 0
+
+So there are two tests in a turn,
+and the last line of a turn always jumps back.
 ---
-At the start of the function:
+Prepare the address, the result and the index before the loop.
+Then load a letter, and leave at the end of the text:
 
-  pushq %rbx
+  next_letter:
+      movzbl (%rsi, %r8), %eax
+      testq %rax, %rax
+      jz end_of_text
 
-Just before ret:
+Next, count it only if it is an a:
 
-  popq %rbx
+  cmpq $97, %rax
+  jne not_an_a
+  incq %rdi
+
+At not_an_a, go to the next index, then jump to next_letter.

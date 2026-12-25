@@ -2,7 +2,7 @@
 
 # Show the registers, the variables and the stack of the exercise
 
-# Print the non-zero registers of run_regs. rdi = title
+# Print the non-zero registers of run_regs, and %rdi. rdi = title
 # A program starts with all of them at zero, so these are the ones it used.
 print_registers:
     push rbx
@@ -15,8 +15,11 @@ print_registers:
     mov rcx, [rbx + 8]
     lea rax, [rip + run_regs]
     mov r12, [rax + rcx]
+    cmp ecx, REG_RDI                # the exit code: 0 is worth showing
+    je .prg_show
     test r12, r12
     jz .prg_next
+.prg_show:
     mov rdi, [rsp]
     mov qword ptr [rsp], 0
     test rdi, rdi
@@ -95,9 +98,15 @@ print_stack:
     # An address in the page where the code starts was pushed by call
     mov rax, r13
     xor rax, [rip + run_start_rip]
-    lea rsi, [rip + msg_return_address]
     cmp rax, 4096
-    jb .pst_address
+    jae .pst_number
+    call has_functions
+    test eax, eax
+    lea rsi, [rip + msg_return_address]
+    lea rcx, [rip + msg_code_address]
+    cmovz rsi, rcx
+    jmp .pst_address
+.pst_number:
     mov rdi, r13
     call print_both_bases
     jmp .pst_next
@@ -173,9 +182,11 @@ name_address:
     cmp rdi, [rip + run_regs + REG_RSP]
     jb .na_program
     mov rcx, [rip + run_start_rsp]
-    add rcx, ARGUMENTS_SIZE
-    cmp rdi, rcx
-    jb .na_done
+    sub rcx, rdi
+    cmp rcx, STACK_LIMIT            # much too low: %rsp itself is wrong
+    jg .na_program
+    cmp rcx, -ARGUMENTS_SIZE
+    jg .na_done
 .na_program:
     # The code is in one page, the constants and the variables come after it
     mov rcx, [rip + run_start_rip]

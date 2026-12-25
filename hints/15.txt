@@ -1,17 +1,19 @@
-Write 5 times x as "x plus something times x".
+SCALE cannot be 5.
+Can you write 5 times a number as the number, plus something else?
 ---
-leaq calculates an address, but does not read it.
-Compilers use it to do several operations at once.
+The same register can be used twice, as BASE and as INDEX:
 
-  leaq (BASE, INDEX, SCALE), DESTINATION
+>        2(%rbx, %rbx, 8)
+>        │   │     │   │
+>        │   │     └───┴──  %rbx x 8
+>        │   └────────────  + %rbx
+>        └────────────────  + 2
 
-The result is BASE + INDEX x SCALE. SCALE can only be 1, 2, 4 or 8.
-
-The same register can be used in all three places.
-To multiply %rbx by 3:
-
-  leaq (%rbx, %rbx, 2), %rbx
+This is %rbx x 9 + 2.
+Now find BASE, INDEX, SCALE and OFFSET for %rax x 5 + 3.
 ---
-5 times x is x + 4 times x:
+5 times %rax is %rax + %rax x 4. This part alone is written:
 
-  leaq (%rdi, %rdi, 4), %rdi
+  leaq (%rax, %rax, 4), %rdi
+
+Add the OFFSET, 3, just before the parenthesis.

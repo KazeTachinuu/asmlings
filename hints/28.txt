@@ -1,8 +1,24 @@
-Is 10 greater than or equal to 20?
+Write the test of %rax first, then a jump to a label you choose.
+The rest has the same shape as the program for the letter y.
 ---
-jge jumps only if %rax is greater than or equal to %rbx.
+Two values of %rax, two paths:
 
-If it does not jump, the next lines run until jmp done,
-which skips the other branch.
+> %rax    jz          path              exit code
+>  5      no jump     the next lines        0
+>  0      jumps       the label             1
+
+Is the exit code always 1? Then the first path
+continues into the second one: jump over it with jmp.
+
+When the check shows stdin "", there was no input at all.
+To try that yourself, start ./asmlings run 28 and press Ctrl+D.
 ---
-The jump is not taken. The program adds %rbx to %rax.
+Here is the test and the first path:
+
+  testq %rax, %rax
+  jz no_input
+  movq $0, %rdi
+  jmp exit
+
+Now add the label no_input with the other path,
+and the label exit just before the last lines.

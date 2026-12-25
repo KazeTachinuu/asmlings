@@ -1,16 +1,22 @@
-Copy one argument to %rax, then add the other.
+Start from your loop for 7 x 6. It added 7 at each turn.
+What must you add now, in place of 7?
 ---
-Functions agree on where values go.
-This is the calling convention, and it lets your code work
-with code written by others, including C compilers.
+Add the counter, then lower it. For n = 4:
 
-| %rdi | 1st argument
-| %rsi | 2nd argument
-| %rax | the result
+> turn                 1    2    3    4
+> %rcx during addq     4    3    2    1
+> %rdi after addq      4    7    9   10
+> %rcx after decq      3    2    1    0
+
+The sum starts at 0. Set it before the label.
+After the label, each turn would begin again from 0.
 ---
-Copy, add, return:
+Before the loop, clear the sum. Then, at each turn,
+add the counter to the sum:
 
-  add:
-      movq %rdi, %rax
-      addq %rsi, %rax
-      ret
+  movq $0, %rdi
+  next_number:
+      addq %rcx, %rdi
+
+End the turn as in your first loop:
+lower the counter, and jump back if it is not zero.

@@ -1,0 +1,38 @@
+Start with the division by 10, as before.
+Then put the digit on the stack, where it can wait.
+---
+Each call keeps one digit, and prints it on the way back:
+
+> print_number(123)      keeps 3             prints 3
+>   print_number(12)     keeps 2           prints 2
+>     print_number(1)    keeps 1  ──>    prints 1
+
+On the stack, just before the first digit is printed:
+
+>          ┌─────┐
+> %rsp ──> │  1  │   printed first
+>          ├─────┤
+>          │ ... │   (a return address)
+>          ├─────┤
+>          │  2  │
+>          ├─────┤
+>          │ ... │   (a return address)
+>          ├─────┤
+>          │  3  │   printed last
+>          └─────┘
+
+The quotient of 1 is 0, so the last call does not call again.
+But it still prints its digit. This is also why 0 prints 0.
+---
+Divide %rdi by 10 first. Then the heart of the function:
+
+      pushq %rdx
+      testq %rax, %rax
+      jz .Lprint_digit
+      movq %rax, %rdi
+      call print_number
+  .Lprint_digit:
+      popq %rdi
+
+Now %rdi holds the digit of this call.
+Make it a character, print it, and return.

@@ -3,8 +3,8 @@ The last one prints the number you need.
 ---
 Building takes two steps:
 
-| as | turns your text into machine code
-| ld | turns machine code into a program
+> 03_build.s ── as ──> build.o ── ld ──> build
+>    text           machine code        program
 
 If you see "No such file or directory",
 go to the asmlings folder first with cd.

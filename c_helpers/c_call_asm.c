@@ -1,10 +1,13 @@
-// Calls the learner's assembly function with a few different values
+// Calls the learner's assembly function with a few different arrays
 
-extern long multiply3(long a, long b, long c);
+extern long sum_array(const long *numbers, long count);
 
 int main(void) {
-    if (multiply3(2, 3, 7) != 42) return 1;
-    if (multiply3(10, 10, 10) != 1000) return 2;
-    if (multiply3(-1, 5, 4) != -20) return 3;
+    long three[] = {2, 3, 7};
+    long negative[] = {100, -30, 5, -80, 1000};
+
+    if (sum_array(three, 3) != 12) return 1;
+    if (sum_array(negative, 5) != 995) return 2;
+    if (sum_array(three, 0) != 0) return 3;
     return 0;
 }

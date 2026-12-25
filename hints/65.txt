@@ -1,0 +1,36 @@
+Open the file first: it happens once, before the loop.
+Then write the loop: read, look at the result, write, go back.
+---
+Open the file once, then read and write in a loop:
+
+> openat ──> read ──> how many bytes?
+>             ^         │
+>             │         ├── 0          finished
+>             │         ├── negative   failed
+>             │         └── more       write them
+>             │                           │
+>             └───────────────────────────┘
+
+Keep the descriptor in %r12, because the loop uses it each time.
+
+One cmpq is enough for the three cases.
+You can put two jumps after it: a jump does not change the flags.
+
+Write as many bytes as read gave you, and not SIZE.
+The last part of a file is often shorter.
+---
+openat is the same as before, with $O_RDONLY in %rdx.
+Then the loop starts with a read:
+
+  copy:
+      movq $SYS_read, %rax
+      movq %r12, %rdi
+      leaq buffer(%rip), %rsi
+      movq $SIZE, %rdx
+      syscall
+      cmpq $0, %rax
+      jl failed
+      je finished
+
+Move %rax to %rdx, write that many bytes to the screen,
+and jump back to copy.

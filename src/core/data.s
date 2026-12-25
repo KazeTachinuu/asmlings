@@ -14,13 +14,21 @@ cmd_help_long_str:  .asciz "--help"
 # Paths
 exercises_dir:      .asciz "exercises"
 # the pid is appended at startup
+tmp_exe_up:                         # the same, seen from tmp_dir
+    .ascii "."
 tmp_exe:
     .ascii "./.asmlings_tmp_"
 tmp_exe_pid:        .skip 24
 tmp_log:            .skip 48        # tmp_exe + ".log", written by the scripts
 ext_log:            .asciz ".log"
+tmp_dir:            .skip 48        # tmp_exe + ".d", for an exercise that writes files
+ext_dir:            .asciz ".d"
+parent_dir:         .asciz ".."
+exe_path:           .quad tmp_exe   # from the folder where the exercise runs
+clean_script:       .asciz "scripts/clean.sh"
 hints_dir:          .asciz "hints/"
 solutions_dir:      .asciz "solutions/"
+build_dir:          .asciz "./build/"
 cmd_bash:           .asciz "/bin/bash"
 compile_script:     .asciz "scripts/compile.sh"
 list_script:        .asciz "scripts/list_exercises.sh"
@@ -83,6 +91,8 @@ msg_gap:            .asciz "   "
 msg_quote:          .asciz "\""
 msg_quote_end:      .asciz "\"\n"
 msg_ellipsis:       .asciz "..."
+msg_cut:            .asciz "...\" ("
+msg_bytes:          .asciz " bytes)\n"
 msg_slash:          .asciz "/"
 symbol_check:       .asciz "✓ "
 symbol_current:     .asciz "> "
@@ -94,6 +104,7 @@ symbol_line:        .asciz "─"
 
 # Screens
 msg_app_name:       .asciz "asmlings"
+msg_to_go:          .asciz " to go before the project "
 msg_scanning:       .asciz "  Checking your progress   "
 msg_compiling:      .asciz "Compiling..."
 msg_running:        .asciz "Running..."
@@ -116,7 +127,11 @@ msg_not_found:
 msg_unknown_cmd:    .asciz "Unknown command. Here is what you can use:"
 
 # Results: a headline, then a table
+msg_your_turn:      .asciz "Your turn"
+lbl_now:            .asciz "now"
 msg_passed:         .asciz "Exercise passed!"
+msg_project:        .asciz "Project done!"
+project_prefix:     .ascii "Project,"          # 8 bytes: how its title starts
 msg_failed:         .asciz "Compilation failed"
 msg_no_expected:    .asciz "This exercise has no file in expected/"
 msg_wrong_exit:     .asciz "Wrong exit code"
@@ -135,7 +150,8 @@ msg_interrupted:    .asciz "Stopped with Ctrl+C"
 msg_crashed_other:  .asciz "Crashed: killed by a signal"
 
 # One sentence under the table, when the result needs explaining
-tip_answer:         .asciz "Replace ??? in the file with a number, then save."
+tip_project:        .asciz "You built this program, and it is yours to run."
+tip_answer:         .asciz "Write a decimal number in place of ???, then save."
 tip_exit_byte:
     .asciz "An exit code is one byte: only the lowest 8 bits of %rdi are kept."
 tip_address:
@@ -154,8 +170,29 @@ tip_fpe:
     .asciz "The divisor was 0, or %rdx was not cleared before div."
 tip_ill:            .asciz "The CPU reached bytes that are not code."
 tip_outside:
-    .asciz "It left your code. Is a 'ret' or the exit syscall missing?"
+    .ascii "It left your code. Is a 'ret' or the exit syscall missing? "
+    .asciz "Does each 'push' have one 'pop' before 'ret'?"
+tip_no_exit:                        # before functions and the stack are taught
+    .asciz "It left your code. Is the exit syscall missing at the end?"
+tip_no_text:
+    .asciz "There is no code to run at _start. Is .section .text missing above it?"
+code_call:          .asciz "\n    call "
+code_push:          .asciz "push"
+tip_in_c:
+    .ascii "It crashed outside your code. Check the arguments of the C call, "
+    .ascii "%rsp, a multiple of 16 at each call, and that each 'push' has "
+    .asciz "one 'pop' before 'ret'."
+tip_lost_stack:
+    .asciz "%rsp does not hold a stack address anymore. What changed it?"
+tip_no_write:
+    .asciz "Your program never called write. Is a syscall missing?"
+tip_no_access:
+    .ascii "The file was created, but nobody has the right to read it. "
+    .asciz "Is MODE in %r10?"
 tip_no_file:        .asciz "The file was not created."
+tip_wrong_name:
+    .ascii "The file was not created. If you called openat, check the name: "
+    .asciz "for an argument, movq loads its address."
 
 lbl_expected:       .asciz "expected"
 lbl_got:            .asciz "got"
@@ -163,10 +200,11 @@ lbl_printed:        .asciz "printed"
 lbl_args:           .asciz "arguments"
 lbl_stdin:          .asciz "stdin"
 lbl_file:           .asciz "file"
+lbl_program:        .asciz "program"
 lbl_solution:       .asciz "solution"
 lbl_exit_code:      .asciz "exit code"
 msg_regs_exit:      .asciz "Registers at exit"
-msg_regs_stop:      .asciz "Registers when it stopped"
+msg_regs_stop:      .asciz "Registers when it stopped (the others are 0)"
 msg_stack_exit:     .asciz "Stack at exit"
 msg_stack_stop:     .asciz "Stack when it stopped"
 msg_data_exit:      .asciz "Variables at exit"
@@ -202,13 +240,14 @@ error_names:
     name_entry 2, "no such file"
     name_entry 9, "bad file descriptor"
     name_entry 13, "permission denied"
-    name_entry 14, "bad address"
+    name_entry 14, "bad address (leaq gives an address, movq reads it)"
     name_entry 21, "it is a folder"
     name_entry 22, "invalid argument"
     name_entry 38, "no such system call"
     .quad -1
 lbl_syscall:        .asciz "syscall"
 msg_sys_failed:     .asciz "failed: "
+msg_sys_unknown:    .asciz " failed. Is it the service you wanted in %rax?"
 msg_sys_error:      .asciz "error "
 
 # Hints
@@ -221,9 +260,11 @@ hint_default:       .asciz "No hint available for this exercise."
 # Footer: key, word, ...
 key_list:
     .asciz "save", "check", "h", "hint"
-    .asciz "n", "next", "p", "previous", "l", "list", "q", "quit", ""
+    .asciz "n", "skip for now", "p", "previous", "l", "list", "q", "quit", ""
 key_list_more:
     .asciz "save", "check", "h", "more help"
+    .asciz "n", "skip for now", "p", "previous", "l", "list", "q", "quit", ""
+key_list_passed:
     .asciz "n", "next", "p", "previous", "l", "list", "q", "quit", ""
 key_list_back:
     .asciz "any key", "back", ""
@@ -318,6 +359,7 @@ run_signal:         .skip 8             # signal that killed the exercise
 run_syscall_info:   .skip SYSCALL_INFO_SIZE
 run_syscall:        .skip 8             # the system call in progress
 run_failed_syscall: .skip 8             # the first one that failed
+run_did_write:      .skip 8             # 1 once write was called
 run_failed_error:   .skip 8             # its error, or 0
 run_data_address:   .skip 8             # .data and .bss
 run_data_size:      .skip 8             # 0 if there are none
@@ -338,11 +380,11 @@ run_regs:           .skip USER_REGS_SIZE
 discard_buffer:     .skip 4096
 
 # Expected and actual output
-expected_output:    .skip 4096
-actual_output:      .skip 4096
-expected_input:     .skip 4096
-expected_stderr:    .skip 4096
-actual_stderr:      .skip 4096
+expected_output:    .skip TEXT_BUF_SIZE
+actual_output:      .skip TEXT_BUF_SIZE
+expected_input:     .skip TEXT_BUF_SIZE
+expected_stderr:    .skip TEXT_BUF_SIZE
+actual_stderr:      .skip TEXT_BUF_SIZE
 expected_out_len:   .skip 8
 actual_out_len:     .skip 8
 expected_in_len:    .skip 8
@@ -355,6 +397,8 @@ expected_next_case: .skip 8             # text after "---", or 0
 test_exit_code:     .skip 4
 test_predict_ans:   .skip 4
 test_is_predict:    .skip 1
+is_first_look:      .skip 1             # watch mode: opened, not saved yet
+test_has_input:     .skip 1             # an I directive, even empty
 
 # Command-line arguments for exercises
 .align 8
@@ -369,10 +413,10 @@ test_file_len:      .skip 8
 verify_len:         .skip 8
 verify_actual_len:  .skip 8             # -1 if the file does not exist
 test_file_path:     .skip EXPECTED_BUF_SIZE
-test_file_content:  .skip 4096
+test_file_content:  .skip TEXT_BUF_SIZE
 verify_path:        .skip EXPECTED_BUF_SIZE
-verify_content:     .skip 4096
-verify_actual:      .skip 4096
+verify_content:     .skip TEXT_BUF_SIZE
+verify_actual:      .skip TEXT_BUF_SIZE
 test_cleanup_path:  .skip EXPECTED_BUF_SIZE
 test_has_file:      .skip 1
 test_has_verify:    .skip 1

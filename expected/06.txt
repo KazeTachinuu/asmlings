@@ -1,1 +1,2 @@
-X 42
+X 0
+O Hello\nBye\n

@@ -1,5 +1,2 @@
-A World
-O Hello, World
----
-A Ada
-O Hello, Ada
+# 35 + 65
+X 100

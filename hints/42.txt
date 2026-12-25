@@ -1,16 +1,29 @@
-After read, move the byte count out of %rax before you set up write.
+Replace %rcx with %rbx in sum_of_squares, and run the program.
+The exit code changes, but it is not right yet.
+Who else keeps a value in %rbx?
 ---
-read leaves the count in %rax, but write needs it in %rdx,
-and needs its own number in %rax.
-So move the count first, then overwrite %rax.
+Follow the first sum of the repaired program, with a = 3 and b = 5:
 
-A system call only changes %rax, %rcx and %r11.
-Your other registers are safe.
+> moment                %rdi    %rbx    %rax
+> start                    3       ?       ?
+> keep b                   3       5       ?
+> after call square        0       5       9
+> b, then keep 9           5       9       9
+> after call square        0       9      25
+> add both                 0       9      34
+> restore %rbx             0       ?      34
+
+The ? in %rbx is the total of _start.
+If you do not save it, it is lost, and the exit code is 24.
+
+You know how to save a register: push it before you use it,
+and pop it when you are done.
 ---
-Read as in the previous exercise, then write:
+The first lines of the function become:
 
-  movq %rax, %rdx
-  movq $SYS_write, %rax
-  movq $STDOUT, %rdi
-  leaq buffer(%rip), %rsi
-  syscall
+  sum_of_squares:
+      pushq %rbx
+      movq %rsi, %rbx
+
+Use %rbx in the three other places where you see %rcx.
+Then restore it with popq, just before ret.

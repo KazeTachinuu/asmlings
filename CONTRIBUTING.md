@@ -34,6 +34,7 @@ In a hint, asmlings adds the spacing and the colors:
 | `Plain text` | Text |
 | Starts with two spaces | Code |
 | `\| %rax \| the result` | A row of a table |
+| `> 10   9   8` | A line of a picture, kept as it is |
 
 ## Order
 

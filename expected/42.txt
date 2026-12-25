@@ -1,5 +1,2 @@
-I Hello
-O Hello
----
-I Another line\n
-O Another line\n
+# 34 + 20: _start keeps the total in %rbx
+X 54

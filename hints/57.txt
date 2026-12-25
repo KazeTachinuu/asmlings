@@ -1,0 +1,33 @@
+Do it on paper first: which multiplication turns 12 into 120?
+Then start with a total of 0 in %rax, and load the first byte.
+---
+For each digit: total = total x 10 + digit
+
+> character         1     2     3    new line
+> byte             49    50    51      10
+> digit             1     2     3     stop
+> total       0     1    12   123
+
+A character becomes a digit when you subtract 48.
+After that, a digit is between 0 and 9.
+Anything less than 0 or greater than 9 means stop.
+
+Test before you change the total.
+If not, the new line at the end is added to it.
+---
+Set %rax to 0. Then, in a loop, load a character and check it:
+
+  .Lnext_digit:
+      movzbl (%rdi), %ecx
+      subq $48, %rcx
+      jl .Lnot_a_digit
+      cmpq $9, %rcx
+      jg .Lnot_a_digit
+
+It is a digit, so it goes into the total:
+
+      imulq $10, %rax
+      addq %rcx, %rax
+
+Move %rdi to the next character, and go back.
+After the loop, the label .Lnot_a_digit only needs ret.

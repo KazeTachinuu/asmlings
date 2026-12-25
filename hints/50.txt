@@ -1,0 +1,38 @@
+Keep n in its local first. Then write the case where n is 0:
+put the result in %rax, and jump to .Lend.
+For any other n, trust the inner call: it gives factorial(n - 1).
+---
+Each call waits for the next one, then multiplies by its own n:
+
+> factorial(3)                      3 x 2 = 6
+>   factorial(2)                  2 x 1 = 2
+>     factorial(1)              1 x 1 = 1
+>       factorial(0)   ──>   1
+
+Go down on the left, then come back up on the right.
+At the bottom, the stack holds one frame for each call:
+
+> ┌──────────────┐
+> │ n = 3        │  factorial(3)
+> ├──────────────┤
+> │ n = 2        │  factorial(2)
+> ├──────────────┤
+> │ n = 1        │  factorial(1)
+> ├──────────────┤
+> │ n = 0        │  factorial(0)   <── %rbp is in this one
+> └──────────────┘
+
+Each return restores %rbp, so -8(%rbp) is again the n of that call.
+
+A crash here often means that the calls never stop:
+test for 0 before the inner call.
+---
+Keep n, and leave at once when it is 0:
+
+  movq %rdi, -8(%rbp)
+  movq $1, %rax
+  cmpq $0, %rdi
+  je .Lend
+
+Otherwise, lower %rdi by 1, call factorial,
+and multiply %rax by the first local.

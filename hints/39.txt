@@ -1,22 +1,24 @@
-Your main is a function: it needs a label, and ends with ret.
+Write two pushes before the write, and two pops after it.
+Then check the order: which count must come back first?
 ---
-puts takes the address of a string in %rdi.
-It prints the string and adds a newline.
-Call it as puts@PLT, because it is in the C library.
+popq does not know which register a value came from.
+It takes the last value, whatever it is.
+So restore in the reverse order:
 
-The value that main returns in %rax becomes the exit code.
+>  push A        A
+>  push B        A  B
+>                       write runs, the stack does not change
+>  pop into B    A
+>  pop into A
 
-C functions expect %rsp to be a multiple of 16 when you call them.
-When main starts, it is off by 8.
-Pushing %rbp fixes it, so start with the usual prologue.
+If you pop in the same order as you pushed, the two counts are
+swapped, and the loop does not stop at 5.
+
+Each push needs one pop, at each turn of the loop.
 ---
-The complete function:
+Before the write:
 
-  main:
-      pushq %rbp
-      movq %rsp, %rbp
-      leaq message(%rip), %rdi
-      call puts@PLT
-      movq $0, %rax
-      popq %rbp
-      ret
+  pushq %rcx
+  pushq %rdi
+
+After it, take them back. %rdi was pushed last, so it comes first.

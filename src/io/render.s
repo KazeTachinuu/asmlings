@@ -5,6 +5,7 @@
 #   ··text                    prose, titles
 #   ····label     value       table row, written "| label | value"
 #   ······code                code, written with a leading indent of two spaces
+#   ····picture               a drawing, written "> picture", never wrapped
 #
 # Hints, results and compiler errors all go through render_text, which also
 # puts one blank line between blocks of different kinds.
@@ -13,6 +14,7 @@
 .equ KIND_PROSE,    2
 .equ KIND_TABLE,    3
 .equ KIND_CODE,     4
+.equ KIND_PICTURE,  5
 
 # rdi = text (modified in place)
 # rsi = width of the label column, or 0 to fit each table to its labels. The
@@ -54,6 +56,9 @@ render_text:
     mov r14d, KIND_CODE
     cmp al, ' '
     je .rt_separate
+    mov r14d, KIND_PICTURE
+    cmp al, '>'
+    je .rt_separate
     mov r14d, KIND_PROSE
 .rt_separate:
     cmp r13d, KIND_BLANK
@@ -81,6 +86,8 @@ render_text:
     je .rt_table
     cmp r14d, KIND_CODE
     je .rt_code
+    cmp r14d, KIND_PICTURE
+    je .rt_picture
     lea rdi, [rip + msg_margin]
     call print_str
     mov rdi, rbx
@@ -93,6 +100,14 @@ render_text:
     lea rdi, [rip + color_cyan]
     mov rsi, rbx
     call print_colored
+    jmp .rt_eol
+.rt_picture:
+    cmp byte ptr [rbx + 1], 0       # only ">": an empty line
+    je .rt_eol
+    lea rdi, [rip + msg_indent]
+    call print_str
+    lea rdi, [rbx + 2]
+    call print_str
     jmp .rt_eol
 .rt_table:
     # "| label | value": cut at the second bar
@@ -166,6 +181,8 @@ join_lines:
     cmp dl, ' '
     je .jl_done
     cmp dl, '|'
+    je .jl_done
+    cmp dl, '>'
     je .jl_done
     inc eax
     ret

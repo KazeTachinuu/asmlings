@@ -24,6 +24,12 @@ _start:
     lea rdi, [rip + tmp_log]
     lea rsi, [rip + ext_log]
     call str_append
+    lea rdi, [rip + tmp_dir]
+    lea rsi, [rip + tmp_exe]
+    call str_copy
+    lea rdi, [rip + tmp_dir]
+    lea rsi, [rip + ext_dir]
+    call str_append
 
     call catch_signals
 

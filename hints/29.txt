@@ -1,14 +1,22 @@
-The first pop gives you 99. Put it anywhere except where you want 42.
+Write the value of %rdi on paper, and change it line by line.
+At the first jump: is %rdi greater than or equal to %rbx?
 ---
-The stack works like a pile of plates:
-the last one placed is the first one taken.
+If a jump is not taken, the next line runs.
 
-| pushq $42 | the pile holds 42
-| pushq $99 | the pile holds 42, 99
-| first popq | takes 99
-| second popq | takes 42
+A label is only a name for a place. It does not stop the CPU.
+So when addq is done, the lines after next run too.
+
+Fill in this table:
+
+| start | %rdi is 10
+| at jge | jump, or no jump?
+| at next | %rdi is ?
+| after subq | %rdi is ?
+| at jz | jump, or no jump?
+| at end | %rdi is ?
 ---
-Pop 99 into a register you do not need, then pop 42:
+10 is not greater than or equal to 20, so jge does not jump.
+%rdi becomes 30, then the program continues into next.
 
-  popq %rax
-  popq %rdi
+30 - 5 is not zero, so jz does not jump either.
+One more line runs before end.

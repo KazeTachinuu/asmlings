@@ -10,21 +10,22 @@
 2. **Save** it. asmlings builds it and runs it at once.
 3. **Look** at what happened: the registers, the stack, the line that crashed.
 4. **Stuck?** Press `h` for a hint, and again for a bigger one.
-5. **Passed?** Compare your version with the one in `solutions/`.
+5. **Passed?** Your program is in `build/`, ready to run.
+   Compare your version with the one in `solutions/`.
 
 ## What you learn
 
-48 exercises, from your first instruction to your own `cat`:
+68 short exercises, one idea at a time. Each chapter leads to real programs
+that you write yourself and keep in `build/`:
 
-| Exercises | Topic |
-|:----------|:------|
-| 01 to 05 | Your first programs, and building them yourself |
-| 06 to 17 | Arithmetic, bits, and looking inside with GDB |
-| 18 to 21 | Memory |
-| 22 to 28 | Comparisons, jumps and loops |
-| 29 to 37 | The stack and functions |
-| 38 and 39 | Working with C |
-| 40 to 48 | Input, output, arguments and files |
+| Exercises | What you learn | What you build |
+|:----------|:---------------|:---------------|
+| 01 to 07 | Registers, exit codes, printing text | `card`: prints a small card |
+| 08 to 21 | Arithmetic, memory, bytes, GDB | `add_digits`: `3+4` gives `7` |
+| 22 to 37 | Bits, choices, loops | `shout`: turns text into capitals |
+| 38 to 52 | The stack, functions, recursion, C | `mirror`: `hello` gives `olleh` |
+| 53 to 59 | Turning numbers into text, and back | `countdown`: from any number to 0 |
+| 60 to 68 | Arguments and files | `calc`, `cat` and `wc` |
 
 ## Install
 

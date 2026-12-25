@@ -1,16 +1,26 @@
-If you copy b over a first, the old a is lost.
-Save both before writing.
+Start with the character: what must you add to %rax?
+Then store it in the text, and print the text.
 ---
-Use two registers and four moves:
+Count from 0 to find the question mark:
 
-| 1 | read a into one register
-| 2 | read b into another
-| 3 | write the second register to a
-| 4 | write the first register to b
+> text
+>  │
+>  v
+> ┌───┬───┬───┬───┬───┬───┬───┬────┐
+> │ L │ e │ v │ e │ l │   │ ? │ \n │
+> └───┴───┴───┴───┴───┴───┴───┴────┘
+>   0   1   2   3   4   5   6   7
+
+movb writes only one of these boxes.
+movq would write 8 bytes, and erase what comes after.
+
+If the 7 does not appear, did you add 48?
+The byte 7 is not a character that the screen can show.
 ---
-Read both, then write both:
+Make the character, then store it:
 
-  movq a(%rip), %rax
-  movq b(%rip), %rcx
-  movq %rcx, a(%rip)
-  movq %rax, b(%rip)
+  addq $48, %rax
+  leaq text(%rip), %rsi
+  movb %al, 6(%rsi)
+
+Then call write with text and text_len.

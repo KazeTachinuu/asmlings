@@ -18,6 +18,7 @@ run_exercise:
     mov qword ptr [rip + run_signal], 0
     mov qword ptr [rip + run_stack_count], 0
     mov qword ptr [rip + run_failed_error], 0
+    mov qword ptr [rip + run_did_write], 0
     mov qword ptr [rip + run_data_size], 0
     mov qword ptr [rip + run_data_len], 0
     mov qword ptr [rip + run_has_regs], 0
@@ -255,7 +256,7 @@ run_child:
 .child_exec:
     # argv = [exe, args..., NULL]
     lea rsi, [rip + exe_argv]
-    lea rdi, [rip + tmp_exe]
+    mov rdi, [rip + exe_path]
     mov [rsi], rdi
     lea r8, [rip + test_args_ptrs]
     mov ecx, [rip + test_args_count]

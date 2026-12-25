@@ -1,18 +1,15 @@
-A function is a label, some instructions, and ret.
+Put your finger on jnz. It does not look at %rcx, only at the flags.
+Move up: which line is the last one to set them?
 ---
-call puts the address of the next instruction on the stack and jumps.
-ret takes that address back and returns to it.
+decq sets the flags, but addq sets them again just after.
+So jnz sees the result of addq, and %rcx passes 0 unseen:
 
-A function that puts 1 in %rax looks like this:
+> turn                 1    2    3    4    5    6
+> %rcx after decq      4    3    2    1    0   -1
+> %rdi after addq      3    6    9   12   15   18
+> what jnz sees        3    6    9   12   15   18
 
-  my_function:
-      movq $1, %rax
-      ret
-
-Without ret, the CPU continues into whatever comes next in memory.
+What jnz sees is not 0, so it jumps again and again.
 ---
-Same shape, with your label, register and value:
-
-  set_value:
-      movq $66, %rdi
-      ret
+The line that lowers the counter must come just before jnz.
+Swap the two lines before the jump.

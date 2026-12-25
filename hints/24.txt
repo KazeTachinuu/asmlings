@@ -1,13 +1,21 @@
-Test the register against itself, then jump if the result is zero.
+Load high into %rdi, and look at the picture.
+How many places to the left must its bits move?
 ---
-testq calculates the AND of two values, only to set the flags.
-A value AND itself is the value itself,
-so the Zero Flag is set only if the register is 0.
+Follow the bits of %rdi:
 
-| jz | jump if zero
-| jnz | jump if not zero
+> load high       0000 0011      3
+> move it left    0011 0000     48
+> or low          0011 0101     53
+
+The empty places are filled with zeros.
+So OR can put the bits of low there, without touching high.
+
+Load low into a second register, then combine the two.
 ---
-Test %rdi, then jump:
+high moves by 4 places, because low needs 4 bits:
 
-  testq %rdi, %rdi
-  jz is_zero
+  movq high(%rip), %rdi
+  shlq $4, %rdi
+
+Then load low into %rax, and combine the two with orq.
+The result must be in %rdi, so %rdi comes last.

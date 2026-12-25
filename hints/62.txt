@@ -1,0 +1,32 @@
+Start with "Hello, ": it is a normal write. Run the program.
+Then print the name. For the new line, you have print_char.
+---
+The line has three parts:
+
+| "Hello, " | write, and the length is hello_len
+| the name | write, and the length comes from strlen
+| new line | print_char, with the character 10
+
+For the name, two things to watch:
+
+| %rdi | strlen moves it, so keep the name in %r12
+| %rax | holds the length, so copy it before you reuse %rax
+
+You want the address of the name in %r12.
+argv[1] is already an address, so movq is enough, without leaq.
+---
+At the start, keep the name:
+
+  movq 16(%rsp), %r12
+
+Print "Hello, " with write. Then the name:
+
+  movq %r12, %rdi
+  call strlen
+  movq %rax, %rdx
+  movq $SYS_write, %rax
+  movq $STDOUT, %rdi
+  movq %r12, %rsi
+  syscall
+
+Then the new line, with print_char.

@@ -1,17 +1,19 @@
-Push it before it is overwritten, pop it after.
+Lower the counter first. One turn less is left.
+Then add a jump back to again: jz or jnz?
 ---
-pushq saves a copy of a register on the stack. popq gets it back.
+You need two lines: lower the counter, then jump back
+to again while the counter is not zero.
 
-  pushq %rbx
-  popq %rbx
+> turn               1    2    3    4    5    6
+> %rdi after addq    7   14   21   28   35   42
+> %rcx after decq    5    4    3    2    1    0
+> jump back?       yes  yes  yes  yes  yes   no
 
-Each push needs one pop.
-With several registers, pop them in reverse order.
+After the last turn, the jump is not taken.
+The next line runs, and the loop is over.
 ---
-Before the value is destroyed:
+Lower the counter:
 
-  pushq %rdi
+  decq %rcx
 
-After it:
-
-  popq %rdi
+Then jump to again if the result is not zero, with jnz.

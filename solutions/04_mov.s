@@ -2,21 +2,22 @@
 # Exercise 04: Moving Data
 # ----------------------------------------------------------------------
 #
-# mov copies a value. The source comes first, then the destination:
+# movq copies a value. The source comes first, then the destination:
 #
 #     movq SOURCE, DESTINATION
 #
-# The last letter gives the size:
+# The source can be a number or a register:
 #
-#     movb    8 bits
-#     movw    16 bits
-#     movl    32 bits
-#     movq    64 bits
+#     movq $5, %rbx      %rbx becomes 5
+#     movq %rbx, %rcx    %rcx becomes 5 too, and %rbx keeps its value
+#
+# The old value of the destination is erased.
 #
 # TASK
 #
-# The value 25 is in %rax, but exit reads %rdi.
-# Add one instruction to copy it.
+# The value 25 is in %rax, but exit reads its code from %rdi.
+# Add one line that copies %rax to the right register.
+# The other lines stay as they are. The exit code must be 25.
 #
 # ----------------------------------------------------------------------
 
@@ -27,9 +28,9 @@ SYS_exit = 60
 .text
 
 _start:
-    movq $25, %rax
+    movq $25, %rax              # keep this line
 
-    movq %rax, %rdi
+    movq %rax, %rdi             # the source first, then the destination
 
-    movq $SYS_exit, %rax
+    movq $SYS_exit, %rax        # this erases the 25 in %rax
     syscall

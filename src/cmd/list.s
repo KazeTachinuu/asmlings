@@ -85,8 +85,14 @@ print_list:
     call build_named_path           # the name alone, without ".s"
     call str_len_path
     mov byte ptr [rax - 2], 0
-    lea rdi, [rip + path_buf]
-    call print_str
+    mov rdi, r14
+    call is_project
+    lea rdi, [rip + style_bold]     # a project stands out
+    lea rcx, [rip + msg_empty]
+    test eax, eax
+    cmovz rdi, rcx
+    lea rsi, [rip + path_buf]
+    call print_colored
 
     add rbx, r13
     cmp rbx, [rip + exercise_count]

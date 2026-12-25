@@ -1,13 +1,3 @@
-F test.txt:File content here
-A test.txt
-O File content here
-C test.txt
----
-F other.txt:Two\nlines\n
-A other.txt
-O Two\nlines\n
-C other.txt
----
-# A missing file: exit code 1
-A missing.txt
-X 1
+# main, in the C file, returns the number of the test that failed
+G c_helpers/c_call_asm.c
+X 0

@@ -3,6 +3,9 @@ asmlings
 asmlings.o
 *.o
 
+# Programs of the exercises that pass
+/build/
+
 # Temp files
 *.tmp
 .asmlings_tmp_*

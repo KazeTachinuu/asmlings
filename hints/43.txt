@@ -1,12 +1,43 @@
-You want the value stored at the address in %rsp.
+For step 1, you need one read and one write, with no loop.
+write needs the number of bytes that read returned.
+The first case, kayak, then passes: it is the same backwards.
 ---
-Parentheses make the difference:
+Two loops, one after the other, for the word abc:
 
-| movq %rsp, %rdi | copies the address
-| movq (%rsp), %rdi | copies what is stored there
+> buffer    push a, b, c     pop, pop, pop    buffer
+>
+> ┌───┐          ┌───┐ <── the last one       ┌───┐
+> │ a │          │ c │       comes out first  │ c │
+> ├───┤          ├───┤                        ├───┤
+> │ b │ ───────> │ b │ ─────────────────────> │ b │
+> ├───┤          ├───┤                        ├───┤
+> │ c │          │ a │                        │ a │
+> └───┘          └───┘                        └───┘
 
-asmlings runs your program twice, with and without arguments.
+Both loops count from 0 to the length.
+Do exactly one pop for each push, or ret takes a letter
+for its return address.
+
+The length is one less than what read returned,
+because Enter stays in its place.
 ---
-Read the value at the top of the stack:
+The first loop of reverse, with the index in %rcx:
 
-  movq (%rsp), %rdi
+  reverse:
+      movq $0, %rcx
+  push_next:
+      cmpq %rsi, %rcx
+      jge all_pushed
+      movzbl (%rdi, %rcx), %eax
+      pushq %rax
+      incq %rcx
+      jmp push_next
+  all_pushed:
+
+The second loop has the same shape. Start again at 0,
+and in place of the load and the push, do this:
+
+      popq %rax
+      movb %al, (%rdi, %rcx)
+
+Finish with ret. Keep the number of bytes in %rbx for write.

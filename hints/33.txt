@@ -1,24 +1,32 @@
-Trust the recursive call: after it, %rax holds factorial(n-1).
-You only have to multiply it by n.
+Write one turn first, without a jump:
+load the number at the index into %rax, and add it to %rdi.
+Run it: the exit code should be 10, the first number.
 ---
-Each call saves its own n. The values pile up,
-then come back in reverse order:
+The numbers are side by side in memory, 8 bytes each:
 
-| factorial(3) | saves 3
-| factorial(2) | saves 2
-| factorial(1) | saves 1
-| factorial(0) | returns 1
-| takes back 1 | 1 x 1 = 1
-| takes back 2 | 2 x 1 = 2
-| takes back 3 | 3 x 2 = 6
+> index %r8     0      1      2      3
+>            ┌──────┬──────┬──────┬──────┐
+> numbers    │  10  │  20  │  15  │   5  │
+>            └──────┴──────┴──────┴──────┘
+> distance     0      8      16     24
+>
+> sum          10     30     45     50
 
-%rcx is a good place to take n back: functions may change it freely.
+One turn of the loop, in words:
+
+| 1 | load the number at the index
+| 2 | add it to the sum
+| 3 | go to the next index
+| 4 | lower the count, and jump back if it is not zero
+
+Lower the count last, just before the jump.
+addq and incq also set the flags.
 ---
-Save n, call, take n back, multiply:
+Load the number at the index, and add it:
 
-  pushq %rdi
-  subq $1, %rdi
-  call factorial
-  popq %rcx
-  imulq %rcx, %rax
-  ret
+  next_number:
+      movq (%rsi, %r8, 8), %rax
+      addq %rax, %rdi
+
+Then use incq on the index and decq on the count,
+and jump back with jnz.

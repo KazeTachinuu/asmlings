@@ -1,0 +1,20 @@
+The crash is at the line that writes to (%rcx).
+Look at %rcx in the registers. Is it an address?
+---
+%rcx holds 3, which is not an address of your program.
+Follow it back:
+
+> crash        addq %rax, (%rcx)   %rcx is 3
+> before       popq %rcx           takes what was pushed
+> before       pushq %rdi          so %rdi was already 3
+> the caller   call add_square     the second one
+
+The first call received a good address in %rdi.
+Does a function have to preserve %rdi?
+---
+%rdi is not a preserved register.
+The first call of add_square put n in it, which is 3.
+_start then calls again, as if the address were still there.
+
+Before the second call, put the address of the total in %rdi again,
+as _start does before the first call.

@@ -1,24 +1,18 @@
-divq has only one operand, the divisor.
-The number to divide is always taken from %rdx and %rax together.
+Count the eggs in the boxes first, then add the others.
 ---
-Before divq, prepare three registers:
+The order of the two steps matters:
 
-| %rax | the number to divide
-| %rdx | 0
-| any other | the divisor
+| 6 x 8, then + 5 | 53, right
+| 6 + 5, then x 8 | 88, wrong
 
-After divq, two of them hold the results:
+exit reads %rdi, so %rdi should be the destination of both steps.
 
-| %rax | the quotient
-| %rdx | the remainder
+imulq works like addq. To multiply %rbx by %rcx:
 
-%rdx is the upper half of the number to divide.
-If you forget to clear it, the CPU sees a huge number
-and may stop the program with a division error.
+  imulq %rcx, %rbx
 ---
-Prepare the registers, then divide:
+The first step multiplies the boxes by the eggs in each box:
 
-  movq $100, %rax
-  movq $0, %rdx
-  movq $4, %rcx
-  divq %rcx
+  imulq %rax, %rdi
+
+The second step adds the number 5 to the same register.

@@ -1,19 +1,30 @@
-The first local is at -8(%rbp), the second at -16(%rbp).
+Begin with one read and one write, without a loop.
+The short input Hello should pass. Then add the loop.
+How many bytes must write print? It is not always 16.
 ---
--8(%rbp) means "the memory 8 bytes below the address in %rbp".
-You can use it like a register.
+This is the path when the input has 36 bytes:
 
-To write 1 to the first local:
+> read ──> 16 ──> write 16 ──┐
+> read ──> 16 ──> write 16 ──┤  jump back to read
+> read ──>  4 ──> write  4 ──┘
+> read ──>  0 ──> leave
 
-  movq $1, -8(%rbp)
+At the third turn, the buffer still holds 12 old bytes.
+So write must print only what read has just given.
 
-To read it into %rax:
+This number is in %rax, but write needs it in %rdx,
+and needs its own number in %rax.
+Which one must you do first?
 
-  movq -8(%rbp), %rax
+To try it, use echo: echo Hello | ./asmlings run 36
 ---
-Write both locals, then read them back:
+After read, leave if there is nothing. If not, save the size
+in %rdx before %rax is used again:
 
-  movq $10, -8(%rbp)
-  movq $20, -16(%rbp)
-  movq -8(%rbp), %rdi
-  addq -16(%rbp), %rdi
+  testq %rax, %rax
+  jz end_of_input
+  movq %rax, %rdx
+
+Then fill the other registers for write, and call it.
+Put one label before read and jump back to it after write.
+Put end_of_input after this jump, just before the exit.

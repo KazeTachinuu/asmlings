@@ -18,9 +18,9 @@ help_text:
     .ascii "| list | show all exercises and your progress\n"
     .ascii "| hint [N] [LEVEL] | show a hint, from 1 (small) to 3 (big)\n"
     .ascii "| check N | check one exercise\n"
-    .ascii "| run N | run one exercise with your own input\n"
+    .ascii "| run N [ARGS] | run one exercise with your own input\n"
     .ascii "| reset N | start an exercise again, yours is kept as .bak\n"
     .ascii "| watch | same as no command\n"
     .ascii "| help | show this message\n\n"
-    .ascii "N is a number or a name: 6, add or exercises/06_add.s\n"
+    .ascii "N is a number or a name: 6, hello or exercises/06_hello.s\n"
     .byte 0

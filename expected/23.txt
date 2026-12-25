@@ -1,1 +1,15 @@
+I A
+O a
+X 0
+---
+I a
+O a
+X 0
+---
+I Z
+O z
+X 0
+---
+I m
+O m
 X 0

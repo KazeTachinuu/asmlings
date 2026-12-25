@@ -1,39 +1,31 @@
-You already know all the parts:
-argv[1], openat, read, write, and a loop around the last two.
+Follow the function with count = 0, line by line.
+What has it already done when it reaches cmpq?
 ---
-The program has two parts:
+The question comes too late, after the first number:
 
-| once | open the file, and save the descriptor in %r12
-| loop | read, stop at 0, write what was read, start again
+> now                       what you need
+>
+> ┌─> read a number         ┌─> is it the end? ──> ret
+> │   next index            │   read a number
+> └── is it the end?        │   next index
+>       │                   └── jump back
+>       v
+>      ret
 
-The file name is at 16(%rsp).
-After each system call, one test is enough for both cases:
+With one number or more, both give the same sum.
+With count = 0, only the second one reads nothing.
 
-  testq %rax, %rax
-  js failed
-  jz finished
+The exit code tells which test of the C file failed:
+
+| 1 | three numbers
+| 2 | five numbers, some of them negative
+| 3 | an empty array, count is 0
 ---
-Open the file:
+Ask the question at the top of the loop:
 
-  movq $SYS_openat, %rax
-  movq $AT_FDCWD, %rdi
-  movq 16(%rsp), %rsi
-  movq $O_RDONLY, %rdx
-  syscall
-  testq %rax, %rax
-  js failed
-  movq %rax, %r12
+  next_number:
+      cmpq %rsi, %rcx
+      jge end_of_array
 
-Start the loop with a read:
-
-  copy:
-      movq $SYS_read, %rax
-      movq %r12, %rdi
-      leaq buffer(%rip), %rsi
-      movq $SIZE, %rdx
-      syscall
-      testq %rax, %rax
-      js failed
-      jz finished
-
-Then write %rax bytes to the screen, and jump back to copy.
+The end of the loop then only needs a jmp to next_number.
+Put the label end_of_array just before ret.

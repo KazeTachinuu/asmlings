@@ -1,10 +1,22 @@
-Look at the registers at exit. Where did 60 end up?
+Bring both values into registers.
+Then it is a multiplication, as you did before.
 ---
-The calculation is right, but the result is in the wrong place.
+A label is a name for an address, and the value is stored there:
 
-imulq always puts its result in the second operand.
-Which register does exit read?
+>               memory
+>             ┌────────┐
+> price ──>   │   14   │   8 bytes
+>             ├────────┤
+> count ──>   │   3    │   8 bytes
+>             └────────┘
+
+| leaq price(%rip), %rbx | the address of the first box
+| movq price(%rip), %rbx | 14, what the box contains
+
+There is no $ sign: you want what is in memory.
 ---
-Swap the operands, so that %rdi is the destination:
+Read the first value:
 
-  imulq %rdx, %rdi
+  movq price(%rip), %rdi
+
+Read count into another register, then multiply %rdi by it.

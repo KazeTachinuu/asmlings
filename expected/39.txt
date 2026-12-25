@@ -1,4 +1,3 @@
-# ASM calls C library (no C helper needed)
-G
-X 0
-O Hello from ASM!\n
+T 500
+O *****
+X 5

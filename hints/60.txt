@@ -1,0 +1,29 @@
+Find argc in the drawing, and load it into %rdi.
+Then check: does it count something that you do not want?
+---
+For ./build/argc one two three:
+
+>          ┌─────┐
+>          │  ───┼──> "three"
+>          ├─────┤
+>          │  ───┼──> "two"
+>          ├─────┤
+>          │  ───┼──> "one"
+>          ├─────┤
+>          │  ───┼──> "./build/argc"
+>          ├─────┤
+> %rsp ──> │  4  │   argc
+>          └─────┘
+
+Parentheses make the difference:
+
+| movq %rsp, %rbx | copies the address
+| movq (%rsp), %rbx | copies the value stored there
+
+The program name is one of the 4, and you want 3.
+---
+Read the value at the top of the stack:
+
+  movq (%rsp), %rdi
+
+It counts one word too many. Fix that before the exit.

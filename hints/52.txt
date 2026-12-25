@@ -1,0 +1,32 @@
+Take a pen, and find the two locals.
+Which one receives the argument n? Which one is returned at the end?
+Then find the loop: one jump goes back up.
+---
+| -24(%rbp) | n, the argument
+| -8(%rbp) | the result. Call it r
+
+The jump to .L2 goes to the test first, so the loop is:
+
+> .L2   is n greater than 0?  ── no ──>  return r
+>            │ yes
+> .L3   add n to r
+>       subtract 2 from n
+>       back to .L2
+
+Write one line for each turn:
+
+> turn     r     n
+> start    0    10
+>     1   10     8
+>     2   18     ?
+---
+In C, the function is:
+
+  long r = 0;
+  while (n > 0) {
+      r += n;
+      n -= 2;
+  }
+  return r;
+
+So it adds 10, 8, 6, and so on, as long as n is greater than 0.

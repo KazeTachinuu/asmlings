@@ -1,0 +1,53 @@
+For step 1, open the file, read in a loop, and add up the bytes.
+The empty file then passes.
+Next, look at each byte and count the lines. The words come last.
+---
+Two loops, one inside the other:
+
+> openat
+>   │
+>   v
+> read ──> 0 bytes: print the three numbers, exit
+>   │ ^
+>   v └────────────────────┐
+> look at one byte <──┐    │
+>   │                 │    │
+>   ├── more bytes ───┘    │
+>   └── buffer finished ───┘
+
+A system call or print_number does not change these registers,
+so they are good places for what you must remember:
+
+| %rbx | lines
+| %r12 | the file descriptor
+| %r13 | words
+| %r14 | bytes
+| %r15 | 1 inside a word, 0 outside
+
+A word can start in one read and end in the next one.
+So set %r15 to 0 only once, before the first read.
+---
+After each read, %rax is the number of bytes:
+
+  addq %rax, %r14
+  movq %rax, %rcx
+  leaq buffer(%rip), %rsi
+
+Then the inner loop looks at each byte.
+A new line counts a line, and it is a separator too:
+
+  new_line:
+      incq %rbx
+  separator:
+      movq $0, %r15
+
+Every byte ends in the same place:
+
+  byte_done:
+      incq %rsi
+      decq %rcx
+      jnz next_byte
+      jmp next_read
+
+The words are counted as in the previous exercise, with %r15.
+When it is over, print %rbx, %r13 and %r14.

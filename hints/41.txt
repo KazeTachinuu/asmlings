@@ -1,19 +1,20 @@
-read has the same three arguments as write, but it fills the buffer.
+Write the label add, and ret below it.
+Then find the two arguments in the table: where are they?
+And where must the sum be at the end?
 ---
-Fill four registers, then run syscall:
+This is what each side does, in the first call:
 
-| %rax | SYS_read
-| %rdi | STDIN
-| %rsi | the address of the buffer
-| %rdx | SIZE, the size of the buffer
+> _start                     add
+> 25 in %rdi, 19 in %rsi
+> call add           ────>   calculates 25 + 19
+> reads %rax         <────   44 in %rax, ret
 
-read returns in %rax how many bytes it really got.
-The code that uses it is already there.
+addq changes its destination.
+So the sum must be built in %rax: it needs a first value there.
 ---
-Read as much as the buffer can hold:
+Copy the first argument, then add the second one to the copy:
 
-  movq $SYS_read, %rax
-  movq $STDIN, %rdi
-  leaq buffer(%rip), %rsi
-  movq $SIZE, %rdx
-  syscall
+  add:
+      movq %rdi, %rax
+
+Two lines are missing: the addition, and the way back.

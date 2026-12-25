@@ -1,0 +1,26 @@
+Load argv[1] first. Then write one turn of the loop:
+look at one byte, stop if it is 0, and count it if it is not.
+---
+Walk through the text, and stop at the 0:
+
+> byte    H   e   l   l   o   0
+> %rax    0   1   2   3   4   5
+>                             stop: the length is 5
+
+Two registers move at each turn:
+
+| %rdi | the address of the next byte
+| %rax | how many bytes you have counted
+
+Test first, then count. A text can be empty,
+and then its very first byte is already the 0.
+---
+argv[1] is at 16(%rsp). Load it into %rdi.
+
+Then test, leave, count, move on, repeat:
+
+  cmpb $0, (%rdi)
+  je .Lend_of_text
+  incq %rax
+  incq %rdi
+  jmp .Lnext_byte

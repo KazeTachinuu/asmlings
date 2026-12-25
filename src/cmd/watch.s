@@ -64,12 +64,17 @@ cmd_watch:
     mov rdi, rbx
     mov esi, r14d
     call check_visibly
+    test r14d, r14d
+    setz [rip + is_first_look]
     xor r14d, r14d
     mov edi, eax
     mov rsi, rbx
     call print_result
     call remove_exe
     lea r13, [rip + key_list]
+    lea rax, [rip + key_list_passed]
+    cmp byte ptr [rbx + MAX_PATH], STATE_PASSED
+    cmove r13, rax
 .watch_footer:                      # r13 = keys to show
     cmp dword ptr [rip + watch_fds + 8], 0
     jl .watch_wait
@@ -259,9 +264,59 @@ print_watch_header:
     call clear_terminal
     call print_newline
     call print_title_line
+    call print_next_project
+    push rax
     call print_newline
     mov rdi, rbx
-    jmp print_exercise_header
+    call print_exercise_header
+    pop rax
+    add [rip + path_row], rax
+    ret
+
+# "3 to go before the project Shout". rbx = current exercise
+# Returns: how many lines were printed, 0 if this is a project or none is left
+print_next_project:
+    push r12
+    push r13
+    mov rdi, rbx
+    call get_exercise_index
+    mov r12, rax
+    xor r13d, r13d                  # how far it is
+.pnp_loop:
+    lea rdi, [r12 + r13]
+    cmp rdi, [rip + exercise_count]
+    jge .pnp_none
+    call get_exercise_ptr
+    mov rdi, rax
+    call is_project                 # leaves its title in rdx
+    test eax, eax
+    jnz .pnp_found
+    inc r13
+    jmp .pnp_loop
+.pnp_found:
+    test r13, r13
+    jz .pnp_none
+    mov r12, rdx
+    lea rdi, [rip + msg_margin]
+    call print_str
+    lea rdi, [rip + style_dim]
+    call print_str
+    mov rdi, r13
+    call print_number
+    lea rdi, [rip + msg_to_go]
+    call print_str
+    lea rdi, [r12 + 9]              # after "Project, "
+    call print_str
+    call print_reset
+    call print_newline
+    mov eax, 1
+    jmp .pnp_done
+.pnp_none:
+    xor eax, eax
+.pnp_done:
+    pop r13
+    pop r12
+    ret
 
 # Print the keys under a rule. rdi = list of strings: key, word, ..., ""
 print_footer:

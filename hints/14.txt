@@ -1,16 +1,30 @@
-8 is 2 x 2 x 2. How many times do you need to double?
+Type the commands in a second terminal.
+print/d shows the value in decimal.
 ---
-Shifting left by one place doubles a number,
-just as adding a 0 at the end multiplies a decimal number by ten:
+A breakpoint stops the program just before an instruction:
 
-| 00101 | 5
-| 01010 | 10, shifted once
-| 10100 | 20, shifted twice
+>     subq $321, %rbx
+> checkpoint:              <── GDB stops here
+>     movq $0, %rbx            this line has not run yet
 
-To multiply %rbx by 4, shift it twice:
+So %rbx still has the value you need.
 
-  shlq $2, %rbx
+If GDB says "No symbol table is loaded",
+you started it without the name of the program:
+
+  gdb /tmp/gdb
+
+If GDB asks to enable debuginfod, answer n.
+
+Two more commands, to explore:
+
+| stepi | execute one instruction
+| info registers | show all the registers
 ---
-Doubling three times multiplies by 8:
+Inside GDB, type these three lines:
 
-  shlq $3, %rdi
+  break checkpoint
+  run
+  print/d $rbx
+
+GDB answers with $1 = and a number. That number is the answer.

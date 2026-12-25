@@ -1,0 +1,48 @@
+For step 1, the two numbers are texts at 16(%rsp) and 32(%rsp).
+Turn both into numbers, add them, and print the result.
+The first number must survive the second call.
+---
+The stack at the start of ./build/calc 12 + 30:
+
+>              ┌─────┐
+>  32(%rsp)    │  ───┼──> "30"
+>              ├─────┤
+>  24(%rsp)    │  ───┼──> "+"
+>              ├─────┤
+>  16(%rsp)    │  ───┼──> "12"
+>              ├─────┤
+>   8(%rsp)    │  ───┼──> "./build/calc"
+>              ├─────┤
+>    (%rsp)    │  4  │    argc
+>              └─────┘
+
+The program has five steps:
+
+| 1 | check argc
+| 2 | make the two numbers, and keep them in safe registers
+| 3 | load the sign, and compare it with each of the four
+| 4 | calculate: four small blocks, one for each sign
+| 5 | print the result, in one place that they all jump to
+
+to_number changes %rcx. If you print a huge number,
+a value was lost during a call.
+---
+Choose what to do from the sign:
+
+  movq 24(%rsp), %rsi
+  movzbl (%rsi), %eax
+  cmpq $43, %rax
+  je plus
+  cmpq $45, %rax
+  je minus
+
+Continue in the same way for x and /.
+If no jump is taken, the sign is unknown: exit with 1.
+
+With the numbers in %rbx and %r12, one block looks like this:
+
+  plus:
+      addq %r12, %rbx
+      jmp print_result
+
+For the division, test %r12 first, and clear %rdx.

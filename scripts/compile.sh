@@ -31,5 +31,44 @@ rows=$(sed -nE \
     -e "s/^.*: (undefined reference to .*)/| linker | \1/p; t" \
     -e "s/^.*entry symbol _start.*/| linker | the label _start is missing/p" \
     <<< "$raw")
+
+# Say it in plain words when the message of the assembler is not clear
+explain() {
+    local code
+    code=$(sed -n "$1{s/#.*//;s/[[:space:]]*$//;p}" "$E")
+    case $2 in
+    *"mismatch for \`div'"*)
+        echo "divq cannot take a number. Put it in a register first." ;;
+    *mismatch*)
+        if [[ $code =~ \$([re][a-ds][xip]|r[0-9]+) ]]; then
+            echo "A register takes a %, not a \$: %${BASH_REMATCH[1]}"
+        elif [[ $code =~ ^[[:space:]]*[a-z]+[[:space:]]+[^,]+$ ]]; then
+            echo "Is a comma missing between the two operands?"
+        elif [[ $code =~ ,[[:space:]]*\$[^,]*$ ]]; then
+            echo "A number cannot come last. Write it first."
+        elif [[ $code =~ mov.*(\)|[[:space:]][A-Za-z_]+),.*(\)|[[:space:]][A-Za-z_]+)$ ]]; then
+            echo "One mov cannot copy from memory to memory. Use a register between them."
+        fi ;;
+    *"not allowed with \`movb'"*)
+        echo "movb stores one byte: %al for %rax. To load one byte, use movzbl." ;;
+    *"undefined reference to \`"*)
+        [[ $2 =~ \`([re][a-ds][xip]|r[0-9]+)\' ]] &&
+            echo "A register takes a %: %${BASH_REMATCH[1]}" ;;
+    *"used with \`l' suffix"*)
+        echo "An instruction that ends with l takes the 32-bit names, like %edi." ;;
+    *non-absolute*)
+        echo "This size uses a name that has no value. Define it: SIZE = 64" ;;
+    *"already defined"*)
+        echo "This label is already in the file. Choose another name." ;;
+    esac
+}
+if [ -n "$rows" ]; then
+    rows=$(while IFS= read -r row; do
+        printf '%s\n' "$row"
+        [[ $row =~ ^\|\ line\ ([0-9]+) ]] || continue
+        why=$(explain "${BASH_REMATCH[1]}" "$row")
+        [ -n "$why" ] && printf '| why | %s\n' "$why"
+    done <<< "$rows")
+fi
 { printf '%s\n' "${rows:-$raw}" > "$O.log"; } 2>/dev/null
 exit 1

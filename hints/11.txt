@@ -1,17 +1,23 @@
-Which mask has only its lowest 4 bits set?
+Start by putting the number to divide, 100, in %rax.
+Then, what must %rdx contain?
 ---
-AND keeps a bit only where the mask has a 1:
+Here is 17 divided by 5, with the divisor in %rbx:
 
-| value | 1010 1011
-| mask | 0000 1111
-| result | 0000 1011
+>           before              after divq %rbx
+>        ┌───────────┐          ┌───────────┐
+>  %rdx  │     0     │    %rdx  │     2     │  remainder
+>        ├───────────┤          ├───────────┤
+>  %rax  │    17     │    %rax  │     3     │  quotient
+>        ├───────────┤          └───────────┘
+>  %rbx  │     5     │
+>        └───────────┘     because 17 = 5 x 3 + 2
 
-One hexadecimal digit is exactly 4 bits,
-which makes masks easy to write:
-
-| 0x0F | keeps one digit
-| 0xFF | keeps two digits
+If you do not clear %rdx, the CPU sees a huge number.
+The result is wrong, or the program stops with a division error.
 ---
-Apply the mask to %rdi:
+Prepare three registers, then divide. The first two:
 
-  andq $0x0F, %rdi
+  movq $100, %rax
+  movq $0, %rdx
+
+Put 6 in a free register, such as %rcx, and give it to divq.

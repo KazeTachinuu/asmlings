@@ -1,12 +1,14 @@
-What happens when you XOR a value with itself?
+Look at the registers at exit. Where did 45 end up?
 ---
-XOR gives a 1 where the bits are different.
-A value is never different from itself, so every bit becomes 0:
+Follow the values, as you did to predict a result:
 
-| value | 0000 1011
-| same value | 0000 1011
-| result | 0000 0000
+>                     %rdi    %rsi    %rdx
+> three movq           10       5       3
+> addq %rsi, %rdi      15       5       3
+> imulq %rdi, %rdx     15       5      45
+
+The calculation is right, but the result is in the wrong place.
+Which register does exit read?
 ---
-Use %edi for both operands. This also clears the upper half of %rdi:
-
-  xorl %edi, %edi
+The result of imulq goes to its destination, on the right.
+Swap the two registers, so that %rdi is the destination.

@@ -1,1 +1,13 @@
-X 65
+I test\n
+X 5
+---
+I a longer line\n
+X 14
+---
+# Empty input
+I
+X 0
+---
+# More than the buffer can hold
+I 0123456789012345678901234567890123456789012345678901234567890123456789\n
+X 64

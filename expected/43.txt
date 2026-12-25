@@ -1,7 +1,26 @@
-# argc = arguments + 1 (the program name)
-A one
-A two
-A three
-X 4
+# The same in both directions: step 1 is enough
+I kayak\n
+O kayak\n
+X 0
 ---
-X 1
+I hello\n
+O olleh\n
+X 0
+---
+I the end\n
+O dne eht\n
+X 0
+---
+# Only one letter, then an empty line
+I a\n
+O a\n
+X 0
+---
+I \n
+O \n
+X 0
+---
+# The longest line
+I abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.\n
+O .9876543210ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba\n
+X 0

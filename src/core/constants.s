@@ -7,6 +7,9 @@
 .equ SYS_EXECVE,            59
 .equ SYS_EXIT,              60
 .equ SYS_WAIT4,             61
+.equ SYS_RENAME,            82
+.equ SYS_MKDIR,             83
+.equ SYS_CHDIR,             80
 .equ SYS_UNLINK,            87
 .equ SYS_INOTIFY_INIT,      253
 .equ SYS_INOTIFY_ADD_WATCH, 254
@@ -14,13 +17,14 @@
 # File flags
 .equ O_WRONLY_CREAT_TRUNC,  0x241   # O_WRONLY | O_CREAT | O_TRUNC
 .equ FILE_PERM_RW,          0644    # rw-r--r--
+.equ DIR_PERM,              0755    # rwxr-xr-x
 
 # inotify flags: CLOSE_WRITE | MOVED_TO
 # Not CREATE: the file is still empty then.
 .equ IN_WATCH_MASK,         0x00000088
 
 # Limits
-.equ MAX_EXERCISES,         64
+.equ MAX_EXERCISES,         99      # numbers have two digits
 .equ MAX_PATH,              256
 .equ EXERCISE_SIZE,         264     # MAX_PATH + 8 (state + padding)
 .equ INOTIFY_BUF_SIZE,      4096
@@ -31,6 +35,7 @@
 .equ REG_VALUE_WIDTH,       10
 .equ ARGUMENTS_SIZE,        0x100000 # above the first %rsp: arguments, names
 .equ OVERFLOW_SIZE,         0x400000 # a stack this big means endless calls
+.equ STACK_LIMIT,           0x4000000 # further than this from the start is not the stack
 .equ STACK_MAX,             8       # values of the stack shown in a result
 .equ QUOTED_BINARY,         20      # a binary byte takes the room of 20 letters
 .equ CHECK_MS,              300     # a check is visible for at least this long
@@ -43,14 +48,16 @@
 .equ FINISH_ROWS,           16      # room needed to draw in place
 .equ DATA_MAX,              4096    # variables copied from an exercise
 .equ QUOTED_MAX,            300     # longest text shown in a result
+.equ QUOTED_SHORT,          120     # the same, for its input and what it printed
 .equ LIST_ROWS_MIN,         16      # list: fill one column before the next
 .equ LIST_COLUMN,           22
 
 # Buffer sizes
 .equ SOURCE_BUFFER_SIZE,    65536
 .equ HINT_BUFFER_SIZE,      4096
-.equ EXPECTED_BUF_SIZE,     4096
-.equ OUTPUT_MAX_LEN,        4095    # max output to capture (buffer is 4096)
+.equ EXPECTED_BUF_SIZE,     16384
+.equ TEXT_BUF_SIZE,         8192    # one text of a check: input, output, file
+.equ OUTPUT_MAX_LEN,        TEXT_BUF_SIZE - 1
 
 # Exercise states
 .equ STATE_NOT_DONE,        0

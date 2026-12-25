@@ -1,0 +1,8 @@
+A World
+O Hello, World\n
+---
+A Ada
+O Hello, Ada\n
+---
+A everyone who learns assembly
+O Hello, everyone who learns assembly\n

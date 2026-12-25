@@ -1,14 +1,31 @@
-You need a jump that is taken only when %rax is less than 20.
+Do part 2 first, it is one line.
+The example clears %rbx: write the same for %rdi.
+
+Then find the bit that changes from A to a. How much is it worth?
 ---
-Read the comparison from right to left:
+The bit that changes is worth 32:
 
-  cmpq $20, %rax
+>       128  64  32  16   8   4   2   1
+>  A      0   1   0   0   0   0   0   1
+>  a      0   1   1   0   0   0   0   1
+>                 ^
 
-It asks how %rax compares to 20. Here %rax is 30, which is greater,
-so a jump for "less" is not taken.
+Why not add 32? It works for A,
+but it breaks a letter that is already small.
+OR gives the right answer for both:
 
-When a jump is not taken, the program continues with the next line.
+| A, 65 | 65 or 32 is 97, the letter a
+| a, 97 | 97 or 32 is 97, no change
+
+The letter is in memory, so part 1 has three steps:
+load the byte, set the bit, store the byte.
 ---
-Jump only if less:
+Part 1. Load the letter, set its bit, store it:
 
-  jl is_less
+  movzbl (%rsi), %eax
+  orq $32, %rax
+  movb %al, (%rsi)
+
+Part 2. XOR the register with itself:
+
+  xorl %edi, %edi

@@ -1,0 +1,37 @@
+Start with a loop that visits every byte and stops at the end:
+%rcx says how many are left. Then add the counting.
+---
+Follow "hi  you", with %rdx at 0 at the start:
+
+> byte           h   i           y   o   u
+> %rdx before    0   1   1   0   0   1   1
+> %rdx after     1   1   0   0   1   1   1
+> %rdi (words)   1   1   1   1   2   2   2
+>                ^               ^
+>                a word starts here: %rdx goes from 0 to 1
+
+Three things can happen:
+
+| a separator | set %rdx to 0
+| a letter, and %rdx is 1 | nothing, it is the same word
+| a letter, and %rdx is 0 | set %rdx to 1, count a word
+
+Test %rcx before you load a byte. The text can be empty.
+---
+Start each turn like this:
+
+  next_byte:
+      testq %rcx, %rcx
+      jz done
+      movzbl (%rsi), %eax
+      incq %rsi
+      decq %rcx
+
+If %eax is 32 or 10, jump to a label where you clear %rdx.
+If not, look at %rdx:
+
+      testq %rdx, %rdx
+      jnz next_byte
+      movq $1, %rdx
+      incq %rdi
+      jmp next_byte

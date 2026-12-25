@@ -56,6 +56,16 @@ load helpers
     test_cleanup
 }
 
+@test "list: a project stands out" {
+    test_setup
+    load_fixtures "exit0:exit0:01" "exit0:exit0:02"
+    sed -i '1i # Exercise 02: Project, Shout' "$TESTDIR/exercises/02_test.s"
+    out=$(cd "$TESTDIR" && script -qec "./asmlings list" /dev/null < /dev/null)
+    assert_contains "$out" $'\e[1m02_test'
+    assert_not_contains "$out" $'\e[1m01_test'
+    test_cleanup
+}
+
 @test "list: sorts by filename" {
     test_setup
     load_fixtures "exit0:exit0:03" "exit0:exit0:01" "exit0:exit0:02"
@@ -401,7 +411,7 @@ load helpers
 
 @test "G: links with C helper file" {
     test_setup
-    load_fixture multiply3 gcc_c_helper
+    load_fixture sum_array gcc_c_helper
     cp -r c_helpers "$TESTDIR/"
 
     out=$(asmlings list)
@@ -491,6 +501,31 @@ load helpers
     out=$(timeout 2 bash -c "cd '$TESTDIR' && ./asmlings watch" 2>&1 || true)
     assert_contains "$out" "01_test"
 
+    test_cleanup
+}
+
+@test "watch: shows how far the next project is" {
+    test_setup
+    load_fixtures "exit0:exit0:01" "exit0:exit0:02" "exit0:exit0:03"
+    unsolve 01
+    unsolve 02
+    sed -i '1i # Exercise 03: Project, Shout' "$TESTDIR/exercises/03_test.s"
+
+    out=$(timeout 2 bash -c "cd '$TESTDIR' && ./asmlings watch" 2>&1 || true)
+    assert_contains "$out" "2 to go before the project Shout"
+
+    test_cleanup
+}
+
+@test "watch: the keys depend on the result" {
+    test_setup
+    load_fixtures "exit0:exit0:01" "exit0:exit0:02"
+    unsolve 02
+    out=$(cd "$TESTDIR" && { sleep 1; printf p; sleep 1; printf q; } |
+        script -qec "stty cols 80 rows 30; ./asmlings" /dev/null)
+    out=$(printf '%s' "$out" | sed 's/\x1b\[[0-9;]*m//g')
+    assert_contains "$out" "n skip for now"
+    assert_contains "$out" "n next"
     test_cleanup
 }
 
@@ -756,7 +791,7 @@ xorl %edi, %edi
 syscall'
     expect 01 'O Hello\n'
     out=$(asmlings check 01)
-    grep -qE '^ +write +failed: bad address$' <<< "$out"
+    grep -qE '^ +write +failed: bad address \(' <<< "$out"
     test_cleanup
 }
 
@@ -982,6 +1017,56 @@ jmp again'
     test_cleanup
 }
 
+@test "feedback: a text longer than a buffer is checked, and shows its length" {
+    test_setup
+    long=$(printf 'x%.0s' {1..5000})
+    load_exercise echo_stdin "I $long\nO $long"
+    out=$(asmlings check 01)              # it reads only once, into a small buffer
+    assert_contains "$out" "Wrong output"
+    assert_contains "$out" "(5000 bytes)"
+
+    test_cleanup
+}
+
+@test "build: keeps the program of an exercise that passes" {
+    test_setup
+    load_fixture print_hi print_hi
+    out=$(asmlings check 01)
+    assert_contains "$out" "build/test"
+    [[ "$("$TESTDIR/build/test")" == "$(sed -n 's/^O //p' "$TESTDIR/expected/01.txt" | sed 's/\\n$//')" ]]
+
+    # One that fails does not replace it
+    before=$(cksum < "$TESTDIR/build/test")
+    load_exercise print_yo 'O Hi'
+    assert_not_contains "$(asmlings check 01)" "build/test"
+    [[ "$(cksum < "$TESTDIR/build/test")" == "$before" ]]
+
+    test_cleanup
+}
+
+@test "build: a project says that it is one" {
+    test_setup
+    load_fixture print_hi print_hi
+    sed -i '1i # Exercise 01: Project, Hi' "$TESTDIR/exercises/01_test.s"
+    out=$(asmlings check 01)
+    assert_contains "$out" "Project done!"
+    assert_contains "$out" "./build/test"
+    assert_not_contains "$out" "Exercise passed!"
+
+    test_cleanup
+}
+
+@test "build: a question leaves no program" {
+    test_setup
+    load_fixture predict42 predict42
+    set_prediction 42
+    out=$(asmlings check 01)
+    assert_contains "$out" "passed"
+    assert_not_contains "$out" "build/"
+
+    test_cleanup
+}
+
 # CASES, V, ANSWERS
 
 @test "cases: every case must pass" {
@@ -1003,10 +1088,10 @@ jmp again'
     expect 01 'V out.txt:data\nX 0\n'
     assert_contains "$(asmlings check 01)" "not created"
 
-    echo -n data > "$TESTDIR/out.txt"
+    expect 01 'F out.txt:data\nV out.txt:data\nX 0\n'
     assert_contains "$(asmlings check 01)" "passed"
 
-    echo -n other > "$TESTDIR/out.txt"
+    expect 01 'F out.txt:other\nV out.txt:data\nX 0\n'
     assert_contains "$(asmlings check 01)" "Wrong file content"
 
     test_cleanup
@@ -1051,6 +1136,16 @@ jmp again'
     test_cleanup
 }
 
+@test "hint: a picture keeps its spaces and its empty lines" {
+    test_setup
+    load_fixture exit0 exit0
+    printf 'Look:\n\n> a    b\n>\n> 1    2\n\nThe end.\n' > "$TESTDIR/hints/01.txt"
+    out=$(asmlings hint 01)
+    assert_contains "$out" $'    a    b\n\n    1    2\n\n  The end.'
+
+    test_cleanup
+}
+
 @test "hint: levels are shown one at a time" {
     test_setup
     load_fixture exit0 exit0
@@ -1085,6 +1180,155 @@ jmp again'
     test_cleanup
 }
 
+# EXPLAIN: the usual beginner mistakes get their real cause
+
+# Usage: explains "code" "expected file" "text that must be shown"
+explains() {
+    test_setup
+    write_exercise 01 <<< "$1"
+    expect 01 "$2"
+    out=$(asmlings check 01)
+    echo "$out"
+    assert_contains "$out" "$3"
+    test_cleanup
+}
+
+@test "explain: a missing \$" {
+    explains 'movq 42, %rdi' 'X 42\n' "Without a \$, 42 is an address"
+    explains 'size = 6
+movq size, %rdx' 'X 42\n' "Without a \$, size is an address"
+    explains 'movq $1, %rbx
+movq (%rbx), %rax' 'X 1\n' "no right to"
+    assert_not_contains "$out" "Without a"
+}
+
+@test "explain: messages of the assembler" {
+    explains 'divq $6' 'X 1\n' "divq cannot take a number"
+    explains 'cmpq %rax, $121' 'X 1\n' "Write it first"
+    explains 'movq (%rax), (%rbx)' 'X 1\n' "from memory to memory"
+    explains 'xorl %rdi, %rdi' 'X 1\n' "32-bit names"
+    explains '.skip SIZE' 'X 1\n' "has no value"
+}
+
+@test "explain: write is never called, or %rax was lost" {
+    explains 'movq $60, %rax
+syscall' 'O Hi\n' "never called write"
+    explains 'movq $1234, %rax
+syscall
+movq $60, %rax
+syscall' 'O Hi\n' "1234 failed. Is it the service you wanted"
+}
+
+@test "explain: the stack" {
+    explains 'call f
+f: pushq $5
+ret' 'X 1\n' "one 'pop' before 'ret'"
+    explains 'movq $73, %rsp
+pushq %rax' 'X 1\n' "does not hold a stack address"
+}
+
+@test "explain: an answer that is not decimal" {
+    test_setup
+    for answer in 0x2A 2A; do
+        printf '# Prediction: %s\n' "$answer" > "$TESTDIR/exercises/01_test.s"
+        expect 01 'P 42\n'
+        assert_contains "$(asmlings check 01)" "decimal number"
+    done
+    test_cleanup
+}
+
+@test "explain: a file without permissions, and an empty stdin" {
+    explains 'movq $2, %rax
+leaq name(%rip), %rdi
+movq $65, %rsi
+movq $0, %rdx
+syscall
+movq $60, %rax
+movq $0, %rdi
+syscall
+name: .asciz "new.txt"' 'V new.txt:Hi\nC new.txt\n' "nobody has the right"
+    explains 'movq $60, %rax
+syscall' 'I\nX 1\n' 'stdin       ""'
+}
+
+@test "explain: a stack that is not aligned for C" {
+    test_setup
+    cp -r c_helpers "$TESTDIR/"
+    printf '.global main\nmain:\nleaq t(%%rip), %%rdi\ncall puts@PLT\nmovq $0, %%rax\nret\n.data\nt: .asciz "Hi"\n' > "$TESTDIR/exercises/01_test.s"
+    expect 01 'G c_helpers/strict.c\nO Hi\\n\n'
+    assert_contains "$(asmlings check 01)" "multiple of 16"
+    test_cleanup
+}
+
+@test "run: the arguments of the learner replace those of the check" {
+    test_setup
+    write_exercise 01 <<< 'movq (%rsp), %rdi
+movq $60, %rax
+syscall'
+    expect 01 'A one\nX 2\n'
+    assert_contains "$(asmlings run 01)" "exit code   2"
+    assert_contains "$(asmlings run 01 a b c)" "exit code   4"
+    test_cleanup
+}
+
+@test "explain: ret is not named before functions are taught" {
+    explains 'movq $1, %rdi' 'X 1\n' "Is the exit syscall missing at the end?"
+    assert_not_contains "$out" "ret"
+}
+
+@test "explain: the code is in .data" {
+    test_setup
+    printf '.global _start\n.data\nb: .quad 1\n_start:\nmovq $60, %%rax\nsyscall\n' > "$TESTDIR/exercises/01_test.s"
+    expect 01 'X 1\n'
+    assert_contains "$(asmlings check 01)" "Is .section .text missing"
+    test_cleanup
+}
+
+@test "explain: registers without %, and movb" {
+    explains 'movq $42, $rdi' 'X 1\n' "A register takes a %, not a"
+    explains 'movq $42, rdi' 'X 1\n' "A register takes a %: %rdi"
+    explains 'movq $42 %rdi' 'X 1\n' "Is a comma missing"
+    explains 'movb %rax, (%rsi)' 'X 1\n' "movb stores one byte"
+}
+
+@test "V: a file with a wrong name does not stay in the folder" {
+    test_setup
+    write_exercise 01 <<< 'movq $2, %rax
+leaq name(%rip), %rdi
+movq $65, %rsi
+movq $0644, %rdx
+syscall
+movq $60, %rax
+movq $0, %rdi
+syscall
+name: .asciz "junk"'
+    expect 01 'V output.txt:Hi\nC output.txt\n'
+    assert_contains "$(asmlings check 01)" "check the name"
+    [[ ! -e "$TESTDIR/junk" ]]
+    [[ -z $(ls -A "$TESTDIR" | grep asmlings_tmp) ]]
+    test_cleanup
+}
+
+@test "watch: a new exercise is not shown as a mistake" {
+    test_setup
+    load_fixture exit0 exit42
+    out=$(cd "$TESTDIR" && { sleep 1; touch -c exercises/01_test.s; echo >> exercises/01_test.s; sleep 1; printf q; } |
+        script -qec "stty cols 80 rows 30; ./asmlings" /dev/null)
+    [[ $out == *"Your turn"*"Wrong exit code"*"✗"*"Wrong exit code"* ]]
+    test_cleanup
+}
+
+@test "explain: scanf does not keep its arguments, and needs an aligned stack" {
+    test_setup
+    cp -r c_helpers "$TESTDIR/"
+    cp expected/49.txt "$TESTDIR/expected/01.txt"
+    sed '/movq -8(%rbp), %rsi/d' solutions/49_scanf.s > "$TESTDIR/exercises/01_test.s"
+    assert_contains "$(asmlings check 01)" 'stdin       "21\n"'
+    sed 's/subq \$16/subq $8/' solutions/49_scanf.s > "$TESTDIR/exercises/01_test.s"
+    assert_contains "$(asmlings check 01)" "multiple of 16"
+    test_cleanup
+}
+
 # COURSE: The real exercises
 
 @test "course: every solution passes" {
@@ -1094,7 +1338,7 @@ jmp again'
     cp expected/*.txt "$TESTDIR/expected/"
 
     out=$(asmlings list)
-    assert_contains "$out" "48/48"
+    assert_contains "$out" "68/68"
     assert_not_contains "$out" ">"
 
     test_cleanup

@@ -1,15 +1,21 @@
-The value is in %rax, but exit wants it in %rdi. Copy it.
+Write a line with movq and two registers.
+The source is where 25 is now. The destination is what exit reads.
 ---
-The source comes first, then the destination:
+Follow the value of %rax, line by line:
 
-  movq SOURCE, DESTINATION
+>                          %rax
+> movq $25, %rax            25
+>                                 <── 25 is still here
+> movq $SYS_exit, %rax      60
+>                                 <── 25 is gone
 
-The source keeps its value. To copy %rbx into %rcx:
-
-  movq %rbx, %rcx
+The copy must happen while 25 is still in %rax.
 
 Only numbers take a $ sign. Registers do not.
+The q in movq means 64 bits, a whole register.
 ---
 Copy %rax into %rdi:
 
   movq %rax, %rdi
+
+The source comes first: this reads %rax, and changes %rdi.

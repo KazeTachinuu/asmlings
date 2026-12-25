@@ -1,1 +1,14 @@
-X 30
+I Hello
+O Hello
+---
+# Longer than the buffer
+I One small buffer is enough,\nif you use it again and again.\nThis is how large files are copied.\n
+O One small buffer is enough,\nif you use it again and again.\nThis is how large files are copied.\n
+---
+# Exactly 16 bytes
+I 0123456789abcdef
+O 0123456789abcdef
+---
+# No input
+I
+X 0

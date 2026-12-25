@@ -110,13 +110,24 @@ format_hex:
 # Print a text in quotes with \n, \0... made visible, then a newline
 # rdi = text, rsi = length
 print_quoted:
+    mov edx, QUOTED_MAX
+    jmp print_quoted_max
+
+# Same, for a text that is only a reminder
+print_quoted_short:
+    mov edx, QUOTED_SHORT
+
+# Same, cut after rdx bytes
+print_quoted_max:
     push rbx
     push r12
     push r13
     push r14
+    push r15
+    mov r15, rsi                    # length
     mov rbx, rdi
     lea r12, [rdi + rsi]
-    lea r13, [rdi + QUOTED_MAX]     # where to cut
+    lea r13, [rdi + rdx]     # where to cut
     mov r14d, LABEL_WIDTH + 5       # column, after the label and the quote
     lea rdi, [rip + msg_quote]
     call print_str
@@ -142,7 +153,7 @@ print_quoted:
     cmp dil, 32
     jb .pq_binary
     cmp dil, 127
-    je .pq_binary
+    jae .pq_binary
     call print_char
     jmp .pq_loop
 .pq_newline:
@@ -163,11 +174,19 @@ print_quoted:
     call print_str
     jmp .pq_loop
 .pq_cut:
-    lea rdi, [rip + msg_ellipsis]
+    # Two long texts can start the same, so also show the length
+    lea rdi, [rip + msg_cut]
     call print_str
+    mov rdi, r15
+    call print_number
+    lea rdi, [rip + msg_bytes]
+    call print_str
+    jmp .pq_return
 .pq_done:
     lea rdi, [rip + msg_quote_end]
     call print_str
+.pq_return:
+    pop r15
     pop r14
     pop r13
     pop r12

@@ -1,3 +1,2 @@
-# C calls assembly function
-G c_helpers/c_call_asm.c
-X 0
+# 99 - 42. In the wrong order, it would be 42 - 99
+X 57

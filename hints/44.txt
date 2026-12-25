@@ -1,20 +1,26 @@
-Look at one byte. If it is 0, stop. If not, count it and move on.
+Write steps 1 and 2 first. Each one is a single instruction.
+Then write step 3, which is step 2 the other way around.
 ---
-cmpb compares a single byte.
-This compares the byte at the address in %rbx with 0:
+This is the stack after the two pushes:
 
-  cmpb $0, (%rbx)
+>              ┌────────────────┐
+>    8(%rbp)   │ return address │
+>              ├────────────────┤
+>     (%rbp)   │ 73, saved %rbp │ <── %rbp stays here
+>              ├────────────────┤
+>   -8(%rbp)   │ 30, a          │
+>              ├────────────────┤
+>  -16(%rbp)   │ 12, b          │ <── %rsp moves at each push
+>              └────────────────┘
 
-A loop with its test at the top has three parts:
-
-| 1 | test, and leave if finished
-| 2 | do the work
-| 3 | always jump back to the top
+popq and ret use the value at %rsp.
+Here it is 12, which is not an address to return to.
+Step 3 moves %rsp back up to the saved %rbp, so both can work.
 ---
-Test, leave, count, move on, repeat:
+The prologue. Every function with a frame starts like this:
 
-  cmpb $0, (%rdi)
-  je .Lstrlen_done
-  incq %rax
-  incq %rdi
-  jmp .Lstrlen_loop
+  pushq %rbp
+  movq %rsp, %rbp
+
+The epilogue does the opposite, from the last step to the first:
+swap the two registers of movq, then pop %rbp, then return.

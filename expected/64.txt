@@ -1,0 +1,14 @@
+A output.txt
+V output.txt:HELLO\n
+C output.txt
+---
+# The old content must disappear
+F notes.txt:This text was here before\n
+A notes.txt
+V notes.txt:HELLO\n
+C notes.txt
+---
+# This folder does not exist, so openat fails
+A no_such_folder/output.txt
+E Cannot open the file\n
+X 1

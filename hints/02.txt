@@ -1,15 +1,18 @@
-Which register does exit read its code from?
+Start a new line with movq, like the one above it.
+The number comes first, then a comma, then the register.
 ---
 The exit system call looks at two registers:
 
 | %rax | SYS_exit, the number of exit
 | %rdi | the exit code
 
-You can see the exit code of any command yourself.
-Run the command, then type:
+A movq line gives a value to a register.
+This one puts the number 5 in %rbx:
 
-  echo $?
+  movq $5, %rbx
+
+The $ sign says that 5 is a number.
 ---
-Put 42 in %rdi:
+Put 42 in %rdi, the same way:
 
   movq $42, %rdi

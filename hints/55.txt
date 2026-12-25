@@ -1,0 +1,25 @@
+Find the line that decides to leave the loop.
+Follow it with 4096: what does it test at the second turn?
+---
+At each turn, %rdx is the digit, and %rbx is what is left:
+
+> turn                  1      2      3      4
+> %rbx at the start  4096    409     40      4
+> %rdx, the digit       6      9      0      4
+> %rbx at the end     409     40      4      0
+
+Now the loop stops at turn 3. It must stop after turn 4.
+A digit can be 0 in the middle of a number.
+The work is finished when nothing is left of the number.
+
+Be careful with the place of the test, too.
+At the last turn nothing is left, but there is a digit to print.
+---
+Remove the test and the jump that come before the printing.
+
+Print the digit first. Then go back if something is left:
+
+  testq %rbx, %rbx
+  jnz .Lnext_digit
+
+You do not need jmp any more: this jump replaces it.

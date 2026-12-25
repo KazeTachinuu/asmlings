@@ -1,0 +1,26 @@
+F test.txt:A short file\n
+A test.txt
+O A short file\n
+C test.txt
+---
+# Longer than the buffer
+F other.txt:This file has several lines,\nand it does not fit in 16 bytes.\nSo one read is not enough.\n
+A other.txt
+O This file has several lines,\nand it does not fit in 16 bytes.\nSo one read is not enough.\n
+C other.txt
+---
+# An empty file is not an error
+F empty.txt:
+A empty.txt
+X 0
+C empty.txt
+---
+# A missing file
+A missing.txt
+E Cannot read the file\n
+X 1
+---
+# A folder can be opened, but not read
+A .
+E Cannot read the file\n
+X 1

@@ -1,11 +1,20 @@
-Write down the value of %rdi after each line.
+Start with the people who get on: add them to %rdi.
+Then take away those who get off.
 ---
-Go one instruction at a time. Only the second operand changes.
+Keep the count in %rdi, and change it twice:
 
-| movq $50, %rdi | %rdi is 50
-| movq $30, %rax | %rax is 30
-| addq %rax, %rdi | %rdi is 50 + 30
-| subq $15, %rdi | ?
-| addq $2, %rdi | ?
+> start          %rdi = 50
+> 17 get on      %rdi = 50 + 17 = 67
+> 25 get off     %rdi = 67 - 25 = 42
+
+The register that changes is always the second one.
+A number can only be the source:
+
+| subq $5, %rbx | %rbx becomes %rbx - 5
+| subq %rbx, $5 | an error, a number cannot change
 ---
-After the first addition, %rdi is 80. Subtract 15, then add 2.
+Add the register %rax first:
+
+  addq %rax, %rdi
+
+Then subtract the number 25 from %rdi, with subq.

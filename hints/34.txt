@@ -1,24 +1,25 @@
-Push %rbp first, pop it last.
+Find the line that remembers the number.
+Just before it, compare this number with the largest so far.
 ---
-The start of the function is called the prologue:
+Ask the same question for each number:
 
-| pushq %rbp | saves the caller's value
-| movq %rsp, %rbp | marks the start of our frame
+> number   largest   larger?
+>     12         0   yes, remember 12
+>     31        12   yes, remember 31
+>     47        31   yes, remember 47
+>      8        47   no
+>      5        47   no
 
-The end is called the epilogue:
+When the answer is no, jump over the line that remembers,
+to a new label just after it.
 
-| popq %rbp | restores the caller's value
-| ret | returns
-
-%rbp gives a fixed point to find local variables,
-even while %rsp moves. You will use that soon.
+The rest of the turn must always run: the index goes up,
+and the count goes down.
 ---
-At the start of the function:
+Compare before the copy, and skip it if the number is not larger:
 
-  pushq %rbp
-  movq %rsp, %rbp
+  cmpq %rdi, %rax
+  jle not_larger
+  movq %rax, %rdi
 
-At the end:
-
-  popq %rbp
-  ret
+Now put the label not_larger: at the right place.

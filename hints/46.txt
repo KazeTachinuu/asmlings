@@ -1,34 +1,30 @@
-openat returns a file descriptor.
-Use it where you used STDOUT for the screen.
+Reserve the 8 bytes first, before the call.
+Then prepare the two arguments: the minutes in %rdi,
+and the address of your room in %rsi.
 ---
-You need three system calls in a row:
+You make the room, and the function fills it:
 
-| openat | returns the descriptor in %rax
-| write | takes the descriptor in %rdi
-| close | takes the descriptor in %rdi
+>          ┌────────┐
+> %rsp ──> │   20   │ <── %rsi
+>          └────────┘
+>         your 8 bytes
 
-After openat, test the result. If it is negative,
-there is no file to write to. Otherwise save the descriptor in %r12,
-because the next line overwrites %rax.
+The parentheses look the same, but the two instructions differ:
 
-The assembler combines the options for you:
+| leaq (%rsp), %rsi | gives the address
+| movq (%rsp), %rsi | gives the value stored there
 
-  movq $(O_WRONLY | O_CREAT | O_TRUNC), %rdx
+split needs the address. If you give it the value,
+it writes at a wrong address, and the program crashes.
+
+After the call, the hours are in %rax,
+and the minutes left are in your room.
 ---
-Open the file, check, and save the descriptor:
+Before the call:
 
-  movq $SYS_openat, %rax
-  movq $AT_FDCWD, %rdi
-  leaq filename(%rip), %rsi
-  movq $(O_WRONLY | O_CREAT | O_TRUNC), %rdx
-  movq $0644, %r10
-  syscall
-  testq %rax, %rax
-  js failed
-  movq %rax, %r12
+  subq $8, %rsp
+  movq $200, %rdi
+  leaq (%rsp), %rsi
 
-Write as usual, with %r12 in %rdi. Then close:
-
-  movq $SYS_close, %rax
-  movq %r12, %rdi
-  syscall
+After it, read your room into %rdi, and add %rax.
+Then give the 8 bytes back.

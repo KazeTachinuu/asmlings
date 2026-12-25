@@ -1,0 +1,34 @@
+Reserve the 16 bytes first.
+Then prepare the two arguments of scanf:
+the address of input, and the address of n.
+---
+Your frame during the call of scanf:
+
+>              ┌────────────────┐
+>     (%rbp)   │ saved %rbp     │ <── %rbp
+>              ├────────────────┤
+>   -8(%rbp)   │ n              │ <── %rsi, scanf writes here
+>              ├────────────────┤
+>  -16(%rbp)   │ not used       │ <── %rsp
+>              └────────────────┘
+
+| %rdi | the address of input
+| %rsi | the address of n
+| %eax | 0
+
+If the program crashes inside scanf, look at %rsi.
+It must hold the address of n, not the value of n.
+Also check the room: without it, scanf writes over other values.
+
+After the call, n is in memory.
+Registers like %rsi may have changed, so read n from the frame.
+---
+Make the room, then prepare the call:
+
+  subq $16, %rsp
+  leaq input(%rip), %rdi
+  leaq -8(%rbp), %rsi
+  xorl %eax, %eax
+  call scanf@PLT
+
+Then read n into %rsi with movq, and double it.

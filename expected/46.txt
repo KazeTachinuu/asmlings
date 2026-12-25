@@ -1,2 +1,2 @@
-V output.txt:HELLO
-C output.txt
+# 3 hours + 20 minutes
+X 23

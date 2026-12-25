@@ -1,1 +1,13 @@
-P 30
+# No input at all
+I
+X 1
+---
+I hello
+X 0
+---
+# The character 0 is not the number 0
+I 0
+X 0
+---
+I \n
+X 0

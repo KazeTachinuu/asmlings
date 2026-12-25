@@ -1,0 +1,22 @@
+I one two three\n
+O 3\n
+---
+# Several spaces, also before and after
+I   two   words  \n
+O 2\n
+---
+# A new line separates words too
+I first line\nsecond line\n\nthe end\n
+O 6\n
+---
+# No new line at the end
+I a b
+O 2\n
+---
+# Only separators
+I \n  \n\n
+O 0\n
+---
+# Nothing at all
+I
+O 0\n

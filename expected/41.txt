@@ -1,5 +1,2 @@
-I test
-X 4
----
-I a longer line\n
-X 14
+# 25 + 19 + 6: a fixed result cannot work for both calls
+X 50

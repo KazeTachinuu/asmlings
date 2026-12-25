@@ -1,0 +1,2 @@
+# 120 + 6: a fixed result cannot give both
+X 126

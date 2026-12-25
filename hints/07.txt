@@ -1,14 +1,25 @@
-What must be removed from 100 to get 77?
+Use the five lines that printed Hello, with your own names.
+Write the data first: a label, a line of text, and its length.
 ---
-subq removes the source from the destination.
-The result replaces the destination.
+Bytes that follow each other in the file also do in memory.
+So one label is enough for several .ascii lines:
 
-  subq SOURCE, DESTINATION
+> card ──> ┌──────────────────┐
+>          │ first line   \n  │
+>          ├──────────────────┤
+>          │ second line  \n  │
+>          ├──────────────────┤
+>          │ third line   \n  │
+>          └──────────────────┘ <── the length is measured here
 
-To remove 5 from %rbx:
-
-  subq $5, %rbx
+A single write prints them all.
+If two lines are stuck together, a \n is missing.
 ---
-77 is 100 - 23:
+The start of the data:
 
-  subq $23, %rdi
+  card:
+      .ascii "+-----------+\n"
+      .ascii "| Assembly! |\n"
+
+Add the last line, then calculate card_len just below it.
+The code is the one of the previous exercise, with your own names.

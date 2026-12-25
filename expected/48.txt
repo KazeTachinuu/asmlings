@@ -1,13 +1,4 @@
-# No argument: stdin to stdout
-I Hello from stdin
-O Hello from stdin
----
-# One argument: that file to stdout
-F test.txt:Hello from a file\n
-A test.txt
-O Hello from a file\n
-C test.txt
----
-# A missing file: exit code 1
-A missing.txt
-X 1
+# strict.c: C functions that crash when the stack is not aligned
+G c_helpers/strict.c
+X 15
+O Hello from ASM!\n

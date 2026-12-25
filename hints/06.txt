@@ -1,14 +1,29 @@
-What must be added to 10 to get 42?
+Look at the five lines that print Hello.
+Which two of them speak about the text?
+Only these two change for Bye.
 ---
-addq adds the source to the destination.
-The result replaces the destination.
+write starts at an address, and sends the number of bytes you ask:
 
-  addq SOURCE, DESTINATION
+> bye
+>  │
+>  v
+> ┌───┬───┬───┬────┐
+> │ B │ y │ e │ \n │
+> └───┴───┴───┴────┘
+>  <── bye_len ──>
 
-To add 5 to %rbx:
+| %rax | SYS_write
+| %rdi | STDOUT
+| %rsi | the address of the text: use leaq
+| %rdx | the length of the text: bye_len
 
-  addq $5, %rbx
+Fill all four again, even %rax:
+Linux puts its answer there after each system call.
 ---
-42 is 10 + 32:
+The two lines that change:
 
-  addq $32, %rdi
+  leaq bye(%rip), %rsi
+  movq $bye_len, %rdx
+
+The three others are the same as for Hello.
+Do not forget syscall: each request needs its own.

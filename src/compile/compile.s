@@ -16,6 +16,35 @@ compile_exercise:
     lea rcx, [rip + gcc_mode_str]   # G alone
     jmp run_script
 
+# Keep the compiled exercise: exercises/35_shout.s -> build/shout
+# rdi = exercise path
+# Returns: 1 if it was kept, with its new path in path_buf. 0 if there is none
+keep_exe:
+    push rbx
+    call get_filename_ptr
+    lea rbx, [rax + 3]              # skip the number
+    mov rax, SYS_MKDIR              # fails if it is there already: fine
+    lea rdi, [rip + build_dir]
+    mov esi, DIR_PERM
+    syscall
+    lea rdi, [rip + path_buf]
+    lea rsi, [rip + build_dir]
+    call str_copy
+    lea rdi, [rip + path_buf]
+    mov rsi, rbx
+    call str_append
+    call str_len_path
+    mov byte ptr [rax - 2], 0       # drop ".s"
+    mov rax, SYS_RENAME
+    lea rdi, [rip + tmp_exe]
+    lea rsi, [rip + path_buf]
+    syscall
+    test rax, rax
+    setz al
+    movzx eax, al
+    pop rbx
+    ret
+
 # Delete the compiled exercise and the log
 remove_exe:
     mov rax, SYS_UNLINK

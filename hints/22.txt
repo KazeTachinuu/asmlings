@@ -1,10 +1,26 @@
-Which number does cmpq compare %rdi to?
+Start with movzbl: load the character into %edi.
+Then look at the table: which bit is not worth an even number?
 ---
-cmpq subtracts the first operand from the second,
-only to set the flags. Both registers keep their values.
+Every bit is worth an even number, except the last one.
+So the last bit alone says if the number is odd:
 
-If the result is zero, the Zero Flag is set, and je jumps.
+>       128  64  32  16   8   4   2   1
+>  6      0   0   1   1   0   1   1   0     even
+>  7      0   0   1   1   0   1   1   1     odd
+>                                     ^
+
+You do not need to subtract 48: it is even,
+so the character is odd when the digit is odd.
+
+Your mask must keep this bit, and clear all the others:
+
+| to keep the last 4 bits | 0b00001111, or 15
+| to keep the last bit | ?
 ---
-Start with the value that the program compares to:
+Load the byte that %rsi points to:
 
-  movq $50, %rdi
+  movzbl (%rsi), %edi
+
+Then keep only its last bit, which is worth 1:
+
+  andq $1, %rdi

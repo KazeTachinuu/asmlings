@@ -1,12 +1,27 @@
-The result shows the line where your program was stuck.
-What runs when jnz decides not to jump?
+Ask one question first: is the character before 0?
+Write a cmpq and a jump for it. Then do the same for after 9.
 ---
-When a conditional jump is not taken,
-the CPU simply continues with the next line.
+Each question can send the character out:
 
-Follow the program with %rcx at 0. Where does it go?
+>  0  ...  47 │ 48  ...  57 │ 58  ...  255
+>  too small  │   a digit   │  too large
+>  not_digit  │             │  not_digit
+
+Jump when the answer is bad. If no jump is taken,
+the program arrives at the line for a digit.
+
+48 and 57 are digits too, so they must not jump.
+Read each jump from right to left to be sure:
+
+  cmpq $20, %rbx
+  jg too_large
+
+This says: if %rbx is greater than 20, go to too_large.
 ---
-The line after jnz restarts the loop every time,
-so the label done is never reached. Delete this line:
+The first question:
 
-  jmp countdown
+  cmpq $48, %rax
+  jl not_digit
+
+Write the second one the same way,
+with 57 and the jump for greater.

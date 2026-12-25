@@ -1,17 +1,43 @@
-After you make room on the stack,
-the free space is at the address in %rsp.
+For step 1, copy your echo program here, with its buffer.
+The check then passes its first case, HELLO.
+For step 2, look at the letters one by one, as in an array.
 ---
-Parentheses change the meaning of movq, but leaq never reads memory:
+It is a loop inside a loop:
 
-| leaq (%rsp), %rdi | gives the address
-| movq (%rsp), %rdi | gives the value stored there
+> ┌─> read a block ──> nothing left? ──> exit
+> │        │
+> │   ┌─> load a letter
+> │   │   from a to z?  change it, and store it
+> │   └── go to the next letter of the block
+> │        │
+> └── write the block
 
-Give store_42 the address. Read the value after it returns.
+You have written each part before:
+
+| the outer loop | echo
+| the inner loop | a loop over an array, with an index
+| from a to z? | the two questions for a digit
+| change it | small and capital letters differ by 32
+| store it | movb %al, (%rsi, %r8)
+
+Check that no register is used for two things at once.
+For example, %rcx is lost at each syscall.
 ---
-Make room, pass the address, call, read, clean up:
+Here is the key part, the work on one letter.
+%rsi is the buffer, %r8 the index, and %rcx how many are left:
 
-  subq $8, %rsp
-  leaq (%rsp), %rdi
-  call store_42
-  movq (%rsp), %rdi
-  addq $8, %rsp
+  next_letter:
+      movzbl (%rsi, %r8), %eax
+      cmpq $97, %rax
+      jl not_small
+      cmpq $122, %rax
+      jg not_small
+      subq $32, %rax
+      movb %al, (%rsi, %r8)
+  not_small:
+
+Then finish the turn: the index goes up, the count goes down.
+
+Before the inner loop, copy the result of read to %rcx and to %rdx,
+and set %r8 to 0.
+After it, write %rdx bytes.

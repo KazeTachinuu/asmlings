@@ -65,12 +65,12 @@ verify_test_file:
     xor edx, edx
     syscall
     test rax, rax
-    js .vtf_bad
+    js .vtf_missing
     mov rbx, rax
     mov rax, SYS_READ
     mov rdi, rbx
     lea rsi, [rip + verify_actual]
-    mov edx, 4096
+    mov edx, TEXT_BUF_SIZE
     syscall
     mov [rip + verify_actual_len], rax
     mov rdi, rbx
@@ -87,6 +87,8 @@ verify_test_file:
     mov eax, 1
     pop rbx
     ret
+.vtf_missing:
+    mov [rip + verify_actual_len], rax
 .vtf_bad:
     xor eax, eax
     pop rbx

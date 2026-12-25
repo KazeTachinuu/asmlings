@@ -16,7 +16,7 @@ What the program receives:
 | Directive | Meaning |
 |-----------|---------|
 | `A text` | An argument. One line for each, 8 at most |
-| `I text` | The standard input |
+| `I text` | The standard input. `I` alone shows that it is empty |
 | `F path:text` | Create a file before the program runs |
 
 What it must do:
@@ -26,7 +26,7 @@ What it must do:
 | `X 42` | Exit with this code. Without `X`, the code must be 0 |
 | `O text` | Write exactly this to the standard output |
 | `E text` | Write exactly this to the standard error |
-| `V path:text` | Write a file with exactly this content |
+| `V path:text` | Write a file with exactly this content. The program then runs in an empty folder |
 
 Without `O`, `E` or `V`, asmlings does not look at them.
 
@@ -35,13 +35,14 @@ How it is built and run:
 | Directive | Meaning |
 |-----------|---------|
 | `G` | Build with `gcc` and the C library |
-| `G path.c` | The same, together with a C file |
+| `G path.c` | The same, together with a C file. With `c_helpers/strict.c`, C functions crash when the stack is not aligned |
 | `T 500` | Stop after 500 ms. Without `T`, the limit is 2000 ms |
 | `C path` | Delete a file afterwards |
 | `# text` | A comment |
 
 In the text of `I`, `O`, `E`, `F` and `V`, write `\n` for a new line and `\\`
 for a backslash.
+Each text holds 8191 bytes at most, and the whole file 16383.
 
 A program that crashes always fails, whatever the file says.
 

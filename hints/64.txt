@@ -1,0 +1,33 @@
+Fill the five registers of the table, then syscall.
+The file name is argv[1]. It is on the stack, at 16(%rsp).
+---
+The descriptor goes from openat to write:
+
+> openat ──> %rax ──> negative? ── yes ──> failed
+>                         │
+>                         no
+>                         │
+>                         v
+>                 keep it in %r12 ──> write
+
+Keep it in another register, because %rax is needed for write.
+
+A file name must end with a byte 0. An argument already does.
+When the program ends, Linux closes the file for you.
+
+If the file is created but stays empty,
+look at the descriptor that you give to write.
+---
+Open the file, check, and keep the descriptor:
+
+  movq $SYS_openat, %rax
+  movq $AT_FDCWD, %rdi
+  movq 16(%rsp), %rsi
+  movq $OPTIONS, %rdx
+  movq $MODE, %r10
+  syscall
+  cmpq $0, %rax
+  jl failed
+  movq %rax, %r12
+
+Then write the message as usual, with %r12 copied to %rdi.

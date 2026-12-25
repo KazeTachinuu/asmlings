@@ -35,6 +35,9 @@ save_syscall:
     cmp byte ptr [rip + run_syscall_info], 1
     jne .sy_result
     mov [rip + run_syscall], rax
+    cmp rax, SYS_WRITE
+    jne .sy_done
+    mov qword ptr [rip + run_did_write], 1
     ret
 .sy_result:
     cmp byte ptr [rip + run_syscall_info + 32], 0   # is_error
@@ -52,7 +55,7 @@ save_syscall:
 save_data:
     cmp byte ptr [rip + test_use_gcc], 0
     jne .sd_done
-    lea rdi, [rip + tmp_exe]
+    mov rdi, [rip + exe_path]
     lea rsi, [rip + discard_buffer]
     mov edx, 1024
     call read_file

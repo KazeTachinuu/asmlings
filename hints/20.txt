@@ -1,15 +1,26 @@
-%rsi holds the address. Parentheses mean "the memory at this address".
+Start with the four registers, as for write.
+The difference: read fills the memory, instead of sending it.
 ---
-movq would read 8 bytes, but a character is only 1 byte.
-movzbl reads one byte and fills the rest with zeros.
-To read the byte at the address in %rbx:
+You give an empty buffer, and Linux fills it.
+With the word "test" and Enter:
 
-  movzbl (%rbx), %ecx
+>          before                    after
+> buffer   ┌───┬───┬───┬───┬───┐     ┌───┬───┬───┬───┬────┐
+>          │ 0 │ 0 │ 0 │ 0 │ 0 │     │ t │ e │ s │ t │ \n │
+>          └───┴───┴───┴───┴───┘     └───┴───┴───┴───┴────┘
+> %rax     SYS_read                  5
 
-%ecx is the lower half of %rcx.
-Writing to it also clears the upper half,
-so all of %rcx is correct afterwards. %edi and %rdi work the same way.
+| %rax | SYS_read
+| %rdi | STDIN
+| %rsi | the address of the buffer
+| %rdx | SIZE, the size of the buffer
+
+To try it, type ./asmlings run 20 in another terminal.
+Write a word and press Enter: Enter is one more byte, the \n.
 ---
-Read the byte at the address in %rsi:
+It looks like write. Two of the five lines:
 
-  movzbl (%rsi), %edi
+  leaq buffer(%rip), %rsi
+  movq $SIZE, %rdx
+
+Fill %rax and %rdi with movq, and finish with syscall.

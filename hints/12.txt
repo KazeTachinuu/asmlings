@@ -1,14 +1,22 @@
-%rdi must hold the result, so it is the destination.
+Start with the division, as in the previous exercise.
+Then look: where are the hours, and where are the minutes?
 ---
-OR gives a 1 where either side has a 1:
+For a film of 80 minutes, the registers would be:
 
-| 0x30 | 0011 0000
-| 0x05 | 0000 0101
-| result | 0011 0101
+>                  %rax      %rdx
+> before             80         0
+> after divq          1        20
+> hours x 100       100        20
+> plus minutes      120        20
 
-It is often used to combine options.
-You will do that later to open files.
+The film is a small number, so %rdx must be 0 before divq.
+The divisor, 60, must be in another register.
+At the end, exit reads %rdi, not %rax.
 ---
-Combine %rsi into %rdi:
+The division is like the previous one, with 60 as the divisor.
+After it, build the answer in %rax:
 
-  orq %rsi, %rdi
+  imulq $100, %rax
+  addq %rdx, %rax
+
+Then copy %rax to %rdi.

@@ -1,0 +1,12 @@
+A assembly
+X 8
+---
+A Hello
+X 5
+---
+A two words
+X 9
+---
+# An empty text: the test comes before the count
+A 
+X 0

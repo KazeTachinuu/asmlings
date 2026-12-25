@@ -1,0 +1,35 @@
+For step 1, the call to read is the one of the previous exercise.
+Then call to_number, and give its result to print_number.
+Add the loop only when one number is printed.
+---
+The data goes through your functions:
+
+>  read         to_number      print_number, print_char
+>  "3" ───────> 3 ───────────> 3, new line
+>               │     ^
+>               v     │
+>               not 0: subtract 1
+
+You have to write three things yourself:
+
+| .bss | a buffer for the text
+| before the loop | read, then to_number
+| the loop | print, stop after 0, or subtract 1
+
+Your functions change %rax and %rdi.
+Which register keeps its value during a call?
+---
+The loop, with the current number in %rbx:
+
+  count:
+      movq %rbx, %rdi
+      call print_number
+      movq $10, %rdi
+      call print_char
+      testq %rbx, %rbx
+      jz finished
+      decq %rbx
+      jmp count
+
+Before it, call read with a buffer of 32 bytes in .bss.
+Then give the address of the buffer to to_number.

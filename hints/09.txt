@@ -1,14 +1,17 @@
-exit reads %rdi, so %rdi should be the destination.
+Write down the value of %rdi and %rax after each line.
 ---
-imulq multiplies the destination by the source.
-The result replaces the destination.
+Go one instruction at a time. Only the destination changes.
 
-  imulq SOURCE, DESTINATION
+>                       %rdi    %rax
+> movq $50, %rdi         50
+> movq $30, %rax         50      30
+> addq %rax, %rdi        80      30
+> movq $15, %rax          ?       ?
+> subq %rax, %rdi         ?       ?
+> addq $2, %rax           ?       ?
 
-To multiply %rbx by %rcx:
-
-  imulq %rcx, %rbx
+Which of the two registers is the exit code?
 ---
-Multiply %rdi by %rax:
-
-  imulq %rax, %rdi
+After the first addition, %rdi is 80.
+Then only one line changes %rdi: it subtracts %rax, which is now 15.
+The last addition changes %rax, not %rdi.

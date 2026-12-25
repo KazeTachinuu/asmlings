@@ -1,20 +1,24 @@
-Each element takes 8 bytes. How do you reach element number %r8?
+Add two lines: compare %rax with 121, then jump.
+Find the label of the path for the letter y.
 ---
-An address can have a base, an index and a scale.
-The CPU reads the memory at base + index x scale:
+There are two paths, and both end at exit:
 
-| index 0 | offset 0, value 10
-| index 1 | offset 8, value 20
-| index 2 | offset 16, value 15
-| index 3 | offset 24, value 5
+>               compare
+>                  │
+>         ┌────────┴────────┐
+>     not equal           equal
+>         │                 │
+>    %rdi is 0           is_yes:
+>    jmp exit          %rdi is 1
+>         │                 │
+>         └─────> exit <────┘
 
-Lower the counter last, just before the jump.
-addq and incq also change the flag that jnz looks at.
+If je does not jump, the next line runs: this is the left path.
+Without jmp exit, it would continue into the right path too.
+
+A number needs a $ in front of it, and comes first.
 ---
-Load, add, move on, count down, repeat:
+Compare the character with 121, then jump if they are equal:
 
-  movq (%rsi, %r8, 8), %rax
-  addq %rax, %rdi
-  incq %r8
-  decq %rcx
-  jnz sum_loop
+  cmpq $121, %rax
+  je is_yes

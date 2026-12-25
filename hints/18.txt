@@ -1,14 +1,25 @@
-You want the value stored at secret, not its address.
+Start with the first letter: its address is already in %rsi.
+Then, how far is the third letter from the first?
 ---
-A label is a name for an address in memory.
-This reads the value stored at a label:
+The offset is a distance from the first byte, so it starts at 0:
 
-  movq label(%rip), %rbx
+>  (%rsi)   2(%rsi)
+>    │         │
+>    v         v
+> ┌────┬────┬────┬────┐
+> │ 72 │ 69 │ 76 │ 80 │
+> └────┴────┴────┴────┘
+>    H    E    L    P
+>    0    1    2    3
 
-This writes a register to memory:
+movzbl means: move, fill with zeros, from a byte (b) to 32 bits (l).
 
-  movq %rbx, label(%rip)
+%eax is the lower half of %rax, and %ecx of %rcx.
+Writing to the lower half clears the upper half,
+so all of %rax and %rcx are correct afterwards.
 ---
-Read secret into %rdi:
+The first letter is at the address in %rsi:
 
-  movq secret(%rip), %rdi
+  movzbl (%rsi), %eax
+
+The third one is 2 bytes further. Read it into %ecx.

@@ -34,7 +34,9 @@ get_student_prediction:
     mov rbx, rdi
     call parse_decimal
     cmp rdi, rbx
-    jne .gsp_done                   # at least one digit
+    je .gsp_none                    # no digit
+    cmp byte ptr [rdi], '0'         # "2A" or "0x2A" is not decimal
+    jb .gsp_done
 .gsp_none:
     mov rax, -1
 .gsp_done:
