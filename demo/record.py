@@ -157,8 +157,24 @@ for name in ("exercises", "solutions", "hints", "expected", "scripts",
              "c_helpers"):
     shutil.copytree(f"{ROOT}/{name}", f"{DIR}/{name}")
 shutil.copy(f"{ROOT}/asmlings", DIR)
-for name in sorted(os.listdir(f"{DIR}/solutions"))[:28]:
+for name in sorted(os.listdir(f"{DIR}/solutions"))[:7]:
     shutil.copy(f"{DIR}/solutions/{name}", f"{DIR}/exercises/{name}")
+
+# The first part of the film: one line to write
+with open(f"{DIR}/exercises/02_exit_code.s") as f:
+    solution = f.read()
+line = re.search(r"^ *movq \$42.*\n", solution, re.M)[0]
+with open(f"{DIR}/exercises/02_exit_code.s", "w") as f:
+    f.write(solution.replace(line, ""))
+
+# The project is at its first step: only the first line of the card is there
+CARD = f"{DIR}/exercises/07_card.s"
+with open(CARD) as f:
+    solution = f.read()
+first, *others = re.findall(r"^ *\.ascii .*\n", solution, re.M)
+assert len(others) == 2
+with open(CARD, "w") as f:
+    f.write(solution.replace("".join(others), ""))
 with open(f"{DIR}/vimrc", "w") as f:
     f.write(VIMRC)
 
@@ -172,42 +188,79 @@ try:
     tmux("resize-window", "-x", str(LEFT + RIGHT + 1), "-y", str(ROWS))
     tmux("split-window", "-h", "-l", str(RIGHT), "-c", DIR, SHELL)
     tmux("respawn-pane", "-k", "-t", ":.0", "-c", DIR,
-         "vim -u vimrc +/YOUR exercises/29_push_pop.s")
-    until("The Stack", 0)
+         "vim -u vimrc '+/^# TASK' '+normal! zt' '+/movq' exercises/02_exit_code.s")
+    until("syscall", 0)
     until("$")
 
-    # start asmlings: both values are on the stack
+    # start asmlings: it says what is missing, without calling it a mistake
     show(1, 1)
     write(1, "./asmlings")
     press(1, "Enter", wait=0)
-    until("8(%rsp)")
-    show(None, 3.5)
+    until("Your turn")
+    until("quit")
+    show(None, 3)
 
-    # a first try: the wrong value comes back, the right one is still there
-    show(0, 0.6)
-    press(0, "c", "c")
-    write(0, "popq %rdi")
+    # a missing $: asmlings shows the line, and why
+    press(0, "o", seconds=0.3)
+    write(0, "movq 42, %rdi")
     press(0, "Escape", seconds=0.4)
     write(0, ":w")
     press(0, "Enter", wait=0.12, seconds=0.3)
-    until("0x63")
-    until("Stack at exit")
+    until("Crashed")
+    until("quit")
     show(0, 4)
-
-    # take the first value away before
-    press(0, "O", seconds=0.3)
-    write(0, "popq %rax")
+    press(0, "F", "4", "i")
+    write(0, "$")
     press(0, "Escape", seconds=0.4)
     write(0, ":w")
     press(0, "Enter", wait=0.12, seconds=0.3)
     until("Exercise passed")
-    show(0, 2.8)
+    until("quit")
+    show(0, 2.5)
 
-    # and go on
+    # the next one is a project
     tmux("send-keys", "-t", ":.1", "n")
-    until("Saving a Register")
-    until("Wrong exit code")
-    show(None, 2.5)
+    until("Project, Card")
+    until("quit")
+    tmux("send-keys", "-t", ":.0", "-l", ":e exercises/07_card.s")
+    tmux("send-keys", "-t", ":.0", "Enter")
+    tmux("send-keys", "-t", ":.0", "-l", "/^# TASK")
+    tmux("send-keys", "-t", ":.0", "Enter", "z", "t")
+    tmux("send-keys", "-t", ":.0", "-l", "/ascii")
+    tmux("send-keys", "-t", ":.0", "Enter")
+    tmux("send-keys", "-t", ":.0", "-l", ":echo")
+    tmux("send-keys", "-t", ":.0", "Enter")
+    until("Add the two other lines", 0)
+    show(None, 3.5)
+
+    # one more line: closer
+    press(0, "o", seconds=0.3)
+    write(0, others[0].strip())
+    press(0, "Escape", seconds=0.4)
+    write(0, ":w")
+    press(0, "Enter", wait=0.12, seconds=0.3)
+    until("Wrong output")
+    until("quit")
+    show(0, 3)
+
+    # the last one
+    press(0, "o", seconds=0.3)
+    write(0, others[1].strip())
+    press(0, "Escape", seconds=0.4)
+    write(0, ":w")
+    press(0, "Enter", wait=0.12, seconds=0.3)
+    until("Project done!")
+    until("quit")
+    show(0, 3)
+
+    # the program is there to run
+    tmux("send-keys", "-t", ":.1", "q")
+    time.sleep(0.4)
+    tmux("send-keys", "-t", ":.1", "clear", "Enter")
+    time.sleep(0.3)
+    show(1, 0.6)
+    write(1, "./build/card")
+    press(1, "Enter", wait=0.3, seconds=4)
 finally:
     subprocess.run([*TMUX, "kill-server"], capture_output=True)
 
