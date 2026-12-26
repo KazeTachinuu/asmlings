@@ -744,7 +744,7 @@ syscall'
     out=$(asmlings check 01)
     assert_contains "$out" "Stack at exit"
     assert_contains "$out" '(gdb) x/3ga $rsp'
-    grep -qE '^ +0x7ff[0-9a-f]+:  0x7ff[0-9a-f]+ +0x401[0-9a-f]+ <f>$' <<< "$out"
+    grep -qE '^ +0x7ff[0-9a-f]+:  0x7ff[0-9a-f]+ +0x40[0-9a-f]+ <f>$' <<< "$out"
     grep -qE '^ +\(%rsp\) +8\(%rsp\) return address$' <<< "$out"
     grep -qE '^ +0x7ff[0-9a-f]+:  0x2a$' <<< "$out"
 
@@ -927,6 +927,21 @@ text: .ascii "Hi"'
     test_cleanup
 }
 
+@test "layout: on the stack, only an address of the code is a return address" {
+    test_setup
+    write_exercise 01 <<< 'pushq $text
+call f
+f: movq $60, %rax
+syscall
+.data
+text: .ascii "Hi"'
+    expect 01 'X 42\n'
+    out=$(asmlings check 01)
+    grep -qE ' 0x40[0-9a-f]+ <f> +0x40[0-9a-f]+ <text>$' <<< "$out"
+    grep -qE '^ +\(%rsp\) return address +8\(%rsp\)$' <<< "$out"
+    test_cleanup
+}
+
 @test "layout: compiler errors become a table" {
     test_setup
     write_exercise 01 <<< 'bogus %rax
@@ -1016,6 +1031,41 @@ jmp again'
         assert_contains "$out" "──────"
         [[ $(LC_ALL=C.UTF-8 wc -L <<< "$out") -le 53 ]]
     done
+}
+
+@test "runner: a crash makes no core dump, which can take longer than the limit" {
+    test_setup
+    write_exercise 01 <<< 'subq $16, %rsp
+movq $97, %rax                          # getrlimit
+movq $4, %rdi                           # RLIMIT_CORE
+movq %rsp, %rsi
+syscall
+movq (%rsp), %rdi
+movq $60, %rax
+syscall'
+    expect 01 'X 1\n'
+    assert_contains "$(asmlings check 01)" "Exercise passed"
+    test_cleanup
+}
+
+@test "runner: survives a write from a bad address, and still reads what follows" {
+    test_setup
+    write_exercise 01 <<< 'movq $1, %rax
+movq $1, %rdi
+movq $0x41, %rsi                        # a letter, not an address
+movq $1, %rdx
+syscall
+movq $1, %rax
+leaq ok(%rip), %rsi
+movq $3, %rdx
+syscall
+1: jmp 1b
+ok: .ascii "Ok\n"'
+    expect 01 'O Ok\\n\nT 300\n'
+    out=$(cd "$TESTDIR" && timeout 10 ./asmlings check 01 || true)
+    assert_contains "$out" "✗"
+    assert_contains "$out" "Ok"
+    test_cleanup
 }
 
 @test "runner: leaves no temporary file" {
@@ -1184,7 +1234,7 @@ jmp again'
     echo "my work" > "$TESTDIR/exercises/01_test.s"
 
     asmlings reset 1
-    cmp "$TESTDIR/original" "$TESTDIR/exercises/01_test.s"
+    [[ $(<"$TESTDIR/original") == "$(<"$TESTDIR/exercises/01_test.s")" ]]
     assert_contains "$(cat "$TESTDIR/exercises/01_test.s.bak")" "my work"
 
     test_cleanup
@@ -1411,16 +1461,20 @@ syscall'
 }
 
 @test "gdb: the call of Local Variables returns to the place that the hint shows" {
+    test_setup
     out=$(in_gdb exercises/*_locals.s 'break sum_of_cubes' run 'disassemble sum_of_cubes')
     assert_contains "$out" "<+13>:"
     assert_contains "$(grep -B1 -F '<+13>:' <<< "$out")" "<cube>"
+    test_cleanup
 }
 
 @test "D strace: strace shows the address that write refuses" {
+    test_setup
     f=$(echo exercises/*_print_char.s)
-    as -g "$f" -o "$BATS_TEST_TMPDIR/a.o"
-    ld "$BATS_TEST_TMPDIR/a.o" -o "$BATS_TEST_TMPDIR/a"
-    assert_contains "$(strace "$BATS_TEST_TMPDIR/a" 2>&1)" "write(1, 0x41, 1)"
+    as -g "$f" -o "$TESTDIR/a.o"
+    ld "$TESTDIR/a.o" -o "$TESTDIR/a"
+    assert_contains "$(strace "$TESTDIR/a" 2>&1)" "write(1, 0x41, 1)"
+    test_cleanup
 }
 
 # GDB
@@ -1429,11 +1483,11 @@ syscall'
 in_gdb() {
     local file=$1 args=()
     shift
-    as -g "$file" -o "$BATS_TEST_TMPDIR/a.o"
-    ld "$BATS_TEST_TMPDIR/a.o" -o "$BATS_TEST_TMPDIR/a"
+    as -g "$file" -o "$TESTDIR/a.o"
+    ld "$TESTDIR/a.o" -o "$TESTDIR/a"
     for command in "$@"; do args+=(-ex "$command"); done
     gdb -nx -q -batch -iex 'set debuginfod enabled off' "${args[@]}" \
-        "$BATS_TEST_TMPDIR/a" 2>&1
+        "$TESTDIR/a" 2>&1
 }
 
 @test "gdb: the values look like those of GDB" {
@@ -1457,8 +1511,8 @@ end: syscall'
     for name in rax rbx rdi r9; do
         [[ $(grep "^    $name " <<< "$out") == "    $(grep "^$name " <<< "$real")" ]]
     done
-    # the address of the stack changes at each run, and GDB uses tabs
-    values() { grep -oE '0x401[0-9a-f]+ <.*0x2a' | tr -s ' \t' ' '; }
+    # the addresses change with the run and the linker, and GDB uses tabs
+    values() { grep -oE '<end>.*0x2a' | tr -s ' \t' ' '; }
     [[ $(values <<< "$out") == "$(values <<< "$real")" ]]
     test_cleanup
 }
@@ -1491,6 +1545,7 @@ end: syscall'
 
 @test "gdb: the sessions of the exercises give the answers" {
     command -v gdb >/dev/null || skip "gdb is not installed"
+    test_setup
     out=$(in_gdb solutions/*_gdb.s starti stepi stepi 'info registers rbx')
     assert_contains "$out" "$(sed -n 's/^P //p' expected/06.txt)"
 
@@ -1508,6 +1563,7 @@ end: syscall'
 
     out=$(in_gdb solutions/*_debug3.s starti 'watch $rdi' continue continue)
     assert_contains "$out" "New value = 3"
+    test_cleanup
 }
 
 # COURSE: The real exercises

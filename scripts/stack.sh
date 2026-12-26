@@ -6,15 +6,21 @@
 # x/2ga: in hexadecimal, with the label they come after.
 rsp=$(($2)) count=$3
 mapfile -t values < <(od -An -v -t d8 -w8 "$1.log" | tr -d ' ')
-mapfile -t symbols < <(nm -n "$1" | grep -E ' [tTdDrRbB] ' |
+names=$(nm -n "$1")
+mapfile -t symbols < <(grep -E ' [tTdDrRbB] ' <<< "$names" |
     grep -vE ' (__bss_start|_edata|_end)$')
 
-is_code() { ((0x401000 <= $1 && $1 < 0x500000)); }
+# Where the code is depends on the linker, so ask the program
+read -r code code_size < <(readelf -SW "$1" |
+    sed -nE 's/.* \.text +PROGBITS +([0-9a-f]+) +[0-9a-f]+ +([0-9a-f]+) .*/\1 \2/p')
+end=$(sed -n 's/ . _end$//p' <<< "$names")
+is_code() { ((16#$code <= $1 && $1 <= 16#$code + 16#$code_size)); }
+is_program() { ((16#$code <= $1 && $1 < 16#$end)); }        # code or data
 is_stack() { ((0x7ff000000000 <= $1 && $1 < 0x800000000000)); }
 
 format=d
 for value in "${values[@]}"; do
-    if is_code "$value" || is_stack "$value"; then format=a; fi
+    if is_program "$value" || is_stack "$value"; then format=a; fi
 done
 
 # The text of a value, in $text, and its place, in $place
@@ -23,14 +29,14 @@ describe() {
     [ "$2" = 0 ] && place="(%rsp)"
     [ $format = d ] && return
     text=$(printf '0x%x' "$1")
-    is_code "$1" || return
+    is_program "$1" || return
     local address name label=""
     while read -r address _ name; do
         ((16#$address > $1)) && break
         label="$name+$(($1 - 16#$address))"
     done < <(printf '%s\n' "${symbols[@]}")
     [ -n "$label" ] && text+=" <${label%+0}>"
-    place+=" return address"
+    if is_code "$1"; then place+=" return address"; fi
 }
 
 width=0

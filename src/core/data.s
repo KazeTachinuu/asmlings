@@ -29,7 +29,9 @@ clean_script:       .asciz "scripts/clean.sh"
 hints_dir:          .asciz "hints/"
 solutions_dir:      .asciz "solutions/"
 build_dir:          .asciz "./build/"
-cmd_bash:           .asciz "/bin/bash"
+core_limit:         .quad 1, 1      # soft and hard, in bytes
+cmd_env:            .asciz "/usr/bin/env"      # finds bash on every system
+cmd_bash:           .asciz "bash"
 compile_script:     .asciz "scripts/compile.sh"
 list_script:        .asciz "scripts/list_exercises.sh"
 where_script:       .asciz "scripts/where.sh"

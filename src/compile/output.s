@@ -48,6 +48,8 @@ drain_stream:
     mov rax, SYS_READ
     mov edi, [rbx]
     syscall
+    cmp rax, -EAGAIN
+    je .ds_done                     # nothing, see watch_pipe
     test rax, rax
     jle .ds_eof
     add [r12], rax

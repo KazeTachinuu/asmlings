@@ -25,9 +25,11 @@ raw=$(LC_ALL=C build 2>&1) && exit 0
 
 # "file.s:12: Error: text"            -> | line 12 | text
 # "file.s:12:(.text+0x7): text"       -> | line 12 | text
+# "file.s:12: undefined reference"    -> | line 12 | text     (old linkers)
 rows=$(sed -nE \
     -e "s/^.*\.s:([0-9]+): (Error|Warning): (.*)/| line \1 | \3/p; t" \
     -e "s/^.*\.s:([0-9]+): *\(\.[^)]*\): (.*)/| line \1 | \2/p; t" \
+    -e "s/^.*\.s:([0-9]+): (undefined reference to .*)/| line \1 | \2/p; t" \
     -e "s/^.*: (undefined reference to .*)/| linker | \1/p; t" \
     -e "s/^.*entry symbol _start.*/| linker | the label _start is missing/p" \
     <<< "$raw")
@@ -39,7 +41,7 @@ explain() {
     case $2 in
     *"mismatch for \`div'"* | *"suffix for \`div'"*)
         echo "divq cannot take a number. Put it in a register first." ;;
-    *mismatch*)
+    *mismatch* | *"too many memory"*)
         if [[ $code =~ \$([re][a-ds][xip]|r[0-9]+) ]]; then
             echo "A register takes a %, not a \$: %${BASH_REMATCH[1]}"
         elif [[ $code =~ ^[[:space:]]*[a-z]+[[:space:]]+[^,]+$ ]]; then

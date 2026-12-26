@@ -87,10 +87,16 @@
 .equ SYS_PIPE,              22
 .equ SYS_DUP2,              33
 .equ SYS_GETPID,            39
+.equ SYS_SETRLIMIT,         160
+.equ RLIMIT_CORE,           4
 .equ SYS_KILL,              62
 .equ SYS_PTRACE,            101
 .equ SYS_CLOCK_GETTIME,     228
 .equ SYS_PIPE2,             293
+.equ SYS_FCNTL,             72
+.equ F_SETFL,               4
+.equ O_NONBLOCK,            0x800
+.equ EAGAIN,                11
 .equ O_CLOEXEC,             0x80000
 .equ CLOCK_MONOTONIC,       1
 
@@ -114,6 +120,7 @@
 
 # ptrace: used to read the registers of an exercise as it dies
 .equ PTRACE_TRACEME,        0
+.equ PTRACE_PEEKDATA,       2
 .equ PTRACE_CONT,           7
 .equ PTRACE_GETREGS,        12
 .equ PTRACE_SETOPTIONS,     0x4200
@@ -161,4 +168,3 @@
 .equ SYS_RT_SIGACTION,      13
 .equ SYS_RT_SIGPROCMASK,    14
 .equ SYS_SIGNALFD4,         289
-.equ SYS_PROCESS_VM_READV,  310

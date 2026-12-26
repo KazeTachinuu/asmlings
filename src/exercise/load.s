@@ -43,12 +43,14 @@ load_exercises:
     mov edi, 2
     syscall
     sub rsp, 32
-    lea rax, [rip + cmd_bash]
+    lea rax, [rip + cmd_env]
     mov [rsp], rax
-    lea rax, [rip + list_script]
+    lea rax, [rip + cmd_bash]
     mov [rsp + 8], rax
-    mov qword ptr [rsp + 16], 0
-    lea rdi, [rip + cmd_bash]
+    lea rax, [rip + list_script]
+    mov [rsp + 16], rax
+    mov qword ptr [rsp + 24], 0
+    lea rdi, [rip + cmd_env]
     mov rsi, rsp
     mov rdx, [rip + saved_envp]
     mov rax, SYS_EXECVE

@@ -78,12 +78,11 @@ run_exercise:
     call close_fd
 
     lea rbx, [rip + run_fds]
-    mov eax, [rip + run_pipe_out]
-    mov [rbx], eax
-    mov dword ptr [rbx + 4], POLLIN
-    mov eax, [rip + run_pipe_err]
-    mov [rbx + 8], eax
-    mov dword ptr [rbx + 12], POLLIN
+    mov edi, [rip + run_pipe_out]
+    call watch_pipe
+    add rbx, 8
+    mov edi, [rip + run_pipe_err]
+    call watch_pipe
 
     call now_ms
     mov r13, rax
@@ -172,19 +171,22 @@ run_exercise:
     call wait_exercise
     cmp byte ptr [rip + run_status], 0x7f
     jne .run_finished               # it ended just in time
+    # Already dying: a crash can take long, when the system saves a core dump
+    cmp byte ptr [rip + run_status + 2], PTRACE_EVENT_EXIT
+    je .run_at_exit
     call save_regs
     call save_stack
     call save_data
     mov esi, SIGKILL
     call kill_child
 .run_reap:
-    call wait_exercise
-    cmp byte ptr [rip + run_status], 0x7f
-    jne .run_timed_out
+    # Wake it before each wait: SIGKILL does not wake a program already dying
     mov edi, PTRACE_CONT
     xor r10d, r10d
     call ptrace_child
-    jmp .run_reap
+    call wait_exercise
+    cmp byte ptr [rip + run_status], 0x7f
+    je .run_reap
 .run_timed_out:
     call finish_output
     mov rax, RUN_TIMEOUT
@@ -254,6 +256,13 @@ run_child:
     syscall
 
 .child_exec:
+    # No core dump after a crash: it is slow, and nobody will read it.
+    # The size 1 means none. With 0, a program like systemd still gets it
+    mov rax, SYS_SETRLIMIT
+    mov edi, RLIMIT_CORE
+    lea rsi, [rip + core_limit]
+    syscall
+
     # argv = [exe, args..., NULL]
     lea rsi, [rip + exe_argv]
     mov rdi, [rip + exe_path]
@@ -284,6 +293,19 @@ make_pipe:
     mov esi, O_CLOEXEC
     syscall
     test rax, rax
+    ret
+
+# rbx = its struct pollfd, edi = the end of a pipe that we read
+# Reading must never wait: with older kernels (seen from 5.14 to 6.8), a write
+# from a bad address leaves an empty piece in the pipe. poll sees something, but
+# there is nothing to read
+watch_pipe:
+    mov [rbx], edi
+    mov dword ptr [rbx + 4], POLLIN
+    mov rax, SYS_FCNTL
+    mov esi, F_SETFL
+    mov edx, O_NONBLOCK
+    syscall
     ret
 
 # Blocking wait. WUNTRACED: also report a stop when ptrace is unavailable

@@ -112,24 +112,28 @@ save_stack:
 .ss_done:
     ret
 
+# Copy 8 bytes at a time: every kernel allows it, unlike process_vm_readv
 # rdi = our buffer, rsi = address in the child, rcx = length. Keeps r9 and rcx
 # Returns: ZF set if everything was copied
 copy_from_child:
-    push r9
-    push rcx                        # struct iovec: address, length
-    push rsi
-    mov r10, rsp                    # from
-    push rcx
-    push rdi
-    mov rsi, rsp                    # to
-    mov rax, SYS_PROCESS_VM_READV
-    mov rdi, r12
-    mov edx, 1
-    mov r8d, 1
-    xor r9d, r9d
+    push rbx
+    push rcx                        # syscall overwrites it
+    mov rbx, rcx                    # bytes left
+    mov r10, rdi                    # to
+    mov rdx, rsi                    # from
+    mov rsi, r12
+.cfc_next:
+    mov rax, SYS_PTRACE
+    mov edi, PTRACE_PEEKDATA
     syscall
-    add rsp, 24
+    test rax, rax
+    jnz .cfc_done
+    add rdx, 8
+    add r10, 8
+    sub rbx, 8
+    ja .cfc_next
+    xor eax, eax
+.cfc_done:
     pop rcx
-    pop r9
-    cmp rax, rcx
+    pop rbx
     ret

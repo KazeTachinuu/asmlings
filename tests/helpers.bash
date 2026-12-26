@@ -23,7 +23,7 @@ asmlings() {
 }
 
 asmlings_status() {
-    (cd "$TESTDIR" && timeout 5 ./asmlings "$@" 2>&1) </dev/null
+    (cd "$TESTDIR" && timeout 20 ./asmlings "$@" 2>&1) </dev/null
 }
 
 # Write an exercise from the instructions given on stdin

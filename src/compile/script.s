@@ -6,13 +6,15 @@
 run_script:
     push rbx
     lea rbx, [rip + script_argv]
-    lea rax, [rip + cmd_bash]
+    lea rax, [rip + cmd_env]
     mov [rbx], rax
-    mov [rbx + 8], rdi
-    mov [rbx + 16], rsi
-    mov [rbx + 24], rdx
-    mov [rbx + 32], rcx
-    mov qword ptr [rbx + 40], 0
+    lea rax, [rip + cmd_bash]
+    mov [rbx + 8], rax
+    mov [rbx + 16], rdi
+    mov [rbx + 24], rsi
+    mov [rbx + 32], rdx
+    mov [rbx + 40], rcx
+    mov qword ptr [rbx + 48], 0
 
     mov rax, SYS_FORK
     syscall
@@ -22,7 +24,7 @@ run_script:
 
     mov edi, SIG_UNBLOCK
     call mask_resize
-    lea rdi, [rip + cmd_bash]
+    lea rdi, [rip + cmd_env]
     mov rsi, rbx
     mov rdx, [rip + saved_envp]
     mov rax, SYS_EXECVE
