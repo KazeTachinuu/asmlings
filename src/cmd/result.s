@@ -502,7 +502,20 @@ find_question:
     mov esi, 'Q'
     call next_note
     test rax, rax
-    setnz [rip + has_question]
+    jnz .fq_found
+    # No question for this exit code: is there one for any of them?
+    cmp ebx, STATE_WRONG_EXIT
+    jne .fq_none
+    lea rdi, [rip + question_key]
+    lea rsi, [rip + key_exit]
+    call str_copy
+    lea rdi, [rip + expected_buffer]
+    mov esi, 'Q'
+    call next_note
+    test rax, rax
+    jz .fq_none
+.fq_found:
+    mov byte ptr [rip + has_question], 1
 .fq_none:
     ret
 

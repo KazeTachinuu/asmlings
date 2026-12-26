@@ -234,6 +234,7 @@ msg_question:       .asciz "Look closer"
 msg_why:            .asciz "What happened"
 key_crash:          .asciz "crash"
 key_loop:           .asciz "loop"
+key_exit:           .asciz "exit"
 key_output:         .asciz "output"
 key_nothing:        .asciz "nothing"
 

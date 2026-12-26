@@ -39,7 +39,7 @@ How it is built and run:
 | `T 500` | Stop after 500 ms. Without `T`, the limit is 2000 ms |
 | `D` | Solved with GDB: a failure hides the registers, the stack and the line of the crash, and shows how to open the program in GDB |
 | `D strace` | The same, with strace |
-| `Q key:text` | A question for one mistake, in place of the tip. The key is the exit code, or `crash`, `loop` (it never exits), `output` (wrong output), `nothing` (no output) |
+| `Q key:text` | A question for one mistake, in place of the tip. The key is the exit code, `exit` (any other wrong exit code), or `crash`, `loop` (it never exits), `output` (wrong output), `nothing` (no output) |
 | `W text` | What happened: the mechanism, shown once the exercise passes |
 | `C path` | Delete a file afterwards |
 | `# text` | A comment |

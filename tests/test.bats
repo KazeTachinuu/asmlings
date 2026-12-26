@@ -1356,6 +1356,20 @@ syscall'
     test_cleanup
 }
 
+@test "Q exit: any wrong exit code, unless it has its own question" {
+    test_setup
+    write_exercise 01 <<< 'movq $60, %rax
+movq $7, %rdi
+syscall'
+    expect 01 'Q exit:Any of them\nX 1\n'
+    assert_contains "$(asmlings check 01)" "Any of them"
+    expect 01 'Q exit:Any of them\nQ 7:Why 7?\nX 1\n'
+    out=$(asmlings check 01)
+    assert_contains "$out" "Why 7?"
+    assert_not_contains "$out" "Any of them"
+    test_cleanup
+}
+
 @test "W: the mechanism is explained once the exercise passes" {
     test_setup
     load_fixture exit42 exit42

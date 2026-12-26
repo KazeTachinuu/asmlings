@@ -37,7 +37,7 @@ explain() {
     local code
     code=$(sed -n "$1{s/#.*//;s/[[:space:]]*$//;p}" "$E")
     case $2 in
-    *"mismatch for \`div'"*)
+    *"mismatch for \`div'"* | *"suffix for \`div'"*)
         echo "divq cannot take a number. Put it in a register first." ;;
     *mismatch*)
         if [[ $code =~ \$([re][a-ds][xip]|r[0-9]+) ]]; then
