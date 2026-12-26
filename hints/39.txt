@@ -1,4 +1,4 @@
-In GDB, use starti, then layout regs to see the registers.
+In GDB, use starti, then layout regs (not needed with GEF).
 Then use stepi: which line makes rcx light up by surprise?
 
 If the stars disturb the screen, press Ctrl+L.

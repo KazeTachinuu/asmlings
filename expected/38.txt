@@ -1,3 +1,4 @@
 W The last push is at %rsp. Older values are further, at higher addresses.
+W GEF shows the stack at every stop, without x. To add it, see the README.
 P 3570
 D

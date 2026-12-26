@@ -58,13 +58,15 @@ Start with Assembly 101, a short illustrated course for people who know some C:
 - [Assembly 101](docs/ASM-101-EN.pdf), in English
 - [Assembleur 101](docs/ASM-101-FR.pdf), en français
 
-## After the course
+## GEF
 
-You will know enough GDB to debug a real program. These two add colors, the
-code and the stack on every stop: [GEF](https://github.com/hugsy/gef) and
-[pwndbg](https://github.com/pwndbg/pwndbg).
+After exercise 38, add [GEF](https://github.com/hugsy/gef) to GDB. It shows the
+registers, the stack and the code at every stop. The commands stay the same.
 
-asmlings itself is written in the assembly that it teaches: read `src/`.
+```bash
+bash -c "$(curl -fsSL https://gef.blah.cat/sh)"
+echo 'set disassembly-flavor att' >> ~/.gdbinit    # the syntax of the course
+```
 
 ## Commands
 
@@ -80,5 +82,6 @@ asmlings itself is written in the assembly that it teaches: read `src/`.
 
 ## Credits
 
-Inspired by [rustlings](https://github.com/rust-lang/rustlings).
+Inspired by [rustlings](https://github.com/rust-lang/rustlings), and written in
+the assembly that it teaches: see `src/`.
 First written mostly by hand, then extended and polished with Claude Code.

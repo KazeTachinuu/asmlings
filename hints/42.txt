@@ -1,4 +1,5 @@
-In GDB: break sum_of_squares, run, then layout regs.
+In GDB: break sum_of_squares, run,
+then layout regs (not needed with GEF).
 Use stepi until you are back from square, and watch rcx.
 ---
 square puts 0 in %rcx, and it has the right to do it.

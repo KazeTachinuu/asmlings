@@ -17,8 +17,6 @@
 # Find the change that loses the address, and fix the program.
 # The functions add_square and square are correct.
 #
-# Later, try GEF or pwndbg: GDB with more on the screen.
-#
 # ----------------------------------------------------------------------
 
 .global _start
