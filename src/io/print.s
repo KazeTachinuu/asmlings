@@ -8,19 +8,13 @@ print_banner:
     leaq banner(%rip), %rsi
     jmp print_colored
 
-# Print colored message: %rdi = color, %rsi = message
-# Prints: color + message + reset
+# %rdi = color or style, %rsi = text
 print_colored:
-    pushq %rbx
-    pushq %r12
-    movq %rsi, %r12
-    call print_str              # print color
-    movq %r12, %rdi
-    call print_str              # print message
-    call print_reset
-    popq %r12
-    popq %rbx
-    ret
+    pushq %rsi
+    call print_str
+    popq %rdi
+    call print_str
+    jmp print_reset
 
 print_str:
     pushq %rbx
@@ -28,7 +22,7 @@ print_str:
     call str_len
     movq %rax, %rdx
     movq $SYS_WRITE, %rax
-    movq $1, %rdi
+    movl $1, %edi
     movq %rbx, %rsi
     syscall
     popq %rbx
@@ -37,9 +31,9 @@ print_str:
 print_char:
     pushq %rdi
     movq $SYS_WRITE, %rax
-    movq $1, %rdi
+    movl $1, %edi
     movq %rsp, %rsi
-    movq $1, %rdx
+    movl $1, %edx
     syscall
     popq %rdi
     ret
@@ -127,7 +121,7 @@ print_quoted_max:
     movq %rsi, %r15                 # length
     movq %rdi, %rbx
     leaq (%rdi, %rsi), %r12
-    leaq (%rdi, %rdx), %r13  # where to cut
+    leaq (%rdi, %rdx), %r13         # where to cut
     movl $(LABEL_WIDTH + 5), %r14d  # column, after the label and the quote
     leaq msg_quote(%rip), %rdi
     call print_str
@@ -150,7 +144,7 @@ print_quoted_max:
     incq %r14
     cmpb $'\n', %dil
     je .pq_newline
-    cmpb $32, %dil
+    cmpb $' ', %dil
     jb .pq_binary
     cmpb $127, %dil
     jae .pq_binary

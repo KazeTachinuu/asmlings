@@ -21,7 +21,7 @@ tmp_exe:
 tmp_exe_pid:        .skip 24
 tmp_log:            .skip 48        # tmp_exe + ".log", written by the scripts
 ext_log:            .asciz ".log"
-tmp_dir:            .skip 48        # tmp_exe + ".d", for an exercise that writes files
+tmp_dir:            .skip 48        # tmp_exe + ".d", see enter_tmp_dir
 ext_dir:            .asciz ".d"
 parent_dir:         .asciz ".."
 exe_path:           .quad tmp_exe   # from the folder where the exercise runs
@@ -46,7 +46,6 @@ marker_answer:      .asciz "Answer:"
 marker_title:       .asciz "# Exercise "
 no_color_str:       .asciz "NO_COLOR="
 
-# Paths for expected files
 expected_dir:       .asciz "expected/"
 ext_txt:            .asciz ".txt"
 
@@ -169,7 +168,8 @@ tip_segv:
 tip_overflow:
     .asciz "The stack is full: calls or pushes that never stop."
 tip_fpe:
-    .asciz "The division was impossible. What was in %rax, %rdx and the divisor just before it?"
+    .ascii "The division was impossible. "
+    .asciz "What was in %rax, %rdx and the divisor just before it?"
 tip_ill:            .asciz "The CPU reached bytes that are not code."
 tip_outside:
     .ascii "It left your code. Is a 'ret' or the exit syscall missing? "
@@ -316,17 +316,17 @@ style_table:
 .endm
 .align 8
 reg_table:
-    reg_entry rax, 80
+    reg_entry rax, REG_RAX
     reg_entry rbx, 40
-    reg_entry rcx, 88
+    reg_entry rcx, REG_RCX
     reg_entry rdx, 96
     reg_entry rsi, 104
-    reg_entry rdi, 112
-    reg_entry rbp, 32
+    reg_entry rdi, REG_RDI
+    reg_entry rbp, REG_RBP
     reg_entry r8, 72
     reg_entry r9, 64
     reg_entry r10, 56
-    reg_entry r11, 48
+    reg_entry r11, REG_R11
     reg_entry r12, 24
     reg_entry r13, 16
     reg_entry r14, 8
@@ -367,7 +367,7 @@ term_is_raw:        .skip 1
 # Running an exercise
 .align 8
 script_argv:        .skip 64
-exe_argv:           .skip 80
+exe_argv:           .skip (MAX_ARGS + 2) * 8
 run_pipe_in:        .skip 8
 run_pipe_out:       .skip 8
 run_pipe_err:       .skip 8
@@ -423,7 +423,7 @@ test_has_input:     .skip 1             # an I directive, even empty
 # Command-line arguments for exercises
 .align 8
 test_args_buffer:   .skip EXPECTED_BUF_SIZE
-test_args_ptrs:     .skip 64
+test_args_ptrs:     .skip MAX_ARGS * 8
 test_args_buf_ptr:  .skip 8
 test_args_count:    .skip 4
 
@@ -436,13 +436,13 @@ test_file_path:     .skip EXPECTED_BUF_SIZE
 test_file_content:  .skip TEXT_BUF_SIZE
 verify_path:        .skip EXPECTED_BUF_SIZE
 verify_content:     .skip TEXT_BUF_SIZE
-verify_actual:      .skip TEXT_BUF_SIZE
+verify_actual:      .skip TEXT_BUF_SIZE + 1
 test_cleanup_path:  .skip EXPECTED_BUF_SIZE
 test_has_file:      .skip 1
 test_has_verify:    .skip 1
 test_has_cleanup:   .skip 1
 
-# GCC mode (G directive for C interop)
+# G and D directives, and questions
 test_use_gcc:       .skip 1
 test_use_gdb:       .skip 1             # the values must be found with GDB
 question_key:       .skip 24            # the mistake that was made, see Q
@@ -450,9 +450,9 @@ has_question:       .skip 1
 knows_gdb:          .skip 1             # GDB has been taught
 test_c_file:        .skip EXPECTED_BUF_SIZE
 
-# Timeout (T directive) - in milliseconds
+# In milliseconds
 .align 8
 test_timeout:       .skip 8
 
-# Environment pointer (for gcc which needs PATH)
+# The environment, for the scripts: gcc needs PATH
 saved_envp:         .skip 8

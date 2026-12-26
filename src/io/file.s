@@ -38,6 +38,29 @@ read_file:
     popq %rbx
     ret
 
+# %rdi = path, %rsi = bytes, %rdx = length
+# Returns: 1 if it worked, 0 otherwise
+write_file:
+    pushq %rsi
+    pushq %rdx
+    movq $SYS_OPEN, %rax
+    movl $O_WRONLY_CREAT_TRUNC, %esi
+    movl $FILE_PERM_RW, %edx
+    syscall
+    popq %rdx
+    popq %rsi
+    testq %rax, %rax
+    js .wf_failed
+    movq %rax, %rdi
+    movq $SYS_WRITE, %rax
+    syscall
+    call close_fd
+    movl $1, %eax
+    ret
+.wf_failed:
+    xorl %eax, %eax
+    ret
+
 # Build "<dir>NN.txt" in path_buf from an exercise path
 # %rdi = exercise path, %rsi = directory with its trailing slash
 build_numbered_path:

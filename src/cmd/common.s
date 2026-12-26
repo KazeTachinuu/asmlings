@@ -1,8 +1,7 @@
 .section .text
 
-# Find exercise by number or name
-# %rdi = string (number like "5", or filename)
-# Returns: exercise pointer or 0
+# %rdi = number or name
+# Returns: the exercise, or 0
 find_exercise:
     pushq %rbx
     movq %rdi, %rbx
@@ -80,7 +79,7 @@ load_title:
     ret
 
 # Print the number, title and path of an exercise, then a rule
-# %rdi = exercise pointer
+# %rdi = exercise
 print_exercise_header:
     pushq %rbx
     pushq %r12

@@ -1,181 +1,111 @@
 .section .text
 
-# str_len: Get length of null-terminated string
-# %rdi = string pointer
-# Returns length in %rax
+# %rdi = string, preserved
+# Returns: its length
 str_len:
-    xorq %rax, %rax
-.str_len_loop:
+    xorl %eax, %eax
+.sl_loop:
     cmpb $0, (%rdi, %rax)
-    je .str_len_done
+    je .sl_done
     incq %rax
-    jmp .str_len_loop
-.str_len_done:
+    jmp .sl_loop
+.sl_done:
     ret
 
-# str_copy: Copy string from %rsi to %rdi
-# Returns destination in %rax
+# Add the string %rsi at the end of the string %rdi
+str_append:
+    call str_len
+    addq %rax, %rdi
+
+# Copy the string %rsi to %rdi
 str_copy:
-    pushq %rdi
-.str_copy_loop:
     movb (%rsi), %al
     movb %al, (%rdi)
-    testb %al, %al
-    jz .str_copy_done
     incq %rsi
     incq %rdi
-    jmp .str_copy_loop
-.str_copy_done:
-    popq %rax
+    testb %al, %al
+    jnz str_copy
     ret
 
-# str_equals: Compare two strings
-# %rdi, %rsi = string pointers
-# Returns 1 if equal, 0 if not
+# Returns: 1 if the strings %rdi and %rsi are equal, 0 otherwise
 str_equals:
-.str_eq_loop:
-    movb (%rdi), %al
-    movb (%rsi), %cl
-    cmpb %cl, %al
-    jne .str_eq_false
-    testb %al, %al
-    jz .str_eq_true
-    incq %rdi
-    incq %rsi
-    jmp .str_eq_loop
-.str_eq_true:
-    movl $1, %eax
-    ret
-.str_eq_false:
-    xorl %eax, %eax
-    ret
-
-# str_ends_with: Check if %rdi ends with %rsi
-# Returns 1 if yes, 0 if no
-str_ends_with:
-    pushq %rbx
-    pushq %r12
-    pushq %r13
-    movq %rdi, %r12
-    movq %rsi, %r13
-    call str_len
-    movq %rax, %rbx
-    movq %r13, %rdi
-    call str_len
-    cmpq %rbx, %rax
-    jg .str_ends_false
-    subq %rax, %rbx
-    leaq (%r12, %rbx), %rdi
-    movq %r13, %rsi
-    call str_equals
-    jmp .str_ends_done
-.str_ends_false:
-    xorl %eax, %eax
-.str_ends_done:
-    popq %r13
-    popq %r12
-    popq %rbx
-    ret
-
-# str_find: Find substring %rsi in string %rdi
-# Returns pointer to match or 0
-str_find:
-    pushq %r12
-    pushq %r13
-    movq %rdi, %r12
-    movq %rsi, %r13
-.str_find_outer:
-    cmpb $0, (%r12)
-    je .str_find_fail
-    movq %r12, %rdi
-    movq %r13, %rsi
-.str_find_inner:
-    movb (%rsi), %al
-    testb %al, %al
-    jz .str_find_success
-    movb (%rdi), %cl
-    testb %cl, %cl
-    jz .str_find_fail
-    cmpb %cl, %al
-    jne .str_find_next
-    incq %rdi
-    incq %rsi
-    jmp .str_find_inner
-.str_find_next:
-    incq %r12
-    jmp .str_find_outer
-.str_find_success:
-    movq %r12, %rax
-    popq %r13
-    popq %r12
-    ret
-.str_find_fail:
-    xorl %eax, %eax
-    popq %r13
-    popq %r12
-    ret
-
-# memcmp: Compare %rcx bytes at %rdi with %rsi
-# Returns: 0 if equal, non-zero if different
-memcmp:
-    testq %rcx, %rcx
-    jz .memcmp_eq
-.memcmp_loop:
     movb (%rdi), %al
     cmpb (%rsi), %al
-    jne .memcmp_diff
+    jne .se_differ
     incq %rdi
     incq %rsi
-    decq %rcx
-    jnz .memcmp_loop
-.memcmp_eq:
-    xorl %eax, %eax
-    ret
-.memcmp_diff:
+    testb %al, %al
+    jnz str_equals
     movl $1, %eax
     ret
-
-# str_append: Append string %rsi to string %rdi
-# Finds end of %rdi and copies %rsi there
-# Returns destination in %rax
-str_append:
-    pushq %rdi
-    pushq %rsi
-    # Find end of destination
-.str_append_find:
-    cmpb $0, (%rdi)
-    je .str_append_copy
-    incq %rdi
-    jmp .str_append_find
-.str_append_copy:
-    movb (%rsi), %al
-    movb %al, (%rdi)
-    testb %al, %al
-    jz .str_append_done
-    incq %rsi
-    incq %rdi
-    jmp .str_append_copy
-.str_append_done:
-    popq %rsi
-    popq %rdi
-    movq %rdi, %rax
+.se_differ:
+    xorl %eax, %eax
     ret
 
-# get_filename_ptr: Get pointer to filename part of path (after last /)
+# Returns: 1 if the string %rdi ends with the string %rsi, 0 otherwise
+str_ends_with:
+    movq %rdi, %rdx
+    call str_len
+    leaq (%rdi, %rax), %rcx
+    movq %rsi, %rdi
+    call str_len
+    subq %rax, %rcx                 # where the ending should start
+    movq %rcx, %rdi
+    cmpq %rdx, %rcx
+    jae str_equals
+    xorl %eax, %eax
+    ret
+
+# Find the string %rsi in the string %rdi
+# Returns: where it starts, or 0
+str_find:
+    cmpb $0, (%rdi)
+    je .sf_none
+    xorl %ecx, %ecx
+.sf_compare:
+    movb (%rsi, %rcx), %al
+    testb %al, %al
+    jz .sf_found
+    cmpb (%rdi, %rcx), %al
+    jne .sf_next
+    incq %rcx
+    jmp .sf_compare
+.sf_next:
+    incq %rdi
+    jmp str_find
+.sf_found:
+    movq %rdi, %rax
+    ret
+.sf_none:
+    xorl %eax, %eax
+    ret
+
+# Compare %rcx bytes at %rdi and %rsi
+# Returns: 0 if they are equal, 1 otherwise
+memcmp:
+    xorl %eax, %eax
+.mc_loop:
+    testq %rcx, %rcx
+    jz .mc_done
+    movb -1(%rdi, %rcx), %dl
+    cmpb -1(%rsi, %rcx), %dl
+    jne .mc_differ
+    decq %rcx
+    jmp .mc_loop
+.mc_differ:
+    movl $1, %eax
+.mc_done:
+    ret
+
 # %rdi = path
-# Returns pointer in %rax
+# Returns: the file name in it, after the last "/"
 get_filename_ptr:
     movq %rdi, %rax
-    movq %rdi, %rcx
 .gfp_loop:
-    movb (%rcx), %dl
-    testb %dl, %dl
-    jz .gfp_done
+    movb (%rdi), %dl
+    incq %rdi
     cmpb $'/', %dl
-    jne .gfp_next
-    leaq 1(%rcx), %rax
-.gfp_next:
-    incq %rcx
-    jmp .gfp_loop
-.gfp_done:
+    cmove %rdi, %rax
+    testb %dl, %dl
+    jnz .gfp_loop
     ret

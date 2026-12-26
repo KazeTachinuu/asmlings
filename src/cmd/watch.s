@@ -1,6 +1,6 @@
 .section .text
 
-# Watch mode - main learning loop
+# asmlings: show an exercise, and check it at each save
 # Returns: exit status
 # %rbx = current exercise
 # %r12 = hint level shown, 0 for the result, -1 for the list
@@ -139,7 +139,7 @@ cmd_watch:
     je .watch_previous
     cmpb $'l', %al
     je .watch_list
-    cmpb $13, %al
+    cmpb $'\r', %al
     je .watch_again
     cmpb $'\n', %al
     je .watch_again

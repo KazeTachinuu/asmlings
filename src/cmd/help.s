@@ -1,6 +1,6 @@
 .section .text
 
-# Help command
+# asmlings help
 cmd_help:
     call print_banner
     leaq help_text(%rip), %rdi

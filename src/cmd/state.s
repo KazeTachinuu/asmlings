@@ -34,7 +34,7 @@ print_registers:
     movl $GDB_HEX_WIDTH, %esi
     call print_padding
     movq %r12, %rdi
-    cmpq $REG_RBP, -8(%rbx)             # for GDB, always an address
+    cmpq $REG_RBP, -8(%rbx)         # for GDB, always an address
     je .prg_hex
     call format_signed
     jmp .prg_value
@@ -187,30 +187,10 @@ print_stack:
     ret
 
 # Give bytes to a script, through the log. %rsi = bytes, %rdx = length
-# Returns: 1 if it worked
+# Returns: 1 if it worked, 0 otherwise
 write_log:
-    pushq %rsi
-    pushq %rdx
-    movq $SYS_OPEN, %rax
     leaq tmp_log(%rip), %rdi
-    movl $O_WRONLY_CREAT_TRUNC, %esi
-    movl $FILE_PERM_RW, %edx
-    syscall
-    popq %rdx
-    popq %rsi
-    testq %rax, %rax
-    js .wl_failed
-    pushq %rax
-    movq %rax, %rdi
-    movq $SYS_WRITE, %rax
-    syscall
-    popq %rdi
-    call close_fd
-    movl $1, %eax
-    ret
-.wl_failed:
-    xorl %eax, %eax
-    ret
+    jmp write_file
 
 # Say where an address is. %rdi = address, preserved
 # Returns: a name, or 0 if it does not look like an address

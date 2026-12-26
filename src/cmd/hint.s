@@ -1,6 +1,6 @@
 .section .text
 
-# Hint command: hint [exercise] [level]
+# asmlings hint [N] [LEVEL]
 # %rdi = argc, %rsi = argv
 # Returns: exit status
 cmd_hint:

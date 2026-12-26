@@ -1,6 +1,6 @@
 .section .text
 
-# List command
+# asmlings list
 # Returns: exit status
 cmd_list:
     call load_exercises

@@ -1,131 +1,72 @@
 .section .text
 
-# Load exercises using scripts/list_exercises.sh
+# List the exercises, with scripts/list_exercises.sh
 load_exercises:
     pushq %rbx
     pushq %r12
-    pushq %r13
-    pushq %r14
-    subq $16, %rsp                  # pipe fds at (%rsp)
-
     movq $0, exercise_count(%rip)
-
-    # Create pipe
-    movq $SYS_PIPE, %rax
-    leaq (%rsp), %rdi
-    syscall
-    testq %rax, %rax
-    js .load_done
-
-    # Fork
+    leaq run_pipe_out(%rip), %rdi
+    call make_pipe
+    js .le_done
     movq $SYS_FORK, %rax
     syscall
     testq %rax, %rax
-    js .load_done
-    jnz .load_parent
+    js .le_done
+    jz .le_child
+    movq %rax, %r12
+    movl run_pipe_out+4(%rip), %edi
+    call close_fd
 
-    # Child: redirect stdout to pipe, exec script
-    movq $SYS_CLOSE, %rax
-    movl (%rsp), %edi               # close read end
-    syscall
-
-    movq $SYS_DUP2, %rax
-    movl 4(%rsp), %edi              # write end -> stdout
-    movq $1, %rsi
-    syscall
-
-    movq $SYS_CLOSE, %rax
-    movl 4(%rsp), %edi
-    syscall
-
-    # Outside the asmlings folder, bash would complain about the script
-    movq $SYS_CLOSE, %rax
-    movl $2, %edi
-    syscall
-    subq $32, %rsp
-    leaq cmd_env(%rip), %rax
-    movq %rax, (%rsp)
-    leaq cmd_bash(%rip), %rax
-    movq %rax, 8(%rsp)
-    leaq list_script(%rip), %rax
-    movq %rax, 16(%rsp)
-    movq $0, 24(%rsp)
-    leaq cmd_env(%rip), %rdi
-    movq %rsp, %rsi
-    movq saved_envp(%rip), %rdx
-    movq $SYS_EXECVE, %rax
-    syscall
-    movq $SYS_EXIT, %rax
-    movq $1, %rdi
-    syscall
-
-.load_parent:
-    movq %rax, %r14                 # child pid
-    movq $SYS_CLOSE, %rax
-    movl 4(%rsp), %edi              # close write end
-    syscall
-
-    movl (%rsp), %r12d              # read fd
-
-.load_read_loop:
-    movq exercise_count(%rip), %rax
-    cmpq $MAX_EXERCISES, %rax
-    jge .load_wait
-
-    movq %rax, %rdi
-    call get_exercise_ptr
-    movq %rax, %r13                 # current exercise slot
-
-    # Read one line
-    xorq %rbx, %rbx
-.load_read_char:
+    leaq source_buffer(%rip), %rbx
+.le_read:
     movq $SYS_READ, %rax
-    movl %r12d, %edi
-    leaq (%r13, %rbx), %rsi
-    movq $1, %rdx
+    movl run_pipe_out(%rip), %edi
+    movq %rbx, %rsi
+    leaq source_buffer+SOURCE_BUFFER_SIZE-1(%rip), %rdx
+    subq %rbx, %rdx
     syscall
     testq %rax, %rax
-    jle .load_line_done
+    jle .le_all_read
+    addq %rax, %rbx
+    jmp .le_read
+.le_all_read:
+    movb $0, (%rbx)
+    movl run_pipe_out(%rip), %edi
+    call close_fd
+    movq %r12, %rdi
+    call wait_script
 
-    movzbl (%r13, %rbx), %eax
-    cmpb $'\n', %al
-    je .load_line_complete
+    leaq source_buffer(%rip), %rbx
+.le_line:
+    movq exercise_count(%rip), %rdi
+    cmpq $MAX_EXERCISES, %rdi
+    jge .le_done
+    cmpb $'\n', (%rbx)              # an empty line, if there is no exercise
+    je .le_done
+    cmpb $0, (%rbx)
+    je .le_done
+    call get_exercise_ptr
+    movb $STATE_NOT_DONE, MAX_PATH(%rax)
+    movq %rax, %rdi
+    call parse_line
+    incq exercise_count(%rip)
+    cmpb $'\n', (%rbx)
+    jne .le_done
     incq %rbx
-    cmpq $(MAX_PATH - 1), %rbx
-    jl .load_read_char
-
-.load_line_complete:
-    movb $0, (%r13, %rbx)           # null terminate
-    testq %rbx, %rbx
-    jz .load_read_loop              # skip empty lines
-    movb $STATE_NOT_DONE, MAX_PATH(%r13)
-    incq exercise_count(%rip)
-    jmp .load_read_loop
-
-.load_line_done:
-    # Check if we have partial line
-    testq %rbx, %rbx
-    jz .load_wait
-    movb $0, (%r13, %rbx)
-    movb $STATE_NOT_DONE, MAX_PATH(%r13)
-    incq exercise_count(%rip)
-
-.load_wait:
-    movq $SYS_CLOSE, %rax
-    movl %r12d, %edi
-    syscall
-
-    movq $SYS_WAIT4, %rax
-    movq %r14, %rdi
-    xorq %rsi, %rsi
-    xorq %rdx, %rdx
-    xorq %r10, %r10
-    syscall
-
-.load_done:
-    addq $16, %rsp
-    popq %r14
-    popq %r13
+    jmp .le_line
+.le_done:
     popq %r12
     popq %rbx
     ret
+
+.le_child:
+    movq $SYS_DUP2, %rax
+    movl run_pipe_out+4(%rip), %edi
+    movl $1, %esi
+    syscall
+    # Outside the asmlings folder, bash would complain about the script
+    movl $2, %edi
+    call close_fd
+    leaq list_script(%rip), %rdi
+    xorl %esi, %esi
+    jmp exec_script

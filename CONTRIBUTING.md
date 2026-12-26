@@ -56,7 +56,7 @@ To add an exercise, give its files the next free number. Then write its name
 where it belongs in `order.txt`, and renumber everything:
 
 ```bash
-scripts/reorder.sh apply order.txt
+scripts/reorder.sh
 ```
 
 To move an exercise, move its line and run the same command.

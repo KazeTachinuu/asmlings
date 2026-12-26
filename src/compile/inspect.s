@@ -40,7 +40,7 @@ save_syscall:
     movq $1, run_did_write(%rip)
     ret
 .sy_result:
-    cmpb $0, run_syscall_info+32(%rip)              # is_error
+    cmpb $0, run_syscall_info+32(%rip)  # is_error
     je .sy_done
     cmpq $0, run_failed_error(%rip)
     jne .sy_done

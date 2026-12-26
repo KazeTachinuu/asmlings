@@ -1,6 +1,6 @@
 .section .text
 
-# Reset command - restore the original version of an exercise
+# asmlings reset N: restore the original exercise
 # %rdi = argc, %rsi = argv
 # Returns: exit status
 cmd_reset:

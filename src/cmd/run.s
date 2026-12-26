@@ -1,6 +1,6 @@
 .section .text
 
-# Run command - execute an exercise directly in the terminal
+# asmlings run N [ARGS]: the exercise uses the terminal directly
 # %rdi = argc, %rsi = argv
 # Returns: exit status
 cmd_run:
@@ -30,7 +30,7 @@ cmd_run:
 
     cmpl $0, test_args_count(%rip)
     je .run_go
-    movb $0, test_has_input(%rip)               # stdin is the terminal here
+    movb $0, test_has_input(%rip)   # stdin is the terminal here
     call print_how_it_ran
     call print_newline
 .run_go:
@@ -95,7 +95,7 @@ take_arguments:
     leaq -3(%r12), %rcx
     testq %rcx, %rcx
     jle .ta_done
-    movl $8, %eax                   # test_args_ptrs is full
+    movl $MAX_ARGS, %eax
     cmpq %rax, %rcx
     cmovg %rax, %rcx
     movl %ecx, test_args_count(%rip)

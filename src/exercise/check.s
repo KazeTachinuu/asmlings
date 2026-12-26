@@ -1,7 +1,7 @@
 .section .text
 
-# Check exercise: compile it, then run every case of its expected file
-# %rdi = exercise path pointer. Its state byte is updated.
+# Compile an exercise, then run every case of its expected file
+# %rdi = exercise. Its state byte is updated
 # Returns: one of the STATE_ constants
 # The compiled file is left in place for print_result; see remove_exe
 check_exercise:
@@ -70,7 +70,7 @@ load_source:
     jmp read_file
 
 # Run the compiled exercise once and compare with the current case
-# Returns: state in %eax
+# Returns: state
 check_case:
     pushq %rbx
     call enter_tmp_dir

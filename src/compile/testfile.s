@@ -1,95 +1,49 @@
 .section .text
 
-# Create test file if F directive was parsed
+# Create the file of the F directive, if there is one
 # Returns: 1 on success, 0 on failure
 create_test_file:
-    pushq %rbx
-    movzbl test_has_file(%rip), %eax
-    testb %al, %al
-    jz .ctf_no_file
-
-    # Create/truncate file
-    movq $SYS_OPEN, %rax
+    movl $1, %eax
+    cmpb $0, test_has_file(%rip)
+    je .ctf_done
     leaq test_file_path(%rip), %rdi
-    movq $O_WRONLY_CREAT_TRUNC, %rsi
-    movq $FILE_PERM_RW, %rdx
-    syscall
-    testq %rax, %rax
-    js .ctf_fail
-    movq %rax, %rbx                 # fd
-
-    # Write content
-    movq $SYS_WRITE, %rax
-    movq %rbx, %rdi
     leaq test_file_content(%rip), %rsi
     movq test_file_len(%rip), %rdx
-    syscall
-
-    # Close
-    movq $SYS_CLOSE, %rax
-    movq %rbx, %rdi
-    syscall
-
-.ctf_no_file:
-    movl $1, %eax
-    popq %rbx
-    ret
-.ctf_fail:
-    xorl %eax, %eax
-    popq %rbx
+    jmp write_file
+.ctf_done:
     ret
 
-# Cleanup test file if C directive was parsed
+# Delete the file of the C directive, if there is one
 cleanup_test_file:
-    movzbl test_has_cleanup(%rip), %eax
-    testb %al, %al
-    jz .clf_done
-
+    cmpb $0, test_has_cleanup(%rip)
+    je .clf_done
     movq $SYS_UNLINK, %rax
     leaq test_cleanup_path(%rip), %rdi
     syscall
-
 .clf_done:
     ret
 
 # Compare a file written by the exercise with the V directive
 # Returns: 1 if it matches (or nothing to verify), 0 otherwise
 verify_test_file:
-    pushq %rbx
+    movl $1, %eax
     cmpb $0, test_has_verify(%rip)
-    je .vtf_ok
-    movq $-1, verify_actual_len(%rip)
-    movq $SYS_OPEN, %rax
+    je .vtf_done
     leaq verify_path(%rip), %rdi
-    xorl %esi, %esi
-    xorl %edx, %edx
-    syscall
-    testq %rax, %rax
-    js .vtf_missing
-    movq %rax, %rbx
-    movq $SYS_READ, %rax
-    movq %rbx, %rdi
     leaq verify_actual(%rip), %rsi
-    movl $TEXT_BUF_SIZE, %edx
-    syscall
+    movl $(TEXT_BUF_SIZE + 1), %edx # to notice a file that is too long
+    call read_file
     movq %rax, verify_actual_len(%rip)
-    movq %rbx, %rdi
-    call close_fd
     movq verify_len(%rip), %rcx
-    cmpq verify_actual_len(%rip), %rcx
-    jne .vtf_bad
+    cmpq %rcx, %rax
+    jne .vtf_differs
     leaq verify_actual(%rip), %rdi
     leaq verify_content(%rip), %rsi
     call memcmp
     testl %eax, %eax
-    jnz .vtf_bad
-.vtf_ok:
-    movl $1, %eax
-    popq %rbx
+    setz %al
     ret
-.vtf_missing:
-    movq %rax, verify_actual_len(%rip)
-.vtf_bad:
+.vtf_differs:
     xorl %eax, %eax
-    popq %rbx
+.vtf_done:
     ret

@@ -1,6 +1,6 @@
 .section .text
 
-# Check command - check a specific exercise
+# asmlings check N
 # %rdi = argc, %rsi = argv
 # Returns: exit status, 0 if the exercise passes
 cmd_check:

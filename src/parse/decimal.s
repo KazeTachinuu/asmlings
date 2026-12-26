@@ -1,10 +1,9 @@
 .section .text
 
-# Parse decimal number from string
-# %rdi = pointer to string, updated to point past number
-# Returns: value in %eax
+# %rdi = text, moves past the digits
+# Returns: the number that it starts with, or 0
 parse_decimal:
-    xorl %eax, %eax                 # accumulator
+    xorl %eax, %eax
 .pd_loop:
     movzbl (%rdi), %ecx
     subl $'0', %ecx

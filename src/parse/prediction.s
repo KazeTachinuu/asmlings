@@ -1,8 +1,7 @@
 .section .text
 
-# Get student prediction from exercise file
-# Parses "Prediction: N" or "Answer: N" from source_buffer
-# Returns: value in %rax, or -1 if there is no number yet
+# Read the answer after "Prediction:" or "Answer:" in source_buffer
+# Returns: the number, or -1 if there is none yet
 get_student_prediction:
     pushq %rbx
 

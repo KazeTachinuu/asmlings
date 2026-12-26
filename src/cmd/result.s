@@ -220,7 +220,7 @@ result_handlers:                    # indexed by STATE_
     cmpq $0, run_failed_error(%rip)
     cmovne %rax, %rdi
     leaq tip_no_access(%rip), %rax
-    cmpq $-13, verify_actual_len(%rip)              # EACCES
+    cmpq $-EACCES, verify_actual_len(%rip)
     cmove %rax, %rdi
     call print_tip
     jmp .pr_done
@@ -260,7 +260,7 @@ result_handlers:                    # indexed by STATE_
     cmpb $0, test_use_gcc(%rip)
     je .pr_crash_details
     leaq tip_in_c(%rip), %rbx
-    movq $0, run_has_regs(%rip)             # they belong to the C library
+    movq $0, run_has_regs(%rip)     # they belong to the C library
 .pr_crash_details:
     call print_how_it_ran
     call print_what_it_printed

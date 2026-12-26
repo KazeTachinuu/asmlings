@@ -64,6 +64,8 @@ You will know enough GDB to debug a real program. These two add colors, the
 code and the stack on every stop: [GEF](https://github.com/hugsy/gef) and
 [pwndbg](https://github.com/pwndbg/pwndbg).
 
+asmlings itself is written in the assembly that it teaches: read `src/`.
+
 ## Commands
 
 `./asmlings` is all you need. These do one thing at a time:
@@ -79,5 +81,4 @@ code and the stack on every stop: [GEF](https://github.com/hugsy/gef) and
 ## Credits
 
 Inspired by [rustlings](https://github.com/rust-lang/rustlings).
-The tool is written in the assembly that it teaches: once you finish, read `src/`.
 First written mostly by hand, then extended and polished with Claude Code.
