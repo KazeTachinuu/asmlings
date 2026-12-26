@@ -1,3 +1,7 @@
+Q crash:You have seen a crash inside C before. How many bytes did you reserve?
+Q crash:Is %rsp still a multiple of 16: does it end with 0?
+W n needs 8 bytes, but %rsp moves by 16 when C is called after it.
+W The 8 other bytes stay empty: this is why compilers do it too.
 G c_helpers/strict.c
 I 21\n
 O 42\n

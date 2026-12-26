@@ -1,1 +1,23 @@
-O 123\n4096\n0\n
+W A new digit pushes the others one place left: total x 10 + digit.
+I 123\n
+O 124\n
+---
+I 7\n
+O 8\n
+---
+I 0\n
+O 1\n
+---
+I 99999\n
+O 100000\n
+---
+# The characters just before 0 and just after 9 are not digits
+I 41/5\n
+O 42\n
+---
+I 509:5\n
+O 510\n
+---
+# No new line at the end
+I 2024
+O 2025\n

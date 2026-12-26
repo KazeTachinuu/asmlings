@@ -16,6 +16,7 @@ load_expected_file:
     # File-level settings, shared by every case
     mov byte ptr [rip + test_is_predict], 0
     mov byte ptr [rip + test_use_gcc], 0
+    mov byte ptr [rip + test_use_gdb], 0
     mov byte ptr [rip + test_c_file], 0
     mov dword ptr [rip + test_timeout], DEFAULT_TIMEOUT
 
@@ -83,6 +84,8 @@ load_expected_file:
     je .lef_parse_gcc
     cmp al, 'T'
     je .lef_parse_timeout
+    cmp al, 'D'
+    je .lef_parse_gdb
     jmp .lef_next_line
 
 .lef_skip_newline:
@@ -219,6 +222,14 @@ load_expected_file:
     call parse_decimal
     mov [rip + test_timeout], eax
     mov rbx, rdi                    # update position
+    jmp .lef_next_line
+
+.lef_parse_gdb:
+    # Format: "D" for GDB, or "D strace"
+    mov byte ptr [rip + test_use_gdb], 1
+    cmp byte ptr [rbx + 1], ' '
+    jne .lef_next_line
+    mov byte ptr [rip + test_use_gdb], 2
     jmp .lef_next_line
 
 .lef_parse_gcc:

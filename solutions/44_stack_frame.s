@@ -2,20 +2,18 @@
 # Exercise 44: The Stack Frame
 # ----------------------------------------------------------------------
 #
-# popq gives only the last value. But the stack is memory,
-# so you can read any value in it, if you know its address.
-#
-# %rsp moves at each push, so it is a bad guide.
-# A function puts a fixed mark in %rbp, the frame pointer.
-# Then it finds its values from there:
-#
-#     movq -8(%rbp), %rcx     loads the value 8 bytes below the mark
+# The stack is memory, so you can read any value in it.
+# But %rsp moves at each push: it is a bad guide.
+# So a function puts a fixed mark in %rbp, the frame pointer:
 #
 #        (%rbp)    saved %rbp    <-- the mark
 #      -8(%rbp)    a
 #     -16(%rbp)    b             <-- %rsp
 #
-# The part of the stack that a function uses is its stack frame.
+#     movq -8(%rbp), %rcx    loads a
+#     x/gd $rbp-8            shows a, in GDB
+#
+# This part of the stack is the stack frame of the function.
 #
 # TASK
 #

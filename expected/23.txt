@@ -1,15 +1,4 @@
-I A
-O a
-X 0
----
-I a
-O a
-X 0
----
-I Z
-O z
-X 0
----
-I m
-O m
-X 0
+Q 7:3 is 0011, and 5 is 0101. In which places were the bits of 3?
+W Both numbers wanted the same four places, and OR mixed them.
+W The shift moved 3 out of the way, and left four zeros for 5.
+X 53

@@ -1,24 +1,22 @@
-Write the test of %rax first, then a jump to a label you choose.
-The rest has the same shape as the program for the letter y.
+Write the value of %rdi on paper, and change it line by line.
+At the first jump: is %rdi greater than or equal to %rbx?
 ---
-Two values of %rax, two paths:
+If a jump is not taken, the next line runs.
 
-> %rax    jz          path              exit code
->  5      no jump     the next lines        0
->  0      jumps       the label             1
+A label is only a name for a place. It does not stop the CPU.
+So when addq is done, the lines after next run too.
 
-Is the exit code always 1? Then the first path
-continues into the second one: jump over it with jmp.
+Fill in this table:
 
-When the check shows stdin "", there was no input at all.
-To try that yourself, start ./asmlings run 28 and press Ctrl+D.
+| start | %rdi is 10
+| at jge | jump, or no jump?
+| at next | %rdi is ?
+| after subq | %rdi is ?
+| at jz | jump, or no jump?
+| at end | %rdi is ?
 ---
-Here is the test and the first path:
+10 is not greater than or equal to 20, so jge does not jump.
+%rdi becomes 30, then the program continues into next.
 
-  testq %rax, %rax
-  jz no_input
-  movq $0, %rdi
-  jmp exit
-
-Now add the label no_input with the other path,
-and the label exit just before the last lines.
+30 - 5 is not zero, so jz does not jump either.
+One more line runs before end.

@@ -1,2 +1,12 @@
-T 500
-X 15
+W The counter did two jobs: it said when to stop, and what to add.
+I 1
+X 1
+---
+I 4
+X 10
+---
+I 7
+X 28
+---
+I 9
+X 45

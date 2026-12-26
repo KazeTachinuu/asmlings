@@ -1,26 +1,26 @@
-Start with the character: what must you add to %rax?
-Then store it in the text, and print the text.
+Start with the four registers, as for write.
+The difference: read fills the memory, instead of sending it.
 ---
-Count from 0 to find the question mark:
+You give an empty buffer, and Linux fills it.
+With the word "test" and Enter:
 
-> text
->  │
->  v
-> ┌───┬───┬───┬───┬───┬───┬───┬────┐
-> │ L │ e │ v │ e │ l │   │ ? │ \n │
-> └───┴───┴───┴───┴───┴───┴───┴────┘
->   0   1   2   3   4   5   6   7
+>          before                    after
+> buffer   ┌───┬───┬───┬───┬───┐     ┌───┬───┬───┬───┬────┐
+>          │ 0 │ 0 │ 0 │ 0 │ 0 │     │ t │ e │ s │ t │ \n │
+>          └───┴───┴───┴───┴───┘     └───┴───┴───┴───┴────┘
+> %rax     SYS_read                  5
 
-movb writes only one of these boxes.
-movq would write 8 bytes, and erase what comes after.
+| %rax | SYS_read
+| %rdi | STDIN
+| %rsi | the address of the buffer
+| %rdx | SIZE, the size of the buffer
 
-If the 7 does not appear, did you add 48?
-The byte 7 is not a character that the screen can show.
+To try it, type ./asmlings run 19 in another terminal.
+Write a word and press Enter: Enter is one more byte, the \n.
 ---
-Make the character, then store it:
+It looks like write. Two of the five lines:
 
-  addq $48, %rax
-  leaq text(%rip), %rsi
-  movb %al, 6(%rsi)
+  leaq buffer(%rip), %rsi
+  movq $SIZE, %rdx
 
-Then call write with text and text_len.
+Fill %rax and %rdi with movq, and finish with syscall.

@@ -1,22 +1,19 @@
-Write the value of %rdi on paper, and change it line by line.
-At the first jump: is %rdi greater than or equal to %rbx?
+Lower the counter first. One turn less is left.
+Then add a jump back to again: jz or jnz?
 ---
-If a jump is not taken, the next line runs.
+You need two lines: lower the counter, then jump back
+to again while the counter is not zero.
 
-A label is only a name for a place. It does not stop the CPU.
-So when addq is done, the lines after next run too.
+> turn               1    2    3    4    5    6
+> %rdi after addq    7   14   21   28   35   42
+> %rcx after decq    5    4    3    2    1    0
+> jump back?       yes  yes  yes  yes  yes   no
 
-Fill in this table:
-
-| start | %rdi is 10
-| at jge | jump, or no jump?
-| at next | %rdi is ?
-| after subq | %rdi is ?
-| at jz | jump, or no jump?
-| at end | %rdi is ?
+After the last turn, the jump is not taken.
+The next line runs, and the loop is over.
 ---
-10 is not greater than or equal to 20, so jge does not jump.
-%rdi becomes 30, then the program continues into next.
+Lower the counter:
 
-30 - 5 is not zero, so jz does not jump either.
-One more line runs before end.
+  decq %rcx
+
+Then jump to again if the result is not zero, with jnz.

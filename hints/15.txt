@@ -1,19 +1,16 @@
-SCALE cannot be 5.
-Can you write 5 times a number as the number, plus something else?
+Look at %rbx in the registers.
+A number like this is not a price. What is written next to it?
 ---
-The same register can be used twice, as BASE and as INDEX:
+A label is a name for an address, and the value is stored there:
 
->        2(%rbx, %rbx, 8)
->        │   │     │   │
->        │   │     └───┴──  %rbx x 8
->        │   └────────────  + %rbx
->        └────────────────  + 2
+>              memory
+>            ┌────────┐
+> price ──>  │   14   │   8 bytes
+>            └────────┘
+>
+> the arrow, or what is in the box?
 
-This is %rbx x 9 + 2.
-Now find BASE, INDEX, SCALE and OFFSET for %rax x 5 + 3.
+One instruction gives you the arrow, the other opens the box.
 ---
-5 times %rax is %rax + %rax x 4. This part alone is written:
-
-  leaq (%rax, %rax, 4), %rdi
-
-Add the OFFSET, 3, just before the parenthesis.
+leaq gives the address. To read what is there, use movq
+with the same label.

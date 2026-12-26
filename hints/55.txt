@@ -1,25 +1,38 @@
-Find the line that decides to leave the loop.
-Follow it with 4096: what does it test at the second turn?
+Start with the division by 10, as before.
+Then put the digit on the stack, where it can wait.
 ---
-At each turn, %rdx is the digit, and %rbx is what is left:
+Each call keeps one digit, and prints it on the way back:
 
-> turn                  1      2      3      4
-> %rbx at the start  4096    409     40      4
-> %rdx, the digit       6      9      0      4
-> %rbx at the end     409     40      4      0
+> print_number(123)      keeps 3             prints 3
+>   print_number(12)     keeps 2           prints 2
+>     print_number(1)    keeps 1  ──>    prints 1
 
-Now the loop stops at turn 3. It must stop after turn 4.
-A digit can be 0 in the middle of a number.
-The work is finished when nothing is left of the number.
+On the stack, just before the first digit is printed:
 
-Be careful with the place of the test, too.
-At the last turn nothing is left, but there is a digit to print.
+>          ┌─────┐
+> %rsp ──> │  1  │   printed first
+>          ├─────┤
+>          │ ... │   (a return address)
+>          ├─────┤
+>          │  2  │
+>          ├─────┤
+>          │ ... │   (a return address)
+>          ├─────┤
+>          │  3  │   printed last
+>          └─────┘
+
+The quotient of 1 is 0, so the last call does not call again.
+But it still prints its digit. This is also why 0 prints 0.
 ---
-Remove the test and the jump that come before the printing.
+Divide %rdi by 10 first. Then the heart of the function:
 
-Print the digit first. Then go back if something is left:
+      pushq %rdx
+      testq %rax, %rax
+      jz .Lprint_digit
+      movq %rax, %rdi
+      call print_number
+  .Lprint_digit:
+      popq %rdi
 
-  testq %rbx, %rbx
-  jnz .Lnext_digit
-
-You do not need jmp any more: this jump replaces it.
+Now %rdi holds the digit of this call.
+Make it a character, print it, and return.

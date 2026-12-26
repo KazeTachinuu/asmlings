@@ -1,38 +1,33 @@
-Start with the division by 10, as before.
-Then put the digit on the stack, where it can wait.
+Do it on paper first: which multiplication turns 12 into 120?
+Then start with a total of 0 in %rax, and load the first byte.
 ---
-Each call keeps one digit, and prints it on the way back:
+For each digit: total = total x 10 + digit
 
-> print_number(123)      keeps 3             prints 3
->   print_number(12)     keeps 2           prints 2
->     print_number(1)    keeps 1  ──>    prints 1
+> character         1     2     3    new line
+> byte             49    50    51      10
+> digit             1     2     3     stop
+> total       0     1    12   123
 
-On the stack, just before the first digit is printed:
+A character becomes a digit when you subtract '0'.
+After that, a digit is between 0 and 9.
+Anything less than 0 or greater than 9 means stop.
 
->          ┌─────┐
-> %rsp ──> │  1  │   printed first
->          ├─────┤
->          │ ... │   (a return address)
->          ├─────┤
->          │  2  │
->          ├─────┤
->          │ ... │   (a return address)
->          ├─────┤
->          │  3  │   printed last
->          └─────┘
-
-The quotient of 1 is 0, so the last call does not call again.
-But it still prints its digit. This is also why 0 prints 0.
+Test before you change the total.
+If not, the new line at the end is added to it.
 ---
-Divide %rdi by 10 first. Then the heart of the function:
+Set %rax to 0. Then, in a loop, load a character and check it:
 
-      pushq %rdx
-      testq %rax, %rax
-      jz .Lprint_digit
-      movq %rax, %rdi
-      call print_number
-  .Lprint_digit:
-      popq %rdi
+  .Lnext_digit:
+      movzbl (%rdi), %ecx
+      subq $'0', %rcx
+      jl .Lnot_a_digit
+      cmpq $9, %rcx
+      jg .Lnot_a_digit
 
-Now %rdi holds the digit of this call.
-Make it a character, print it, and return.
+It is a digit, so it goes into the total:
+
+      imulq $10, %rax
+      addq %rcx, %rax
+
+Move %rdi to the next character, and go back.
+After the loop, the label .Lnot_a_digit only needs ret.

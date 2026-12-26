@@ -3,7 +3,7 @@ Then move the digit to the register that print_char reads.
 ---
 From the number to the screen, for 357:
 
-> %rdi      divide by 10       add 48        print_char
+> %rdi      divide by 10       add '0'       print_char
 > 357 ────> quotient   35
 >           remainder   7 ────>  55  ────>       7
 
@@ -22,4 +22,4 @@ Divide the number by 10:
   divq %rcx
 
 The digit is in %rdx.
-Move it to %rdi, add 48, call print_char, and return.
+Move it to %rdi, add '0', call print_char, and return.

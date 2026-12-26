@@ -1,25 +1,14 @@
-Start with the first letter: its address is already in %rsi.
-Then, how far is the third letter from the first?
+\x07 means: one byte, whose value is 7.
+In a terminal, type man ascii, and look for the character 7.
 ---
-The offset is a distance from the first byte, so it starts at 0:
+The digits follow each other in the table of characters:
 
->  (%rsi)   2(%rsi)
->    │         │
->    v         v
-> ┌────┬────┬────┬────┐
-> │ 72 │ 69 │ 76 │ 80 │
-> └────┴────┴────┴────┘
->    H    E    L    P
->    0    1    2    3
+> character    0    1    2   ...   7    8    9
+> byte        48   49   50   ...   ?   56   57
 
-movzbl means: move, fill with zeros, from a byte (b) to 32 bits (l).
-
-%eax is the lower half of %rax, and %ecx of %rcx.
-Writing to the lower half clears the upper half,
-so all of %rax and %rcx are correct afterwards.
+What do you add to a number from 0 to 9, to get its character?
+It is the same for all of them.
 ---
-The first letter is at the address in %rsi:
+The character '7' is '0' + 7. Before the byte is stored:
 
-  movzbl (%rsi), %eax
-
-The third one is 2 bytes further. Read it into %ecx.
+  addq $'0', %rax

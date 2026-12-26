@@ -1,2 +1,6 @@
+Q 0:After the inner call, %rbx is used. Whose n is in it?
+W Each call saved the n of the call before it, so none was lost.
+W The stack held all of them at once, and gave them back in reverse order.
 # 120 + 6: a fixed result cannot give both
+D
 X 126

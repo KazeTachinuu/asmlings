@@ -1,22 +1,24 @@
-Start from your loop for 7 x 6. It added 7 at each turn.
-What must you add now, in place of 7?
+Open it in GDB, and stop at the start of each turn:
+
+  break next_number
+  run
+  display/d $rax
+  display/d $r8
+
+Then stepi runs the load, and continue goes to the next turn.
 ---
-Add the counter, then lower it. For n = 4:
+The data was chosen to help you: 108 is in place 8.
 
-> turn                 1    2    3    4
-> %rcx during addq     4    3    2    1
-> %rdi after addq      4    7    9   10
-> %rcx after decq      3    2    1    0
+> place     0    1    2    3    4    5    6    7    8
+>        ┌────┬────┬────┬────┬────┬────┬────┬────┬────┐
+>        │ 10 │ 20 │ 15 │  5 │ 104│ 105│ 106│ 107│ 108│
+>        └────┴────┴────┴────┴────┴────┴────┴────┴────┘
+>          ^                                       ^
+>        turn 1                                  turn 2
 
-The sum starts at 0. Set it before the label.
-After the label, each turn would begin again from 0.
+The index went from 0 to 8, and you wanted 20.
+So what does the index count: bytes, or numbers?
 ---
-Before the loop, clear the sum. Then, at each turn,
-add the counter to the sum:
-
-  movq $0, %rdi
-  next_number:
-      addq %rcx, %rdi
-
-End the turn as in your first loop:
-lower the counter, and jump back if it is not zero.
+SCALE is 8, so index 1 is already 8 bytes further.
+The index must grow by 1 at each turn.
+incq %r8 does that too.

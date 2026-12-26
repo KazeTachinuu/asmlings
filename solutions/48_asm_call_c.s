@@ -2,27 +2,21 @@
 # Exercise 48: Calling C
 # ----------------------------------------------------------------------
 #
-# Now the other way around: your code calls the C library.
-# With C, the program starts at main instead of _start.
-# main is a function, and the value it returns is the exit code.
+# Your code can also call the C library. The program then starts
+# at main, a function. Its result is the exit code.
 #
 #     puts(text)      prints a text, then a new line
 #     strlen(text)    returns the length of a text
 #
-# The argument is the address of a text made with .asciz.
-# These functions are outside your file. Add @PLT to reach them:
+# They are outside your file, so they need @PLT.
 #
-#     call getchar@PLT
-#
-# C has one more rule: at each call, %rsp must be a multiple of 16.
-# When main starts, it is off by 8, because of the return address.
-# So push one register first, and pop it before you return.
-# And remember: a C function may change %rdi.
+# C has one more rule: at each call, %rsp is a multiple of 16.
 #
 # TASK
 #
-# Write main. It prints message with puts,
-# then returns the length of message, given by strlen: 15.
+# This program should print the message, and exit with
+# its length, 15. But it crashes, and not in your code.
+# Is the rule respected? Remember who called main, and how.
 #
 # ----------------------------------------------------------------------
 

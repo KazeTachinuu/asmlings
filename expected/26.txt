@@ -1,11 +1,23 @@
-I y
+W Two comparisons, two ways out. What is left between them is a digit.
+I 5
 X 1
 ---
-I n
+I 0
+X 1
+---
+I 9
+X 1
+---
+# The character just before 0
+I /
 X 0
 ---
-I z
+# The character just after 9
+I :
 X 0
 ---
-I x
+I a
+X 0
+---
+I !
 X 0

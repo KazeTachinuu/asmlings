@@ -1,26 +1,16 @@
-Start with movzbl: load the character into %edi.
-Then look at the table: which bit is not worth an even number?
+Compare the bits of A and a: which one is worth 32?
+Then add 32 to a, on paper: 97 + 32 is 129.
 ---
-Every bit is worth an even number, except the last one.
-So the last bit alone says if the number is odd:
+The bit that changes is worth 32:
 
 >       128  64  32  16   8   4   2   1
->  6      0   0   1   1   0   1   1   0     even
->  7      0   0   1   1   0   1   1   1     odd
->                                     ^
+>  A      0   1   0   0   0   0   0   1
+>  a      0   1   1   0   0   0   0   1
+>  129    1   0   0   0   0   0   0   1
 
-You do not need to subtract 48: it is even,
-so the character is odd when the digit is odd.
-
-Your mask must keep this bit, and clear all the others:
-
-| to keep the last 4 bits | 0b00001111, or 15
-| to keep the last bit | ?
+a already had this bit. The addition moved it further left.
+You do not want to add it, only to make sure that it is on.
 ---
-Load the byte that %rsi points to:
+Set the bit with OR, with the same number:
 
-  movzbl (%rsi), %edi
-
-Then keep only its last bit, which is worth 1:
-
-  andq $1, %rdi
+  orq $32, %rax

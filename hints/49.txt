@@ -1,27 +1,21 @@
-Reserve the 16 bytes first.
-Then prepare the two arguments of scanf:
-the address of input, and the address of n.
+In words: make room for n, give two addresses to scanf, call it,
+read n, double it. Which two addresses?
 ---
 Your frame during the call of scanf:
 
 >              ┌────────────────┐
->     (%rbp)   │ saved %rbp     │ <── %rbp
+>     (%rbp)   │ saved %rbp     │ <── %rbp, a multiple of 16
 >              ├────────────────┤
->   -8(%rbp)   │ n              │ <── %rsi, scanf writes here
+>   -8(%rbp)   │ n              │ <── scanf writes here
 >              ├────────────────┤
->  -16(%rbp)   │ not used       │ <── %rsp
+>  -16(%rbp)   │ ?              │
 >              └────────────────┘
 
-| %rdi | the address of input
-| %rsi | the address of n
-| %eax | 0
-
-If the program crashes inside scanf, look at %rsi.
-It must hold the address of n, not the value of n.
-Also check the room: without it, scanf writes over other values.
+If it crashes, where is %rsp in this drawing?
+And if n is wrong, did you give its address, or its value?
 
 After the call, n is in memory.
-Registers like %rsi may have changed, so read n from the frame.
+%rsi may have changed, so read n from the frame.
 ---
 Make the room, then prepare the call:
 

@@ -1,1 +1,2 @@
-O 321\n6904\n
+W Each call held its digit on the stack, until all the digits before it were out.
+O 123\n4096\n0\n

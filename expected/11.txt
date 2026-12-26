@@ -1,1 +1,2 @@
-X 16
+W imulq keeps the order of addq, so each step worked on the result of the last.
+X 53

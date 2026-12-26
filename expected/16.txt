@@ -1,1 +1,5 @@
-X 42
+Q 0:Look at the variables. Which value is nowhere anymore?
+W Writing to memory erases what was there, and nothing warns you.
+W So take both values in registers first, then write.
+# a - b: 20 - 10 once both are swapped
+X 10

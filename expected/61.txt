@@ -1,12 +1,10 @@
-A assembly
-X 8
+W strlen moved %rdi to the end of the name, and %rdi is not preserved.
+W So the start of the name had to wait in a safe register.
+A World
+O Hello, World\n
 ---
-A Hello
-X 5
+A Ada
+O Hello, Ada\n
 ---
-A two words
-X 9
----
-# An empty text: the test comes before the count
-A 
-X 0
+A everyone who learns assembly
+O Hello, everyone who learns assembly\n

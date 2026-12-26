@@ -1,11 +1,6 @@
-I 1
-X 1
----
-I 4
-X 10
----
-I 7
-X 28
----
-I 9
-X 45
+Q 102:What is the second number it read? In which place is it?
+Q 102:Which place did you want?
+W The 8 in (%rsi, %r8, 8) already turns a place into a distance in bytes.
+W So the index counts numbers, not bytes.
+D
+X 50

@@ -1,1 +1,2 @@
-X 47
+W A text does not know its own length. The 0 at its end is the only sign.
+X 8

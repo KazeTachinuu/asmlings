@@ -9,6 +9,7 @@ print_result:
     mov r12, rsi
     call print_newline
     mov byte ptr [rip + has_rows], 0
+    call find_question
     lea rax, [rip + result_handlers]
     movsxd rcx, dword ptr [rax + rbx*4]
     add rax, rcx
@@ -68,6 +69,9 @@ result_handlers:                    # indexed by STATE_
     call print_str
     call print_newline
 .pr_project:
+    mov edi, 'W'
+    lea rsi, [rip + msg_why]
+    call print_notes
     test ebx, ebx
     jz .pr_done
     lea rdi, [rip + tip_project]
@@ -81,7 +85,8 @@ result_handlers:                    # indexed by STATE_
     call print_headline
     lea rdi, [rip + tip_answer]
     call print_tip
-    jmp .pr_done
+    mov byte ptr [rip + has_rows], 1
+    jmp .pr_gdb
 
 .pr_failed:
     lea rsi, [rip + msg_failed]
@@ -105,7 +110,7 @@ result_handlers:                    # indexed by STATE_
     lea rdi, [rip + lbl_got]
     mov rsi, [rip + last_prediction]
     call print_number_row
-    jmp .pr_done
+    jmp .pr_gdb
 
 .pr_wrong_exit:
     lea rsi, [rip + msg_wrong_exit]
@@ -117,6 +122,8 @@ result_handlers:                    # indexed by STATE_
     lea rdi, [rip + lbl_got]
     mov rsi, [rip + last_exit_actual]
     call print_number_row
+    cmp byte ptr [rip + test_use_gdb], 0
+    jne .pr_gdb
     call print_what_it_printed
     call print_failed_syscall
     cmp byte ptr [rip + test_use_gcc], 0
@@ -157,6 +164,8 @@ result_handlers:                    # indexed by STATE_
     lea rdx, [rip + actual_output]
     mov rcx, [rip + actual_out_len]
     call print_difference
+    cmp byte ptr [rip + test_use_gdb], 0
+    jne .pr_gdb
     call print_failed_syscall
     mov rax, [rip + run_did_write]
     or rax, [rip + actual_out_len]
@@ -180,6 +189,8 @@ result_handlers:                    # indexed by STATE_
     lea rdx, [rip + actual_stderr]
     mov rcx, [rip + actual_err_len]
     call print_difference
+    cmp byte ptr [rip + test_use_gdb], 0
+    jne .pr_gdb
     call print_failed_syscall
     jmp .pr_done
 
@@ -217,6 +228,8 @@ result_handlers:                    # indexed by STATE_
 .pr_timeout:
     lea rsi, [rip + msg_timeout]
     call print_error
+    cmp byte ptr [rip + test_use_gdb], 0
+    jne .pr_gdb
     call print_location
     call print_how_it_ran
     call print_what_it_printed
@@ -228,6 +241,8 @@ result_handlers:                    # indexed by STATE_
 .pr_crashed:
     call print_crash                # headline, and its tip in rax
     mov rbx, rax
+    cmp byte ptr [rip + test_use_gdb], 0
+    jne .pr_gdb
     call print_location
     test eax, eax
     jnz .pr_crash_details
@@ -263,11 +278,104 @@ result_handlers:                    # indexed by STATE_
     call print_variables
     lea rdi, [rip + msg_stack_stop]
     call print_stack
+    jmp .pr_done
+
+.pr_gdb:
+    call print_question
+    cmp byte ptr [rip + test_use_gdb], 0
+    je .pr_done
+    cmp byte ptr [rip + has_rows], 0
+    je .pr_gdb_steps
+    call print_newline
+.pr_gdb_steps:
+    mov rdi, r12
+    call print_gdb_steps
 
 .pr_done:
+    call print_question
     pop r12
     pop rbx
     ret
+
+# How to open an exercise in GDB, from gdb_steps. rdi = exercise
+print_gdb_steps:
+    push rbx
+    push r12
+    mov rbx, rdi
+    call get_filename_ptr
+    lea rsi, [rax + 3]              # its name, without the number
+    lea rdi, [rip + path_buf]
+    call str_copy
+    call str_len_path
+    mov byte ptr [rax - 2], 0       # and without ".s"
+    lea r12, [rip + gdb_steps]
+    lea rdi, [rip + discard_buffer]
+.pgs_loop:
+    mov al, [r12]
+    inc r12
+    mov rsi, rbx
+    cmp al, 1
+    je .pgs_insert
+    lea rsi, [rip + path_buf]
+    cmp al, 2
+    je .pgs_insert
+    cmp al, 3
+    je .pgs_question
+    cmp al, 4
+    je .pgs_arguments
+    lea rsi, [rip + name_gdb]
+    lea rcx, [rip + cmd_gdb]
+    lea rdx, [rip + name_strace]
+    cmp byte ptr [rip + test_use_gdb], 2
+    cmove rsi, rdx
+    cmove rcx, rdx
+    cmp al, 5
+    je .pgs_insert
+    mov rsi, rcx
+    cmp al, 6
+    je .pgs_insert
+.pgs_store:
+    mov [rdi], al
+    inc rdi
+    test al, al
+    jnz .pgs_loop
+    lea rdi, [rip + discard_buffer]
+    xor esi, esi
+    call render_text
+    pop r12
+    pop rbx
+    ret
+.pgs_question:
+    cmp byte ptr [rip + test_is_predict], 0
+    je .pgs_loop
+    xor eax, eax
+    jmp .pgs_store
+.pgs_arguments:
+    xor ecx, ecx
+.pgs_argument:
+    cmp ecx, [rip + test_args_count]
+    jge .pgs_loop
+    mov byte ptr [rdi], ' '
+    inc rdi
+    lea rsi, [rip + test_args_ptrs]
+    mov rsi, [rsi + rcx*8]
+    inc ecx
+.pgs_letter:
+    mov al, [rsi]
+    test al, al
+    jz .pgs_argument
+    mov [rdi], al
+    inc rsi
+    inc rdi
+    jmp .pgs_letter
+.pgs_insert:
+    mov al, [rsi]
+    test al, al
+    jz .pgs_loop
+    mov [rdi], al
+    inc rsi
+    inc rdi
+    jmp .pgs_insert
 
 # rdi = symbol, rsi = message, rdx = color
 print_headline:
@@ -346,6 +454,8 @@ is_project:
 # The headline already leaves a blank line, so a result without a table must
 # not add another: table rows set has_rows.
 print_tip:
+    cmp byte ptr [rip + has_question], 0
+    jne .pt_none                    # it would give the answer away
     push rdi
     cmp byte ptr [rip + has_rows], 0
     je .pt_print
@@ -356,7 +466,145 @@ print_tip:
     pop rdi
     mov esi, 4
     call print_wrapped
+    mov byte ptr [rip + has_rows], 1
     jmp print_newline
+.pt_none:
+    ret
+
+# Is there a question about this mistake? The key is the exit code, or a word
+# ebx = state. Sets question_key and has_question
+find_question:
+    mov byte ptr [rip + has_question], 0
+    lea rsi, [rip + key_crash]
+    cmp ebx, STATE_CRASHED
+    je .fq_copy
+    lea rsi, [rip + key_loop]
+    cmp ebx, STATE_TIMEOUT
+    je .fq_copy
+    cmp ebx, STATE_WRONG_OUTPUT
+    jne .fq_exit
+    lea rsi, [rip + key_output]
+    lea rax, [rip + key_nothing]
+    cmp qword ptr [rip + actual_out_len], 0
+    cmove rsi, rax
+    jmp .fq_copy
+.fq_exit:
+    cmp ebx, STATE_WRONG_EXIT
+    jne .fq_none
+    mov rdi, [rip + last_exit_actual]
+    call format_number
+    mov rsi, rax
+.fq_copy:
+    lea rdi, [rip + question_key]
+    call str_copy
+    lea rdi, [rip + expected_buffer]
+.fq_line:
+    mov esi, 'Q'
+    call next_note
+    test rax, rax
+    setnz [rip + has_question]
+.fq_none:
+    ret
+
+# Find the next line "Q key:text" for this mistake, or "W text"
+# rdi = place in expected_buffer, sil = letter
+# Returns: the text, or 0
+next_note:
+    mov al, [rdi]
+    test al, al
+    jz .nn_none
+    cmp al, sil
+    jne .nn_skip
+    cmp byte ptr [rdi + 1], ' '
+    jne .nn_skip
+    lea rax, [rdi + 2]
+    cmp sil, 'Q'
+    jne .nn_done
+    lea rcx, [rip + question_key]
+.nn_key:
+    mov dl, [rcx]
+    test dl, dl
+    jz .nn_colon
+    cmp dl, [rax]
+    jne .nn_skip
+    inc rcx
+    inc rax
+    jmp .nn_key
+.nn_colon:
+    cmp byte ptr [rax], ':'
+    jne .nn_skip
+    inc rax
+.nn_done:
+    ret
+.nn_skip:
+    mov al, [rdi]
+    test al, al
+    jz .nn_none
+    inc rdi
+    cmp al, 10
+    jne .nn_skip
+    jmp next_note
+.nn_none:
+    xor eax, eax
+    ret
+
+# Print the question about this mistake, once
+print_question:
+    cmp byte ptr [rip + has_question], 0
+    je .pn_none
+    mov byte ptr [rip + has_question], 0
+    mov edi, 'Q'
+    lea rsi, [rip + msg_question]
+
+# Print every line of a kind, under a title. dil = Q or W, rsi = title
+print_notes:
+    push rbx
+    push r12
+    push r13
+    mov r12, rsi
+    mov r13d, edi
+    lea rdi, [rip + expected_buffer]
+.pn_line:
+    mov esi, r13d
+    call next_note
+    test rax, rax
+    jz .pn_done
+    mov rbx, rax
+    test r12, r12                   # the title, before the first line
+    jz .pn_text
+    mov rdi, r12
+    xor r12d, r12d
+    call print_section
+.pn_text:
+    mov rdi, rbx                    # cut the line, and put it back
+.pn_end:
+    mov al, [rdi]
+    test al, al
+    jz .pn_print
+    cmp al, 10
+    je .pn_print
+    inc rdi
+    jmp .pn_end
+.pn_print:
+    push rax
+    push rdi
+    mov byte ptr [rdi], 0
+    lea rdi, [rip + msg_indent]
+    call print_str
+    mov rdi, rbx
+    mov esi, 4
+    call print_wrapped
+    call print_newline
+    pop rdi
+    pop rax
+    mov [rdi], al
+    jmp .pn_line
+.pn_done:
+    pop r13
+    pop r12
+    pop rbx
+.pn_none:
+    ret
 
 # Start a row of the result table. rdi = label
 start_row:

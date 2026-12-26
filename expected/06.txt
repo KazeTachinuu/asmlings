@@ -1,2 +1,3 @@
-X 0
-O Hello\nBye\n
+W %rbx changed when each line ran, not when GDB showed it.
+P 699678
+D

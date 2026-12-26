@@ -1,27 +1,24 @@
-Ask one question first: is the character before 0?
-Write a cmpq and a jump for it. Then do the same for after 9.
+Write the test of %rax first, then a jump to a label you choose.
+The rest has the same shape as the program for the letter y.
 ---
-Each question can send the character out:
+Two values of %rax, two paths:
 
->  0  ...  47 │ 48  ...  57 │ 58  ...  255
->  too small  │   a digit   │  too large
->  not_digit  │             │  not_digit
+> %rax    jz          path              exit code
+>  5      no jump     the next lines        0
+>  0      jumps       the label             1
 
-Jump when the answer is bad. If no jump is taken,
-the program arrives at the line for a digit.
+Is the exit code always 1? Then the first path
+continues into the second one: jump over it with jmp.
 
-48 and 57 are digits too, so they must not jump.
-Read each jump from right to left to be sure:
-
-  cmpq $20, %rbx
-  jg too_large
-
-This says: if %rbx is greater than 20, go to too_large.
+When the check shows stdin "", there was no input at all.
+To try that yourself, start ./asmlings run 27 and press Ctrl+D.
 ---
-The first question:
+Here is the test and the first path:
 
-  cmpq $48, %rax
-  jl not_digit
+  testq %rax, %rax
+  jz no_input
+  movq $0, %rdi
+  jmp exit
 
-Write the second one the same way,
-with 57 and the jump for greater.
+Now add the label no_input with the other path,
+and the label exit just before the last lines.

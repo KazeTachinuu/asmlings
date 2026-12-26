@@ -1,21 +1,19 @@
-Load high into %rdi, and look at the picture.
-How many places to the left must its bits move?
+Write 802A10 on paper. One hexadecimal digit is 4 bits,
+so cross out the digits that a shift by 8 places drops.
 ---
-Follow the bits of %rdi:
+Here are the same two steps on another color, 0x112233.
+Red is 0x11, green is 0x22, and blue is 0x33:
 
-> load high       0000 0011      3
-> move it left    0011 0000     48
-> or low          0011 0101     53
+> color         11  22  33
+> shrq $8           11  22     blue is gone
+> andq $0xFF            22     red is gone
 
-The empty places are filled with zeros.
-So OR can put the bits of low there, without touching high.
+0xFF is 1111 1111, a mask that keeps the last 8 bits.
 
-Load low into a second register, then combine the two.
+To write a number of two digits in decimal,
+multiply the first digit by 16, then add the second:
+
+| 0x22 | 2 x 16 + 2 = 34
 ---
-high moves by 4 places, because low needs 4 bits:
-
-  movq high(%rip), %rdi
-  shlq $4, %rdi
-
-Then load low into %rax, and combine the two with orq.
-The result must be in %rdi, so %rdi comes last.
+The program keeps the green byte, 0x2A.
+Its first digit is 2, and A is 10. Calculate 2 x 16 + 10.

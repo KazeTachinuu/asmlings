@@ -1,25 +1,34 @@
-Find the line that remembers the number.
-Just before it, compare this number with the largest so far.
+Write a loop that only looks for the end:
+load a byte, leave if it is 0, go to the next index, jump back.
+Then add the counting.
 ---
-Ask the same question for each number:
+Go through the text one byte at a time, until you find the 0:
 
-> number   largest   larger?
->     12         0   yes, remember 12
->     31        12   yes, remember 31
->     47        31   yes, remember 47
->      8        47   no
->      5        47   no
+> letter   a    n         a    v    o   ...    n    a   end
+> byte    97  110   32   97  118  111   ...  110   97    0
+> %rdi     1    1    1    2    2    2   ...    7    8   stop
 
-When the answer is no, jump over the line that remembers,
-to a new label just after it.
+Three things change from the array of numbers:
 
-The rest of the turn must always run: the index goes up,
-and the count goes down.
+| the size | a letter is 1 byte, so load it with movzbl
+| the choice | is this byte equal to 'a'?
+| the end | no count: leave the loop when the byte is 0
+
+So there are two tests in a turn,
+and the last line of a turn always jumps back.
 ---
-Compare before the copy, and skip it if the number is not larger:
+Prepare the address, the result and the index before the loop.
+Then load a letter, and leave at the end of the text:
 
-  cmpq %rdi, %rax
-  jle not_larger
-  movq %rax, %rdi
+  next_letter:
+      movzbl (%rsi, %r8), %eax
+      testq %rax, %rax
+      jz end_of_text
 
-Now put the label not_larger: at the right place.
+Next, count it only if it is an a:
+
+  cmpq $'a', %rax
+  jne not_an_a
+  incq %rdi
+
+At not_an_a, go to the next index, then jump to next_letter.

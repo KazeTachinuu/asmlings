@@ -2,27 +2,21 @@
 # Exercise 47: Called from C
 # ----------------------------------------------------------------------
 #
-# Assembly is often used for small functions inside a C program.
-# This file is built together with c_helpers/c_call_asm.c.
-# That file contains main, and calls your function several times:
+# Assembly is often a small function inside a C program.
+# Here, main is in c_helpers/c_call_asm.c. It calls your function:
 #
-#     extern long sum_array(const long *numbers, long count);
+#     long sum_array(const long *numbers, long count);
 #
-# numbers is the address of the first number.
-# C follows the calling convention too, so nothing changes for you:
+# C follows the same calling convention:
 #
-#     %rdi    numbers
+#     %rdi    numbers, the address of the first one
 #     %rsi    count
 #     %rax    the result
 #
-# main checks each sum. It exits with 1 or 2 when a normal array
-# fails, and with 3 when the empty one fails.
-#
 # TASK
 #
-# sum_array works, except when count is 0: it reads a number
-# that is not in the array. Fix it, so that this sum is 0.
-# The exit code must be 0.
+# main makes three tests, and exits with 0 when all of them pass.
+# Open the C file to see which one fails, then fix sum_array.
 #
 # ----------------------------------------------------------------------
 

@@ -1,3 +1,7 @@
+Q crash:Before the call of main, %rsp was a multiple of 16.
+Q crash:What did this call push, and what is %rsp now?
+W The call of main pushed 8 bytes, so %rsp was no longer a multiple of 16.
+W One more push brings it back. C code often crashes without it.
 # strict.c: C functions that crash when the stack is not aligned
 G c_helpers/strict.c
 X 15

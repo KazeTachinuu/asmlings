@@ -1,43 +1,15 @@
-For step 1, copy your echo program here, with its buffer.
-The check then passes its first case, HELLO.
-For step 2, look at the letters one by one, as in an array.
+The comments in the code are what somebody hoped.
+The registers are what happened: read %rbx.
 ---
-It is a loop inside a loop:
+This is the stack after each push:
 
-> ┌─> read a block ──> nothing left? ──> exit
-> │        │
-> │   ┌─> load a letter
-> │   │   from a to z?  change it, and store it
-> │   └── go to the next letter of the block
-> │        │
-> └── write the block
+>                 99
+>     42          42
+> ─────────   ─────────
+> pushq $42   pushq $99     popq takes the one at %rsp
 
-You have written each part before:
-
-| the outer loop | echo
-| the inner loop | a loop over an array, with an index
-| from a to z? | the two questions for a digit
-| change it | small and capital letters differ by 32
-| store it | movb %al, (%rsi, %r8)
-
-Check that no register is used for two things at once.
-For example, %rcx is lost at each syscall.
+The stack is like a pile of plates.
+Which plate can you take first?
 ---
-Here is the key part, the work on one letter.
-%rsi is the buffer, %r8 the index, and %rcx how many are left:
-
-  next_letter:
-      movzbl (%rsi, %r8), %eax
-      cmpq $97, %rax
-      jl not_small
-      cmpq $122, %rax
-      jg not_small
-      subq $32, %rax
-      movb %al, (%rsi, %r8)
-  not_small:
-
-Then finish the turn: the index goes up, the count goes down.
-
-Before the inner loop, copy the result of read to %rcx and to %rdx,
-and set %r8 to 0.
-After it, write %rdx bytes.
+The first popq takes 99, the second takes 42.
+You want 99 in %rdi: swap the two popq lines.

@@ -1,20 +1,19 @@
-Start with the people who get on: add them to %rdi.
-Then take away those who get off.
+Look at the data: what comes just after Bye in memory?
+Then read the five lines that print Bye, one by one.
 ---
-Keep the count in %rdi, and change it twice:
+write starts at an address, and sends the number of bytes you ask:
 
-> start          %rdi = 50
-> 17 get on      %rdi = 50 + 17 = 67
-> 25 get off     %rdi = 67 - 25 = 42
+> bye                  other
+>  │                    │
+>  v                    v
+> ┌───┬───┬───┬────┐┌───┬───┬───┬────┐
+> │ B │ y │ e │ \n ││ X │ Y │ Z │ \n │
+> └───┴───┴───┴────┘└───┴───┴───┴────┘
+>  <── how many bytes did you ask? ──>
 
-The register that changes is always the second one.
-A number can only be the source:
-
-| subq $5, %rbx | %rbx becomes %rbx - 5
-| subq %rbx, $5 | an error, a number cannot change
+Which of the four registers says how many?
 ---
-Add the register %rax first:
+The length is the one of Hello: 6 bytes, but Bye has only 4.
+This was copied with the rest, and nobody changed it:
 
-  addq %rax, %rdi
-
-Then subtract the number 25 from %rdi, with subq.
+  movq $hello_len, %rdx

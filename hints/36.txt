@@ -1,30 +1,43 @@
-Begin with one read and one write, without a loop.
-The short input Hello should pass. Then add the loop.
-How many bytes must write print? It is not always 16.
+For step 1, copy your echo program here, with its buffer.
+The check then passes its first case, HELLO.
+For step 2, look at the letters one by one, as in an array.
 ---
-This is the path when the input has 36 bytes:
+It is a loop inside a loop:
 
-> read ──> 16 ──> write 16 ──┐
-> read ──> 16 ──> write 16 ──┤  jump back to read
-> read ──>  4 ──> write  4 ──┘
-> read ──>  0 ──> leave
+> ┌─> read a block ──> nothing left? ──> exit
+> │        │
+> │   ┌─> load a letter
+> │   │   from a to z?  change it, and store it
+> │   └── go to the next letter of the block
+> │        │
+> └── write the block
 
-At the third turn, the buffer still holds 12 old bytes.
-So write must print only what read has just given.
+You have written each part before:
 
-This number is in %rax, but write needs it in %rdx,
-and needs its own number in %rax.
-Which one must you do first?
+| the outer loop | echo
+| the inner loop | a loop over an array, with an index
+| from a to z? | the two questions for a digit
+| change it | small and capital letters differ by 32
+| store it | movb %al, (%rsi, %r8)
 
-To try it, use echo: echo Hello | ./asmlings run 36
+Check that no register is used for two things at once.
+For example, %rcx is lost at each syscall.
 ---
-After read, leave if there is nothing. If not, save the size
-in %rdx before %rax is used again:
+Here is the key part, the work on one letter.
+%rsi is the buffer, %r8 the index, and %rcx how many are left:
 
-  testq %rax, %rax
-  jz end_of_input
-  movq %rax, %rdx
+  next_letter:
+      movzbl (%rsi, %r8), %eax
+      cmpq $'a', %rax
+      jl not_small
+      cmpq $'z', %rax
+      jg not_small
+      subq $32, %rax
+      movb %al, (%rsi, %r8)
+  not_small:
 
-Then fill the other registers for write, and call it.
-Put one label before read and jump back to it after write.
-Put end_of_input after this jump, just before the exit.
+Then finish the turn: the index goes up, the count goes down.
+
+Before the inner loop, copy the result of read to %rcx and to %rdx,
+and set %r8 to 0.
+After it, write %rdx bytes.

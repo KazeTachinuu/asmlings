@@ -1,32 +1,33 @@
-Start with the subq that reserves room for two locals.
-Then translate the plan, one line at a time.
+Stop in sum_of_cubes, and use stepi until the call of cube:
+
+  break sum_of_cubes
+  run
+  stepi
+  x/ga $rbp-8
+
+Use the last command again after the call. It was 3. And now?
 ---
-Use a local like a register, with its place in the frame:
+<sum_of_cubes+13> is a place in your own code:
+the line that comes after the call. GDB can show it:
 
-| movq %rcx, -8(%rbp) | writes the first local
-| movq -8(%rbp), %rcx | reads the first local
-| addq -8(%rbp), %rcx | adds the first local to %rcx
+  disassemble sum_of_cubes
 
-The frame in the first sum, just before the second call of cube:
+>  <+8>    call  <cube>
+>  <+13>   mov   %rax,-0x10(%rbp)     <── here
+
+Who writes such an address?
 
 >              ┌────────────────┐
->     (%rbp)   │ saved %rbp     │ <── %rbp
+>     (%rbp)   │ saved %rbp     │ <── %rbp, and %rsp too
 >              ├────────────────┤
->   -8(%rbp)   │ 3, b           │
+>   -8(%rbp)   │ b, 3           │ <── the next push goes here!
 >              ├────────────────┤
->  -16(%rbp)   │ 8, cube(a)     │ <── %rsp
+>  -16(%rbp)   │ cube(a)        │
 >              └────────────────┘
->                next push here
 
-If the exit code is strange, check the room.
-Without it, call writes its return address over b.
+How can you make the next push go lower?
 ---
-Make the room, keep b, call, keep the result:
+Move %rsp below your two locals before you use them.
+Two locals of 8 bytes are 16 bytes:
 
   subq $16, %rsp
-  movq %rsi, -8(%rbp)
-  call cube
-  movq %rax, -16(%rbp)
-
-Then read b into %rdi, call cube again,
-and add the second local to %rax.

@@ -1,26 +1,34 @@
-Start with the four registers, as for write.
-The difference: read fills the memory, instead of sending it.
+You have done each part before:
+
+| read a line | Reading Input
+| load one character | Working with Bytes
+| print a digit | Writing a Byte
+
+The second digit is 2 bytes after the first one.
 ---
-You give an empty buffer, and Linux fills it.
-With the word "test" and Enter:
+The input is made of characters, not numbers:
 
->          before                    after
-> buffer   ┌───┬───┬───┬───┬───┐     ┌───┬───┬───┬───┬────┐
->          │ 0 │ 0 │ 0 │ 0 │ 0 │     │ t │ e │ s │ t │ \n │
->          └───┴───┴───┴───┴───┘     └───┴───┴───┴───┴────┘
-> %rax     SYS_read                  5
+>  buffer
+>    │
+>    v
+> ┌─────┬─────┬─────┬─────┐
+> │ '3' │ '+' │ '4' │ \n  │   characters
+> │ 51  │ 43  │ 52  │ 10  │   the bytes in memory
+> └─────┴─────┴─────┴─────┘
+>    0     1     2     3
 
-| %rax | SYS_read
-| %rdi | STDIN
-| %rsi | the address of the buffer
-| %rdx | SIZE, the size of the buffer
+| '3' - '0' = 3 | from a character to a number
+| 7 + '0' = '7' | from a number to a character
 
-To try it, type ./asmlings run 20 in another terminal.
-Write a word and press Enter: Enter is one more byte, the \n.
+Reserve a buffer for the input in .bss.
+For the answer, prepare a short text in .data and change one byte.
 ---
-It looks like write. Two of the five lines:
+After read, the key part turns the two characters into numbers:
 
-  leaq buffer(%rip), %rsi
-  movq $SIZE, %rdx
+  movzbl (%rsi), %eax
+  movzbl 2(%rsi), %ecx
+  subq $'0', %rax
+  subq $'0', %rcx
 
-Fill %rax and %rdi with movq, and finish with syscall.
+Add them, then turn the result back into a character.
+Store it in your text, as you did for the level, and print it.

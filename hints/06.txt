@@ -1,29 +1,26 @@
-Look at the five lines that print Hello.
-Which two of them speak about the text?
-Only these two change for Bye.
+Type the commands in a second terminal, in the asmlings folder.
+Two lines to run means stepi, twice.
+
+If GDB asks to enable debuginfod, answer n.
 ---
-write starts at an address, and sends the number of bytes you ask:
+The > is on the next line: it has not run yet.
 
-> bye
->  │
->  v
-> ┌───┬───┬───┬────┐
-> │ B │ y │ e │ \n │
-> └───┴───┴───┴────┘
->  <── bye_len ──>
+>     movq $1234, %rbx      1st stepi
+>     imulq $567, %rbx      2nd stepi
+> >   movq $0, %rbx         <── stop here
 
-| %rax | SYS_write
-| %rdi | STDOUT
-| %rsi | the address of the text: use leaq
-| %rdx | the length of the text: bye_len
+If GDB does not do what the exercise says:
 
-Fill all four again, even %rax:
-Linux puts its answer there after each system call.
+| No symbol table is loaded | you forgot the name: gdb /tmp/gdb
+| No Source Available | you built it without -g
+| colors and boxes | you have an extension: gdb -nx /tmp/gdb
 ---
-The two lines that change:
+Inside GDB, type these four lines:
 
-  leaq bye(%rip), %rsi
-  movq $bye_len, %rdx
+  starti
+  layout regs
+  stepi
+  stepi
 
-The three others are the same as for Hello.
-Do not forget syscall: each request needs its own.
+At the top, find the line of rbx. The value is written twice.
+The number on the right is the answer.

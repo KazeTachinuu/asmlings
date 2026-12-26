@@ -1,37 +1,53 @@
-Start with a loop that visits every byte and stops at the end:
-%rcx says how many are left. Then add the counting.
+For step 1, open the file, read in a loop, and add up the bytes.
+The empty file then passes.
+Next, look at each byte and count the lines. The words come last.
 ---
-Follow "hi  you", with %rdx at 0 at the start:
+Two loops, one inside the other:
 
-> byte           h   i           y   o   u
-> %rdx before    0   1   1   0   0   1   1
-> %rdx after     1   1   0   0   1   1   1
-> %rdi (words)   1   1   1   1   2   2   2
->                ^               ^
->                a word starts here: %rdx goes from 0 to 1
+> openat
+>   │
+>   v
+> read ──> 0 bytes: print the three numbers, exit
+>   │ ^
+>   v └────────────────────┐
+> look at one byte <──┐    │
+>   │                 │    │
+>   ├── more bytes ───┘    │
+>   └── buffer finished ───┘
 
-Three things can happen:
+A system call or print_number does not change these registers,
+so they are good places for what you must remember:
 
-| a separator | set %rdx to 0
-| a letter, and %rdx is 1 | nothing, it is the same word
-| a letter, and %rdx is 0 | set %rdx to 1, count a word
+| %rbx | lines
+| %r12 | the file descriptor
+| %r13 | words
+| %r14 | bytes
+| %r15 | 1 inside a word, 0 outside
 
-Test %rcx before you load a byte. The text can be empty.
+A word can start in one read and end in the next one.
+So set %r15 to 0 only once, before the first read.
 ---
-Start each turn like this:
+After each read, %rax is the number of bytes:
 
-  next_byte:
-      testq %rcx, %rcx
-      jz done
-      movzbl (%rsi), %eax
+  addq %rax, %r14
+  movq %rax, %rcx
+  leaq buffer(%rip), %rsi
+
+Then the inner loop looks at each byte.
+A new line counts a line, and it is a separator too:
+
+  new_line:
+      incq %rbx
+  separator:
+      movq $0, %r15
+
+Every byte ends in the same place:
+
+  byte_done:
       incq %rsi
       decq %rcx
-
-If %eax is 32 or 10, jump to a label where you clear %rdx.
-If not, look at %rdx:
-
-      testq %rdx, %rdx
       jnz next_byte
-      movq $1, %rdx
-      incq %rdi
-      jmp next_byte
+      jmp next_read
+
+The words are counted as in the previous exercise, with %r15.
+When it is over, print %rbx, %r13 and %r14.

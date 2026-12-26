@@ -1,23 +1,18 @@
-Start by putting the number to divide, 100, in %rax.
-Then, what must %rdx contain?
+Count the eggs in the boxes first, then add the others.
 ---
-Here is 17 divided by 5, with the divisor in %rbx:
+The order of the two steps matters:
 
->           before              after divq %rbx
->        ┌───────────┐          ┌───────────┐
->  %rdx  │     0     │    %rdx  │     2     │  remainder
->        ├───────────┤          ├───────────┤
->  %rax  │    17     │    %rax  │     3     │  quotient
->        ├───────────┤          └───────────┘
->  %rbx  │     5     │
->        └───────────┘     because 17 = 5 x 3 + 2
+| 6 x 8, then + 5 | 53, right
+| 6 + 5, then x 8 | 88, wrong
 
-If you do not clear %rdx, the CPU sees a huge number.
-The result is wrong, or the program stops with a division error.
+exit reads %rdi, so %rdi should be the destination of both steps.
+
+imulq works like addq. To multiply %rbx by %rcx:
+
+  imulq %rcx, %rbx
 ---
-Prepare three registers, then divide. The first two:
+The first step multiplies the boxes by the eggs in each box:
 
-  movq $100, %rax
-  movq $0, %rdx
+  imulq %rax, %rdi
 
-Put 6 in a free register, such as %rcx, and give it to divq.
+The second step adds the number 5 to the same register.

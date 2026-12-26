@@ -1,1 +1,2 @@
+W Dividing by 10 moves every digit one place right, and the last one falls out.
 O 720\n

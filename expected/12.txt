@@ -1,1 +1,5 @@
-X 215
+Q 187:The quotient is in %rdi. The number that was divided was not 100.
+Q 187:Which register held something before divq, and changed after it?
+W divq reads one long number in two registers: %rdx, then %rax.
+W With a 1 in %rdx, it divided 18446744073709551716 by 6.
+X 16

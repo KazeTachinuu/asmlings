@@ -1,19 +1,22 @@
-Lower the counter first. One turn less is left.
-Then add a jump back to again: jz or jnz?
+Go on until GDB shows $rcx = 0.
+Look at the flags there, then press Enter once more.
 ---
-You need two lines: lower the counter, then jump back
-to again while the counter is not zero.
+At the turn that should be the last one, GDB shows:
 
-> turn               1    2    3    4    5    6
-> %rdi after addq    7   14   21   28   35   42
-> %rcx after decq    5    4    3    2    1    0
-> jump back?       yes  yes  yes  yes  yes   no
+>      addq $3, %rdi            the next line
+> 1: /d $rcx = 0
+> 2: $eflags = [ PF ZF IF ]     ZF is on
+>
+>      jnz again                one step later
+> 1: /d $rcx = 0
+> 2: $eflags = [ PF IF ]        ZF is off
 
-After the last turn, the jump is not taken.
-The next line runs, and the loop is over.
+decq turns ZF on, but addq has its own result, and turns it off.
+So jnz never sees that %rcx was 0.
+
+To go straight to the last turn, stop only when %rcx is 1:
+
+  break again if $rcx == 1
 ---
-Lower the counter:
-
-  decq %rcx
-
-Then jump to again if the result is not zero, with jnz.
+The line that lowers the counter must come just before jnz.
+Swap the two lines before the jump.

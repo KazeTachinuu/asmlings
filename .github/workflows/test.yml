@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y bats shellcheck
+      - run: sudo apt-get update && sudo apt-get install -y bats shellcheck gdb strace
       - run: make
       - run: shellcheck -S style scripts/*.sh
       - run: make test

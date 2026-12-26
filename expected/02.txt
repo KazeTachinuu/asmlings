@@ -1,1 +1,3 @@
+Q 0:Nobody gave a value to %rdi. So what did exit read?
+W exit reads %rdi, whatever is in it. Registers start at 0.
 X 42

@@ -1,1 +1,3 @@
+Q 1:The program says 1. Which line gives this number to exit?
+W syscall did not guess: Linux read %rax, then %rdi, and did what they say.
 X 0

@@ -1,23 +1,16 @@
-Replace %rcx with %rbx in sum_of_squares, and run the program.
-The exit code changes, but it is not right yet.
-Who else keeps a value in %rbx?
+In GDB: break sum_of_squares, run, then layout regs.
+Use stepi until you are back from square, and watch rcx.
 ---
-Follow the first sum of the repaired program, with a = 3 and b = 5:
+square puts 0 in %rcx, and it has the right to do it.
+Choose a register that must survive: %rbx, for example.
 
-> moment                %rdi    %rbx    %rax
-> start                    3       ?       ?
-> keep b                   3       5       ?
-> after call square        0       5       9
-> b, then keep 9           5       9       9
-> after call square        0       9      25
-> add both                 0       9      34
-> restore %rbx             0       ?      34
+Then run it again. The exit code changes, but is not 54:
 
-The ? in %rbx is the total of _start.
-If you do not save it, it is lost, and the exit code is 24.
+> _start            total in %rbx
+>   sum_of_squares  its own value in %rbx too
+> _start            what is in %rbx now?
 
-You know how to save a register: push it before you use it,
-and pop it when you are done.
+You know how to save a register for a while.
 ---
 The first lines of the function become:
 

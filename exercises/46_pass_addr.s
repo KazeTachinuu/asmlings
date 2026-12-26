@@ -2,19 +2,15 @@
 # Exercise 46: Passing an Address
 # ----------------------------------------------------------------------
 #
-# A function returns one value in %rax. How can it give you two?
-#
-# You reserve room in memory, and you give its address.
-# The function writes its second result there.
+# A function returns one value in %rax. For a second one,
+# you give it an address, and it writes there.
 # In C, this is the & in split(200, &left).
 #
-# leaq and movq work with a place on the stack too:
-#
-#     leaq -8(%rbp), %rax     the address of the first local
-#     movq -8(%rbp), %rax     the value of the first local
+#     leaq -8(%rbp), %rax     the address of a local
+#     movq -8(%rbp), %rax     its value
 #
 # You do not need %rbp here. Lower %rsp to reserve 8 bytes:
-# their place is then (%rsp). Raise %rsp when you are done.
+# their place is (%rsp). Raise %rsp when you are done.
 #
 # TASK
 #

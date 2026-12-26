@@ -1,57 +1,11 @@
-A 12
-A +
-A 30
-O 42\n
+W openat gave a number, and write used it like STDOUT.
+W For Linux, the screen and a file are the same kind of thing.
+A output.txt
+V output.txt:HELLO\n
+C output.txt
 ---
-A 100
-A -
-A 58
-O 42\n
----
-A 1234
-A x
-A 1000
-O 1234000\n
----
-A 7
-A /
-A 2
-O 3\n
----
-A 5
-A -
-A 5
-O 0\n
----
-# Division by zero
-A 7
-A /
-A 0
-X 1
----
-# But 0 can be divided
-A 0
-A /
-A 7
-O 0\n
----
-# An unknown sign
-A 12
-A ?
-A 30
-X 1
----
-# Missing arguments
-A 12
-A +
-X 1
----
-X 1
----
-# Too many arguments
-A 1
-A +
-A 2
-A +
-A 3
-X 1
+# The old content must disappear
+F notes.txt:This text was here before\n
+A notes.txt
+V notes.txt:HELLO\n
+C notes.txt

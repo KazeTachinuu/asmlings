@@ -4,22 +4,18 @@
 #
 # This program should exit with 54, but it exits with 0.
 # sum_of_squares keeps a value in %rcx while it calls square.
-# But all functions share the same registers, and square uses %rcx too.
+# Is this value still there afterwards?
 #
-# The calling convention says what is still there after a call:
+# All functions share the same registers, so there is an agreement.
+# After a call, these are still the same:
 #
 #     preserved        %rbx, %rbp, %rsp, %r12 to %r15
-#     not preserved    all the others, like %rcx and the arguments
-#
-# So a value in %rbx survives a call. This has a price:
-# a function that uses %rbx must save it when it starts,
-# and restore it before it returns.
+#     not preserved    all the others
 #
 # TASK
 #
-# Change only sum_of_squares: keep its values in %rbx, not in %rcx.
-# The code that calls it, _start, has its own total in %rbx.
-# This total must survive. Then the exit code is 34 + 20 = 54.
+# Change only sum_of_squares.
+# Be careful: the agreement is for you too.
 #
 # ----------------------------------------------------------------------
 

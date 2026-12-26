@@ -1,2 +1,5 @@
-# a - b: 20 - 10 once both are swapped
-X 10
+Q 202:H is 0x48. Find 48 in the hexadecimal value of %rbx.
+Q 202:What are the other bytes next to it?
+W movq always loads 8 bytes: H, E, L, P, and what follows.
+W movzbl loads one. The size is in the instruction, never in the data.
+X 74

@@ -1,11 +1,13 @@
-I 3+4\n
-O 7\n
+W The last bit is worth 1, and all the others are even numbers.
+W So this one bit decides if the whole number is odd.
+I 7
+X 1
 ---
-I 0+0\n
-O 0\n
+I 4
+X 0
 ---
-I 2+7\n
-O 9\n
+I 9
+X 1
 ---
-I 8+0\n
-O 8\n
+I 0
+X 0

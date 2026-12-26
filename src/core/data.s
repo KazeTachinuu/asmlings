@@ -34,6 +34,7 @@ compile_script:     .asciz "scripts/compile.sh"
 list_script:        .asciz "scripts/list_exercises.sh"
 where_script:       .asciz "scripts/where.sh"
 variables_script:   .asciz "scripts/variables.sh"
+stack_script:       .asciz "scripts/stack.sh"
 reset_script:       .asciz "scripts/reset.sh"
 gcc_mode_str:       .asciz "gcc"
 
@@ -90,7 +91,6 @@ msg_indent:         .asciz "    "
 msg_gap:            .asciz "   "
 msg_quote:          .asciz "\""
 msg_quote_end:      .asciz "\"\n"
-msg_ellipsis:       .asciz "..."
 msg_cut:            .asciz "...\" ("
 msg_bytes:          .asciz " bytes)\n"
 msg_slash:          .asciz "/"
@@ -167,7 +167,7 @@ tip_segv:
 tip_overflow:
     .asciz "The stack is full: calls or pushes that never stop."
 tip_fpe:
-    .asciz "The divisor was 0, or %rdx was not cleared before div."
+    .asciz "The division was impossible. What was in %rax, %rdx and the divisor just before it?"
 tip_ill:            .asciz "The CPU reached bytes that are not code."
 tip_outside:
     .ascii "It left your code. Is a 'ret' or the exit syscall missing? "
@@ -211,14 +211,31 @@ msg_data_exit:      .asciz "Variables at exit"
 msg_data_stop:      .asciz "Variables when it stopped"
 msg_code_address:   .asciz "code address"
 msg_data_address:   .asciz "data address"
-msg_return_address: .asciz "return address"
 msg_stack_address:  .asciz "stack address"
-msg_more:           .asciz " more"
+msg_gdb_registers:  .asciz "(gdb) info registers"
+msg_space:          .asciz " "
 
-# STACK_MAX labels
-stack_labels:
-    .asciz "(%rsp)", "8(%rsp)", "16(%rsp)", "24(%rsp)"
-    .asciz "32(%rsp)", "40(%rsp)", "48(%rsp)", "56(%rsp)"
+# The way into GDB, for an exercise that is solved with it. \1 is the path of
+# the exercise, \2 its name, \4 its arguments, \5 the tool and \6 its command.
+# A question stops at \3: its code never changes, see print_gdb_steps
+gdb_steps:
+    .ascii "Look inside with \5, in a second terminal:\n\n"
+    .ascii "  as -g \1 -o /tmp/\2.o\n"
+    .ascii "  ld /tmp/\2.o -o /tmp/\2\n"
+    .ascii "  \6 /tmp/\2\4\n\n"
+    .ascii "The exercise and its hints say what to look at.\n\3"
+    .asciz "Changed the file? Build it again, or you will see the old one.\n"
+name_gdb:           .asciz "GDB"
+name_strace:        .asciz "strace"
+cmd_gdb:            .asciz "gdb"
+
+# Lines "Q key:text" and "W text" of the expected file
+msg_question:       .asciz "Look closer"
+msg_why:            .asciz "What happened"
+key_crash:          .asciz "crash"
+key_loop:           .asciz "loop"
+key_output:         .asciz "output"
+key_nothing:        .asciz "nothing"
 
 # The system calls and errors to name: number, text
 .macro name_entry number, text
@@ -290,7 +307,7 @@ style_table:
 
 # Registers to display: name, offset in user_regs_struct
 .macro reg_entry name, offset
-    .ascii "%\name"
+    .ascii "\name"
     .skip 8 - (. - reg_table) % 8
     .quad \offset
 .endm
@@ -424,6 +441,10 @@ test_has_cleanup:   .skip 1
 
 # GCC mode (G directive for C interop)
 test_use_gcc:       .skip 1
+test_use_gdb:       .skip 1             # the values must be found with GDB
+question_key:       .skip 24            # the mistake that was made, see Q
+has_question:       .skip 1
+knows_gdb:          .skip 1             # GDB has been taught
 test_c_file:        .skip EXPECTED_BUF_SIZE
 
 # Timeout (T directive) - in milliseconds

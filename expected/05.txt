@@ -1,1 +1,3 @@
+Q 0:99 is in a register. Why did exit not see it?
+W Each argument has its register, and Linux looks nowhere else.
 X 99

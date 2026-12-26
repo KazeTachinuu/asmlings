@@ -1,9 +1,13 @@
-A one
-A two
-A three
-X 3
+W The function walked until it met the 0. It is the only end that a text has.
+A assembly
+X 8
 ---
+A Hello
+X 5
+---
+A two words
+X 9
+---
+# An empty text: the test comes before the count
+A 
 X 0
----
-A hello
-X 1

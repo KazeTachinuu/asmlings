@@ -1,26 +1,19 @@
-Write the label print_line, and ret below it.
-Between them, you need a write, like the one for the title.
+Compare the two addresses that x/ga $rsp shows.
+The function is the same. What is different?
 ---
-call remembers where to come back, by pushing an address:
+Each call pushes the place where the program must continue:
 
-> _start:                     print_line:
->     call print_line  ────>      ...
->     (next line)      <────      ret
+>  first call     <back>       then print Report
+>  second call    <back+35>    then exit
 >
->            stack during the function
+>            stack at the start of print_line
 >          ┌──────────────────────────┐
 > %rsp ──> │ address of the next line │
 >          └──────────────────────────┘
 
-The second call pushes another address,
-so the same ret comes back to another place.
-
-Without ret, the CPU continues into whatever comes next in memory,
-and the program crashes.
+jmp back is written once, so it knows only one place.
+Which instruction uses the address on the stack?
 ---
-Copy the write of the title between these two lines:
+In print_line, replace jmp back with:
 
-  print_line:
-      ret
-
-Then change the address and the length, to those of the line.
+  ret

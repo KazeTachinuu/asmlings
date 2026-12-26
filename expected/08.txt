@@ -1,1 +1,6 @@
-X 42
+Q output:Where do the letters after Bye come from?
+Q output:Compare what write received the first time, and the second.
+W write does not know where a text ends.
+W It sends as many bytes as you ask, even when they belong to something else.
+X 0
+O Hello\nBye\n

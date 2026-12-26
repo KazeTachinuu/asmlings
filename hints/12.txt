@@ -1,22 +1,19 @@
-Start with the division, as in the previous exercise.
-Then look: where are the hours, and where are the minutes?
+In GDB, use starti, then layout regs, then stepi three times.
+The next line is divq. Three registers are not 0:
+two of them are your numbers. What is the third one?
 ---
-For a film of 80 minutes, the registers would be:
+divq starts from both registers, %rdx on the left:
 
->                  %rax      %rdx
-> before             80         0
-> after divq          1        20
-> hours x 100       100        20
-> plus minutes      120        20
+>       %rdx        %rax
+>    ┌─────────┬───────────┐
+>    │    1    │    100    │   one number, not 100
+>    └─────────┴───────────┘
+>    ┌─────────┬───────────┐
+>    │    ?    │    100    │   what must be here for 100?
+>    └─────────┴───────────┘
 
-The film is a small number, so %rdx must be 0 before divq.
-The divisor, 60, must be in another register.
-At the end, exit reads %rdi, not %rax.
+It is like writing 1 before 0100: the 1 changes everything.
 ---
-The division is like the previous one, with 60 as the divisor.
-After it, build the answer in %rax:
-
-  imulq $100, %rax
-  addq %rdx, %rax
-
-Then copy %rax to %rdi.
+%rdx is the upper half of the number, and 100 has none.
+So put 0 in %rdx before divq.
+Every program does this before a division.

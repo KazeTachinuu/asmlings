@@ -1,18 +1,14 @@
-Count the eggs in the boxes first, then add the others.
+50 + 17 is 67. Find 67 in the registers.
 ---
-The order of the two steps matters:
+Follow the two registers:
 
-| 6 x 8, then + 5 | 53, right
-| 6 + 5, then x 8 | 88, wrong
+>                      %rdi    %rbx
+> two movq              50      17
+> addq %rdi, %rbx       50      67
+> subq $25, %rdi        25      67
 
-exit reads %rdi, so %rdi should be the destination of both steps.
-
-imulq works like addq. To multiply %rbx by %rcx:
-
-  imulq %rcx, %rbx
+subq takes 25 away from a register that never received the 17.
 ---
-The first step multiplies the boxes by the eggs in each box:
-
-  imulq %rax, %rdi
-
-The second step adds the number 5 to the same register.
+addq writes in its second register.
+exit reads %rdi, so the sum must be made there:
+swap the two registers of addq.

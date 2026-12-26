@@ -1,11 +1,18 @@
-I 7
-X 1
----
-I 4
+Q output:32 is one bit. Did this letter already have it?
+W Adding a bit that is already there carries into the next one, as 1 + 1 does.
+W OR only turns a bit on, so you can do it twice.
+I A
+O a
 X 0
 ---
-I 9
-X 1
+I a
+O a
+X 0
 ---
-I 0
+I Z
+O z
+X 0
+---
+I m
+O m
 X 0

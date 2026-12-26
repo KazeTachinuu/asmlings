@@ -1,2 +1,8 @@
+Q loop:Which address is on the stack at the first call? And at the second?
+Q loop:Which one does jmp back use?
+W call left the address of the next line on the stack, and ret took it back.
+W So one function can return to two different places.
+D
+T 500
 O ------\nReport\n------\n
 X 0

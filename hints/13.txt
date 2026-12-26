@@ -1,6 +1,6 @@
 Look at the registers at exit. Where did 45 end up?
 ---
-Follow the values, as you did to predict a result:
+Follow the values, line by line:
 
 >                     %rdi    %rsi    %rdx
 > three movq           10       5       3

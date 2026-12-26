@@ -1,28 +1,24 @@
-Write the frame of main first: the label, a push, a pop, and ret.
-Then add the call of puts, and run it.
-Before strlen, ask: is the address still in %rdi?
+Look at %rsp when main starts:
+
+  gcc -g exercises/48_asm_call_c.s -o /tmp/asm_call_c
+  gdb /tmp/asm_call_c
+  break main
+  run
+  info registers rsp
+
+In hexadecimal, a multiple of 16 ends with 0. Does it?
 ---
 Each push moves %rsp by 8, and call pushes too:
 
 > in the code that calls main     multiple of 16
-> main starts                     off by 8
-> after your push                 multiple of 16
-> call puts@PLT                   fine
+> call main                       pushes the return address
+> main starts                     ?
 
-Without the push, a C function may crash.
-
-%rdi is not a preserved register, so puts may change it.
-Put the address there again before strlen.
-
-strlen returns the length in %rax.
-This is also where main must leave the exit code,
-so you have nothing to move.
+You need to move %rsp by 8 more, before the first call.
+And ret must find its address again at the end.
 ---
-The start of the function:
+Push one register at the start of main:
 
-  main:
-      pushq %rbp
-      leaq message(%rip), %rdi
-      call puts@PLT
+  pushq %rbp
 
-Then do the same with strlen, pop %rbp, and return.
+Then pop it just before ret.

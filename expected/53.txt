@@ -1,1 +1,5 @@
+Q nothing:What does write want in %rsi: the letter, or something else?
+W write wants to know where the letter is, not what it is.
+W A register has no address, so the letter needs a place in memory first.
 O ABCDE\n
+D strace

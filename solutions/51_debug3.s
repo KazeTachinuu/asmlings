@@ -3,17 +3,21 @@
 # ----------------------------------------------------------------------
 #
 # This program should calculate 3 x 3 + 5 x 5 and exit with 34,
-# but it stops with a segmentation fault: it used an address
-# that does not belong to it.
+# but it uses an address that does not belong to it.
 #
-# asmlings shows the line of the crash, and the registers.
-# Often, that line is only the victim.
-# The mistake was made earlier, by the code that gave the address.
+# The line that crashes is often only the victim.
+# Run it in GDB: which bad address does it use?
+# It was in %rdi before. This stops each time %rdi changes:
+#
+#     watch $rdi     after starti
+#     continue       go on until the next stop
 #
 # TASK
 #
-# Find where the bad address comes from, and fix it.
+# Find the change that loses the address, and fix the program.
 # The functions add_square and square are correct.
+#
+# Later, try GEF or pwndbg: GDB with more on the screen.
 #
 # ----------------------------------------------------------------------
 

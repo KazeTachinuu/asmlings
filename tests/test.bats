@@ -727,7 +727,7 @@ syscall'
     out=$(asmlings check 01)
     assert_contains "$out" "expected    42"
     assert_contains "$out" "got         231"
-    assert_contains "$out" "%rbx        1234         0x4d2"
+    assert_contains "$out" "rbx            0x4d2               1234"
     assert_contains "$out" "lowest 8 bits"
 
     test_cleanup
@@ -743,9 +743,19 @@ syscall'
     expect 01 'X 42\n'
     out=$(asmlings check 01)
     assert_contains "$out" "Stack at exit"
-    grep -qE '^ +\(%rsp\) +0x7ff[0-9a-f]+ +stack address$' <<< "$out"
-    grep -qE '^ +8\(%rsp\) +0x401[0-9a-f]+ +return address$' <<< "$out"
-    grep -qE '^ +16\(%rsp\) +42 +0x2a$' <<< "$out"
+    assert_contains "$out" '(gdb) x/3ga $rsp'
+    grep -qE '^ +0x7ff[0-9a-f]+:  0x7ff[0-9a-f]+ +0x401[0-9a-f]+ <f>$' <<< "$out"
+    grep -qE '^ +\(%rsp\) +8\(%rsp\) return address$' <<< "$out"
+    grep -qE '^ +0x7ff[0-9a-f]+:  0x2a$' <<< "$out"
+
+    # only numbers: in decimal
+    write_exercise 01 <<< 'pushq $42
+pushq $-7
+movq $60, %rax
+syscall'
+    out=$(asmlings check 01)
+    assert_contains "$out" '(gdb) x/2gd $rsp'
+    grep -qE '^ +0x7ff[0-9a-f]+:  -7 +42$' <<< "$out"
 
     # an empty stack is not shown
     write_exercise 01 <<< 'movq $60, %rax
@@ -772,7 +782,7 @@ b: .quad 4
 c: .ascii "text"'
     expect 01 'X 42\n'
     out=$(asmlings check 01)
-    grep -qE '^ +%rdi +0x40[0-9a-f]+ +data address$' <<< "$out"
+    grep -qE '^ +rdi +0x40[0-9a-f]+ +[0-9]+ +data address$' <<< "$out"
     assert_contains "$out" "Did you want the value stored there?"
     grep -qE '^ +a +1, 2, 3$' <<< "$out"
     grep -qE '^ +b +7$' <<< "$out"
@@ -1000,7 +1010,7 @@ jmp again'
 
 @test "runner: lines fit a narrow terminal" {
     make -s asmlings
-    for args in "hint 6 2" "hint 31 2" "check 1" "list"; do
+    for args in "hint 6 2" "hint 30 2" "check 1" "list"; do
         out=$(script -qec "stty cols 53; ./asmlings $args" /dev/null |
             sed 's/\x1b\[[0-9;]*m//g; s/\r//')
         assert_contains "$out" "──────"
@@ -1322,11 +1332,168 @@ name: .asciz "junk"'
     test_setup
     cp -r c_helpers "$TESTDIR/"
     cp expected/49.txt "$TESTDIR/expected/01.txt"
-    sed '/movq -8(%rbp), %rsi/d' solutions/49_scanf.s > "$TESTDIR/exercises/01_test.s"
+    sed '/movq -8(%rbp), %rsi/d' solutions/*_scanf.s > "$TESTDIR/exercises/01_test.s"
     assert_contains "$(asmlings check 01)" 'stdin       "21\n"'
-    sed 's/subq \$16/subq $8/' solutions/49_scanf.s > "$TESTDIR/exercises/01_test.s"
-    assert_contains "$(asmlings check 01)" "multiple of 16"
+    sed 's/subq \$16/subq $8/' solutions/*_scanf.s > "$TESTDIR/exercises/01_test.s"
+    assert_contains "$(asmlings check 01)" "Is %rsp still a multiple of 16"
     test_cleanup
+}
+
+# Questions about a mistake, and what happened
+
+@test "Q: the question of the mistake that was made, and no tip" {
+    test_setup
+    write_exercise 01 <<< 'movq $60, %rax
+movq $300, %rdi
+syscall'
+    expect 01 'Q 4:Not this one\nQ 44:Why 44?\nQ 44:Look at the byte.\nW It is one byte.\nX 1\n'
+    out=$(asmlings check 01)
+    assert_contains "$out" "Why 44?"
+    assert_contains "$out" "Look at the byte."
+    assert_not_contains "$out" "Not this one"
+    assert_not_contains "$out" "only the lowest 8 bits"
+    assert_not_contains "$out" "It is one byte."
+    test_cleanup
+}
+
+@test "W: the mechanism is explained once the exercise passes" {
+    test_setup
+    load_fixture exit42 exit42
+    printf 'Q 0:A question\nW The reason\n' | cat - "$TESTDIR/expected/01.txt" > "$TESTDIR/new"
+    mv "$TESTDIR/new" "$TESTDIR/expected/01.txt"
+    out=$(asmlings check 01)
+    assert_contains "$out" "What happened"
+    assert_contains "$out" "The reason"
+    assert_not_contains "$out" "A question"
+    test_cleanup
+}
+
+@test "Q: the exercises that start with a mistake ask about it" {
+    test_setup
+    cp -r c_helpers "$TESTDIR/"
+    for name in hello add_sub div load swap bytes write_byte or_xor shifts cmp loop_sum loop_max \
+        push_pop save_restore callee_save locals c_call_asm asm_call_c factorial debug3 print_char \
+        argc open_error count_words; do
+        f=$(echo exercises/*_"$name".s) n=$(basename "$f" | cut -c1-2)
+        cp "$f" "$TESTDIR/exercises/01_test.s"
+        cp "expected/$n.txt" "$TESTDIR/expected/01.txt"
+        assert_contains "$name: $(asmlings check 01)" "Look closer"
+    done
+    test_cleanup
+}
+
+@test "course: a hint names its own exercise" {
+    for f in hints/*.txt; do
+        num=$(basename "$f" .txt)
+        for used in $(grep -oE 'asmlings (run|check) [0-9]+' "$f" | grep -oE '[0-9]+'); do
+            [ "$used" = "$num" ]
+        done
+    done
+}
+
+@test "course: characters are written as characters, not as numbers" {
+    run grep -nE '(cmp[bq]|add[bq]|sub[bq]) \$(43|45|47|48|57|65|97|120|121|122)\b' exercises/*.s solutions/*.s hints/*.txt
+    [ "$status" -eq 1 ]
+}
+
+@test "gdb: the call of Local Variables returns to the place that the hint shows" {
+    out=$(in_gdb exercises/*_locals.s 'break sum_of_cubes' run 'disassemble sum_of_cubes')
+    assert_contains "$out" "<+13>:"
+    assert_contains "$(grep -B1 -F '<+13>:' <<< "$out")" "<cube>"
+}
+
+@test "D strace: strace shows the address that write refuses" {
+    f=$(echo exercises/*_print_char.s)
+    as -g "$f" -o "$BATS_TEST_TMPDIR/a.o"
+    ld "$BATS_TEST_TMPDIR/a.o" -o "$BATS_TEST_TMPDIR/a"
+    assert_contains "$(strace "$BATS_TEST_TMPDIR/a" 2>&1)" "write(1, 0x41, 1)"
+}
+
+# GDB
+
+# Run commands in GDB, on an exercise built as its text says
+in_gdb() {
+    local file=$1 args=()
+    shift
+    as -g "$file" -o "$BATS_TEST_TMPDIR/a.o"
+    ld "$BATS_TEST_TMPDIR/a.o" -o "$BATS_TEST_TMPDIR/a"
+    for command in "$@"; do args+=(-ex "$command"); done
+    gdb -nx -q -batch -iex 'set debuginfod enabled off' "${args[@]}" \
+        "$BATS_TEST_TMPDIR/a" 2>&1
+}
+
+@test "gdb: the values look like those of GDB" {
+    command -v gdb >/dev/null || skip "gdb is not installed"
+    test_setup
+    write_exercise 01 <<< 'movq $1234, %rbx
+movq $-5, %r9
+movq $60, %rax
+pushq $42
+call end
+end: syscall'
+    expect 01 'X 42\n'
+    mv "$TESTDIR/exercises/01_test.s" "$TESTDIR/exercises/06_test.s"
+    mv "$TESTDIR/expected/01.txt" "$TESTDIR/expected/06.txt"
+    out=$(asmlings check 06)
+    registers=$(sed -n 's/^ *(gdb) \(info registers .*\)/\1/p' <<< "$out")
+    stack=$(sed -n 's/^ *(gdb) \(x\/.*\)/\1/p' <<< "$out")
+    [[ $registers == "info registers rax rbx rdi r9" ]]
+    [[ $stack == 'x/2ga $rsp' ]]
+    real=$(in_gdb "$TESTDIR/exercises/06_test.s" 'break end' run "$registers" "$stack")
+    for name in rax rbx rdi r9; do
+        [[ $(grep "^    $name " <<< "$out") == "    $(grep "^$name " <<< "$real")" ]]
+    done
+    # the address of the stack changes at each run, and GDB uses tabs
+    values() { grep -oE '0x401[0-9a-f]+ <.*0x2a' | tr -s ' \t' ' '; }
+    [[ $(values <<< "$out") == "$(values <<< "$real")" ]]
+    test_cleanup
+}
+
+@test "gdb: the command is shown once GDB has been taught" {
+    [[ -f exercises/06_gdb.s ]]             # GDB_TAUGHT in src/core/constants.s
+    test_setup
+    load_exercise exit0 'X 42'
+    assert_not_contains "$(asmlings check 01)" "(gdb)"
+    test_cleanup
+}
+
+@test "gdb: D hides the values, and shows how to open GDB" {
+    test_setup
+    load_exercise exit0 'X 42\nD'
+    out=$(asmlings check 01)
+    assert_contains "$out" "expected    42"
+    assert_contains "$out" "as -g exercises/01_test.s -o /tmp/test.o"
+    assert_contains "$out" "gdb /tmp/test"
+    assert_contains "$out" "Build it again"
+    assert_not_contains "$out" "Registers"
+
+    write_exercise 01 <<< 'movq (%rbx), %rax'
+    out=$(asmlings check 01)
+    assert_contains "$out" "Crashed"
+    assert_contains "$out" "gdb /tmp/test"
+    assert_not_contains "$out" "line "
+    test_cleanup
+}
+
+@test "gdb: the sessions of the exercises give the answers" {
+    command -v gdb >/dev/null || skip "gdb is not installed"
+    out=$(in_gdb solutions/*_gdb.s starti stepi stepi 'info registers rbx')
+    assert_contains "$out" "$(sed -n 's/^P //p' expected/06.txt)"
+
+    out=$(in_gdb solutions/*_break.s 'break checkpoint' run 'info registers rbx')
+    assert_contains "$out" "$(sed -n 's/^P //p' expected/07.txt)"
+
+    out=$(in_gdb exercises/*_debug2.s 'break again if $rcx == 1' run \
+        'display $eflags' stepi stepi)
+    assert_contains "$out" "= [ PF ZF IF ]"         # decq turns ZF on
+    assert_contains "$out" "= [ PF IF ]"            # addq turns it off
+
+    out=$(in_gdb solutions/*_watch_stack.s 'break checkpoint' run 'x/3gd $rsp')
+    assert_contains "$out" $'\t1785\t3570'
+    grep -qx 'P 3570' expected/38.txt
+
+    out=$(in_gdb solutions/*_debug3.s starti 'watch $rdi' continue continue)
+    assert_contains "$out" "New value = 3"
 }
 
 # COURSE: The real exercises
@@ -1338,7 +1505,7 @@ name: .asciz "junk"'
     cp expected/*.txt "$TESTDIR/expected/"
 
     out=$(asmlings list)
-    assert_contains "$out" "68/68"
+    assert_contains "$out" "67/67"
     assert_not_contains "$out" ">"
 
     test_cleanup
@@ -1365,6 +1532,9 @@ name: .asciz "junk"'
         [[ $(wc -c < "hints/$num.txt") -lt 4096 ]]
         [[ $(wc -L < "hints/$num.txt") -le 70 ]]
         grep -q "^# Exercise $num: " "$f"
+        # one idea at a time: 100 words at most before the code
+        [[ $(awk '/^# ---/ { n++; next } n == 2 { w += NF - 1 }
+            END { print w }' "$f") -le 100 ]]
     done
 }
 

@@ -1,32 +1,48 @@
-Start with "Hello, ": it is a normal write. Run the program.
-Then print the name. For the new line, you have print_char.
+For step 1, the two numbers are texts at 16(%rsp) and 32(%rsp).
+Turn both into numbers, add them, and print the result.
+The first number must survive the second call.
 ---
-The line has three parts:
+The stack at the start of ./build/calc 12 + 30:
 
-| "Hello, " | write, and the length is hello_len
-| the name | write, and the length comes from strlen
-| new line | print_char, with the character 10
+>              ┌─────┐
+>  32(%rsp)    │  ───┼──> "30"
+>              ├─────┤
+>  24(%rsp)    │  ───┼──> "+"
+>              ├─────┤
+>  16(%rsp)    │  ───┼──> "12"
+>              ├─────┤
+>   8(%rsp)    │  ───┼──> "./build/calc"
+>              ├─────┤
+>    (%rsp)    │  4  │    argc
+>              └─────┘
 
-For the name, two things to watch:
+The program has five steps:
 
-| %rdi | strlen moves it, so keep the name in %r12
-| %rax | holds the length, so copy it before you reuse %rax
+| 1 | check argc
+| 2 | make the two numbers, and keep them in safe registers
+| 3 | load the sign, and compare it with each of the four
+| 4 | calculate: four small blocks, one for each sign
+| 5 | print the result, in one place that they all jump to
 
-You want the address of the name in %r12.
-argv[1] is already an address, so movq is enough, without leaq.
+to_number changes %rcx. If you print a huge number,
+a value was lost during a call.
 ---
-At the start, keep the name:
+Choose what to do from the sign:
 
-  movq 16(%rsp), %r12
+  movq 24(%rsp), %rsi
+  movzbl (%rsi), %eax
+  cmpq $'+', %rax
+  je plus
+  cmpq $'-', %rax
+  je minus
 
-Print "Hello, " with write. Then the name:
+Continue in the same way for x and /.
+If no jump is taken, the sign is unknown: exit with 1.
 
-  movq %r12, %rdi
-  call strlen
-  movq %rax, %rdx
-  movq $SYS_write, %rax
-  movq $STDOUT, %rdi
-  movq %r12, %rsi
-  syscall
+With the numbers in %rbx and %r12, one block looks like this:
 
-Then the new line, with print_char.
+  plus:
+      addq %r12, %rbx
+      jmp print_result
+
+For the division, test %r12 first, and clear %rdx.

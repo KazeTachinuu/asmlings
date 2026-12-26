@@ -1,1 +1,4 @@
+Q 15:45 was calculated. Which register holds it?
+W A good result in the wrong register is still a bug.
+W You found it by asking where the value went, not by changing lines.
 X 45

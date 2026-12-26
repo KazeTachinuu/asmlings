@@ -1,7 +1,11 @@
-Write a first line that copies the character to the byte char.
-Do it before you prepare write, because write needs %rdi too.
+strace shows this line. 0x41 is hexadecimal for 65, the letter A:
+
+> write(1, 0x41, 1)  =  -1 EFAULT (Bad address)
+
+Where does the program use the letter A?
 ---
-The character makes a stop in memory on its way to the screen:
+write went to the address 65, and nothing is there.
+The letter must make a stop in memory on its way to the screen:
 
 >  %rdi              char             screen
 > ┌────┐   movb    ┌──────┐   write
@@ -9,20 +13,9 @@ The character makes a stop in memory on its way to the screen:
 > └────┘           └──────┘
 >                    %rsi holds the address of this box
 
-movb copies one byte, so it needs the name of one byte.
 The lowest byte of %rdi is called %dil.
-
-write needs %rdi for STDOUT.
-Store the character before you overwrite %rdi.
 ---
-Store the byte:
+Store the letter first, then give its address to write:
 
   movb %dil, char(%rip)
-
-Then call write as usual, with these arguments:
-
-| %rdi | STDOUT
-| %rsi | the address of char, with leaq
-| %rdx | 1, the length
-
-After syscall, finish the function with ret.
+  leaq char(%rip), %rsi

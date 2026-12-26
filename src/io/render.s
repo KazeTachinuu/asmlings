@@ -5,7 +5,8 @@
 #   ··text                    prose, titles
 #   ····label     value       table row, written "| label | value"
 #   ······code                code, written with a leading indent of two spaces
-#   ····picture               a drawing, written "> picture", never wrapped
+#   ····picture               a drawing, written "> picture", never wrapped,
+#                             or in grey, written ">~picture"
 #
 # Hints, results and compiler errors all go through render_text, which also
 # puts one blank line between blocks of different kinds.
@@ -107,7 +108,14 @@ render_text:
     lea rdi, [rip + msg_indent]
     call print_str
     lea rdi, [rbx + 2]
+    cmp byte ptr [rbx + 1], '~'
+    je .rt_note
     call print_str
+    jmp .rt_eol
+.rt_note:
+    mov rsi, rdi
+    lea rdi, [rip + style_dim]
+    call print_colored
     jmp .rt_eol
 .rt_table:
     # "| label | value": cut at the second bar
@@ -302,7 +310,11 @@ print_padding:
 # rdi = title: a blank line, the title in bold, a blank line
 print_section:
     push rdi
+    cmp byte ptr [rip + has_rows], 0
+    je .ps_title                    # the headline left a blank line already
     call print_newline
+.ps_title:
+    mov byte ptr [rip + has_rows], 1
     lea rdi, [rip + msg_margin]
     call print_str
     lea rdi, [rip + style_bold]

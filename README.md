@@ -8,33 +8,36 @@
 
 1. **Open** an exercise in your editor, and do what it asks.
 2. **Save** it. asmlings builds it and runs it at once.
-3. **Look** at what happened: the registers, the stack, the line that crashed.
-4. **Stuck?** Press `h` for a hint, and again for a bigger one.
-5. **Passed?** Your program is in `build/`, ready to run.
+3. **Look** at what happened: the registers and the stack, as GDB shows them.
+   Some exercises hide them: you look inside yourself, with GDB or strace.
+4. **Wrong?** Good. asmlings asks you a question about your mistake,
+   and explains what happened once you have fixed it.
+5. **Stuck?** Press `h` for a hint, and again for a bigger one.
+6. **Passed?** Your program is in `build/`, ready to run.
    Compare your version with the one in `solutions/`.
 
 ## What you learn
 
-68 short exercises, one idea at a time. Each chapter leads to real programs
-that you write yourself and keep in `build/`:
+67 short exercises, one idea at a time. Many start with a mistake to understand.
+Each chapter leads to real programs that you write yourself and keep in `build/`:
 
 | Exercises | What you learn | What you build |
 |:----------|:---------------|:---------------|
-| 01 to 07 | Registers, exit codes, printing text | `card`: prints a small card |
-| 08 to 21 | Arithmetic, memory, bytes, GDB | `add_digits`: `3+4` gives `7` |
-| 22 to 37 | Bits, choices, loops | `shout`: turns text into capitals |
-| 38 to 52 | The stack, functions, recursion, C | `mirror`: `hello` gives `olleh` |
-| 53 to 59 | Turning numbers into text, and back | `countdown`: from any number to 0 |
-| 60 to 68 | Arguments and files | `calc`, `cat` and `wc` |
+| 01 to 09 | Registers, exit codes, first steps in GDB, printing text | `card`: prints a small card |
+| 10 to 20 | Arithmetic, memory, bytes | `add_digits`: `3+4` gives `7` |
+| 21 to 36 | Bits, choices, loops | `shout`: turns text into capitals |
+| 37 to 52 | The stack, functions, recursion, C, finding a crash | `mirror`: `hello` gives `olleh` |
+| 53 to 58 | Numbers into text and back, system calls in strace | `countdown`: from any number to 0 |
+| 59 to 67 | Arguments and files | `calc`, `cat` and `wc` |
 
 ## Install
 
 **1. Install the tools.** You need Linux on x86-64, or WSL.
 
 ```bash
-sudo apt install git build-essential gdb      # Debian, Ubuntu
-sudo pacman -S git base-devel gdb             # Arch
-sudo dnf install git gcc make binutils gdb    # Fedora
+sudo apt install git build-essential gdb strace      # Debian, Ubuntu
+sudo pacman -S git base-devel gdb strace             # Arch
+sudo dnf install git gcc make binutils gdb strace    # Fedora
 ```
 
 **2. Build and start asmlings.**
@@ -54,6 +57,12 @@ Start with Assembly 101, a short illustrated course for people who know some C:
 
 - [Assembly 101](docs/ASM-101-EN.pdf), in English
 - [Assembleur 101](docs/ASM-101-FR.pdf), en français
+
+## After the course
+
+You will know enough GDB to debug a real program. These two add colors, the
+code and the stack on every stop: [GEF](https://github.com/hugsy/gef) and
+[pwndbg](https://github.com/pwndbg/pwndbg).
 
 ## Commands
 

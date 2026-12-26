@@ -2,31 +2,25 @@
 # Exercise 40: Calling a Function
 # ----------------------------------------------------------------------
 #
-# This program should print a title between two lines:
-#
-#     ------
-#     Report
-#     ------
-#
-# The same code is needed twice. A jump could go to it,
-# but how would it know where to come back?
-# A function solves this. It is a label that you call:
+# A function is code that you can use from several places:
 #
 #     call name    pushes the address of the next instruction,
 #                  then jumps to name
-#     ret          pops that address, called the return address,
-#                  and jumps back to it
-#
-# Here is a function that puts 5 in %rbx:
-#
-#     set_five:
-#         movq $5, %rbx
-#         ret
+#     ret          pops an address, and jumps to it
 #
 # TASK
 #
-# Write the function print_line. It prints the text at line.
-# The program must then show the title between its two lines.
+# This program should print a line, Report, and a line.
+# But it never stops: print_line always comes back to the same place.
+#
+# In GDB, use break print_line, then run. This shows what call pushed:
+#
+#     x/ga $rsp    a: as an address, with its name
+#
+#     <back>       the address of the label back
+#     <back+35>    35 bytes after it
+#
+# Use continue, and look again. Then change one line.
 #
 # ----------------------------------------------------------------------
 

@@ -2,32 +2,24 @@
 # Exercise 52: Read What gcc Writes
 # ----------------------------------------------------------------------
 #
-# Most people read assembly more often than they write it.
 # gcc shows what it makes of a C file:
 #
 #     gcc -S -O0 mystery.c -o -
 #
-# The function mystery below comes from gcc. It takes one number, n.
-# You know every instruction, but gcc has its own habits:
+# mystery comes from there. It takes one number, n.
+# gcc keeps every variable in the frame, even the argument.
 #
-#   - It keeps every variable in the frame, even the argument,
-#     and often changes it there, without a register.
-#   - It uses no subq to reserve the room, because this function
-#     calls nothing, so nothing will overwrite its locals.
+# You will also meet:
 #
-# In other programs, you will also meet:
-#
-#     .cfi_startproc    lines for debuggers: skip all the .cfi ones
-#     movl, addl        the same on 32 bits, for an int in C
-#     leave             movq %rbp, %rsp and popq %rbp in one line
-#     ja, jb            like jg and jl, for values never negative
+#     .cfi_...      lines for debuggers: skip them
+#     movl, addl    the same on 32 bits, for an int in C
+#     leave         movq %rbp, %rsp and popq %rbp in one line
 #
 # To read the code of any program: objdump -d ./build/shout
 #
 # TASK
 #
 # Without running it, what does mystery(10) return?
-# Write it in place of the question marks.
 # To start, give a name to -24(%rbp) and to -8(%rbp).
 #
 #     Answer: ???

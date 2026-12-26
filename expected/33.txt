@@ -1,1 +1,3 @@
-X 50
+Q 5:5 is the last number of the list. When does %rdi change?
+W Remembering is easy. The work is to decide when to replace what you know.
+X 47

@@ -1,1 +1,5 @@
-X 42
+Q loop:ZF is on for one line only. Is it still on at jnz?
+W Every calculation writes the flags again, and a jump sees only the last one.
+T 500
+X 15
+D

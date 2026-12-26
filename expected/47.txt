@@ -1,3 +1,7 @@
+Q 3:The third test has an empty array. With count at 0,
+Q 3:what has the loop already done when it asks if it is finished?
+W A loop that asks at its end always runs once.
+W When there may be nothing to do, ask first.
 # main, in the C file, returns the number of the test that failed
 G c_helpers/c_call_asm.c
 X 0

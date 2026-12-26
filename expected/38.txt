@@ -1,2 +1,3 @@
-# 99 - 42. In the wrong order, it would be 42 - 99
-X 57
+W The last push is at %rsp. Older values are further, at higher addresses.
+P 3570
+D

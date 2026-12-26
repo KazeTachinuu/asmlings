@@ -1,31 +1,15 @@
-Do part 2 first, it is one line.
-The example clears %rbx: write the same for %rdi.
+Put the two numbers under each other, as OR sees them:
 
-Then find the bit that changes from A to a. How much is it worth?
+> 0000 0011    3
+> 0000 0101    5
 ---
-The bit that changes is worth 32:
+You have this, and you want that:
 
->       128  64  32  16   8   4   2   1
->  A      0   1   0   0   0   0   0   1
->  a      0   1   1   0   0   0   0   1
->                 ^
+> now       0000 0011   or  0000 0101  =  0000 0111    7
+> wanted    0011 0000   or  0000 0101  =  0011 0101   53
 
-Why not add 32? It works for A,
-but it breaks a letter that is already small.
-OR gives the right answer for both:
-
-| A, 65 | 65 or 32 is 97, the letter a
-| a, 97 | 97 or 32 is 97, no change
-
-The letter is in memory, so part 1 has three steps:
-load the byte, set the bit, store the byte.
+What moved between the two lines, and by how many places?
 ---
-Part 1. Load the letter, set its bit, store it:
+3 must move 4 places to the left, before the orq:
 
-  movzbl (%rsi), %eax
-  orq $32, %rax
-  movb %al, (%rsi)
-
-Part 2. XOR the register with itself:
-
-  xorl %edi, %edi
+  shlq $4, %rdi

@@ -1,2 +1,3 @@
+W %rsp moved at each push, but %rbp did not. So -8(%rbp) was always a.
 # 73 must survive in %rbp, and 30 - 12 is 18
 X 91

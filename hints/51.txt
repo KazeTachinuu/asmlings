@@ -1,15 +1,19 @@
-The crash is at the line that writes to (%rcx).
-Look at %rcx in the registers. Is it an address?
+At the crash, use info registers rcx. Is it an address?
+This value was in %rdi before. Start again with starti,
+then use watch $rdi, and continue twice.
 ---
-%rcx holds 3, which is not an address of your program.
-Follow it back:
+Each continue stops after a change of %rdi:
 
-> crash        addq %rax, (%rcx)   %rcx is 3
-> before       popq %rcx           takes what was pushed
-> before       pushq %rdi          so %rdi was already 3
-> the caller   call add_square     the second one
+> 1st   New value = 140737488335896    an address
+> 2nd   New value = 3                  not anymore
+> 3rd   New value = 5                  second call
 
-The first call received a good address in %rdi.
+An address in decimal is hard to read. This shows it better:
+
+  print/x $rdi
+
+The first call replaces the address in %rdi, and nobody
+puts it back before the second call.
 Does a function have to preserve %rdi?
 ---
 %rdi is not a preserved register.

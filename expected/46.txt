@@ -1,2 +1,4 @@
+W split wrote in your memory, because you told it where.
+W scanf and read work the same way.
 # 3 hours + 20 minutes
 X 23

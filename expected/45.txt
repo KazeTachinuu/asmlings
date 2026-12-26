@@ -1,2 +1,6 @@
+Q 131:Who wrote on your first local? The new value has a name next to it.
+W call pushes its return address at %rsp, and that place was your local.
+W Lowering %rsp first says: this room is taken.
 # 35 + 65
+D
 X 100

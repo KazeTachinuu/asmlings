@@ -1,1 +1,3 @@
+W -24(%rbp) is n, and -8(%rbp) is a total: 10 + 8 + 6 + 4 + 2.
+W Giving names to places is how people read code without its source.
 P 30

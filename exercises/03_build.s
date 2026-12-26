@@ -2,8 +2,8 @@
 # Exercise 03: Build It Yourself
 # ----------------------------------------------------------------------
 #
-# So far, asmlings built your programs for you.
-# Now it is your turn. Open a second terminal in the asmlings folder.
+# So far, asmlings built your programs. Now it is your turn.
+# Open a second terminal in the asmlings folder.
 #
 # Assemble the text into machine code, then link it into a program:
 #
@@ -19,8 +19,7 @@
 #
 # TASK
 #
-# Replace the question marks with the exit code you see, then save.
-# It is a number from 0 to 255.
+# Replace the question marks with the exit code, then save.
 # The program calculates it with instructions you will learn soon.
 # Do not work it out by hand: let the CPU do it.
 #

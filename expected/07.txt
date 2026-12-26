@@ -1,2 +1,3 @@
-X 0
-O +-----------+\n| Assembly! |\n+-----------+\n
+W A breakpoint stops before its line. One line later, this value was gone.
+P 250181
+D

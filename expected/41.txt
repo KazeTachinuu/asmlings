@@ -1,2 +1,3 @@
+W add does not know who calls it. Both sides only know the same registers.
 # 25 + 19 + 6: a fixed result cannot work for both calls
 X 50

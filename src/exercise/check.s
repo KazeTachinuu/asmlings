@@ -8,6 +8,13 @@ check_exercise:
     push rbx
     mov rbx, rdi
 
+    call get_filename_ptr
+    movzx eax, word ptr [rax]       # the number of the exercise
+    xchg al, ah
+    cmp eax, GDB_TAUGHT
+    setae [rip + knows_gdb]
+
+    mov rdi, rbx
     call load_source
 
     mov rdi, rbx

@@ -6,17 +6,16 @@ exit_code
 build
 mov
 registers
+gdb
+break
 hello
 card
 
 # Part 2: Numbers and memory
 add_sub
-predict1
 mul
 div
-remainder
 debug1
-gdb
 lea
 load
 swap
@@ -45,6 +44,7 @@ shout
 
 # Part 4: The stack, functions and C
 push_pop
+watch_stack
 save_restore
 call_ret
 add_leaf
@@ -63,7 +63,6 @@ read_asm
 # Part 5: Printing and reading numbers
 print_char
 last_digit
-backwards
 print_number
 to_number
 countdown
@@ -75,7 +74,7 @@ strlen
 greet
 calc
 file_write
-read_file
+open_error
 cat
 count_words
 wc

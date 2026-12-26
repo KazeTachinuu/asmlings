@@ -157,7 +157,7 @@ for name in ("exercises", "solutions", "hints", "expected", "scripts",
              "c_helpers"):
     shutil.copytree(f"{ROOT}/{name}", f"{DIR}/{name}")
 shutil.copy(f"{ROOT}/asmlings", DIR)
-for name in sorted(os.listdir(f"{DIR}/solutions"))[:7]:
+for name in sorted(os.listdir(f"{DIR}/solutions"))[:9]:
     shutil.copy(f"{DIR}/solutions/{name}", f"{DIR}/exercises/{name}")
 
 # The first part of the film: one line to write
@@ -168,7 +168,7 @@ with open(f"{DIR}/exercises/02_exit_code.s", "w") as f:
     f.write(solution.replace(line, ""))
 
 # The project is at its first step: only the first line of the card is there
-CARD = f"{DIR}/exercises/07_card.s"
+CARD = f"{DIR}/exercises/09_card.s"
 with open(CARD) as f:
     solution = f.read()
 first, *others = re.findall(r"^ *\.ascii .*\n", solution, re.M)
@@ -216,13 +216,13 @@ try:
     press(0, "Enter", wait=0.12, seconds=0.3)
     until("Exercise passed")
     until("quit")
-    show(0, 2.5)
+    show(0, 4)
 
     # the next one is a project
     tmux("send-keys", "-t", ":.1", "n")
     until("Project, Card")
     until("quit")
-    tmux("send-keys", "-t", ":.0", "-l", ":e exercises/07_card.s")
+    tmux("send-keys", "-t", ":.0", "-l", ":e exercises/09_card.s")
     tmux("send-keys", "-t", ":.0", "Enter")
     tmux("send-keys", "-t", ":.0", "-l", "/^# TASK")
     tmux("send-keys", "-t", ":.0", "Enter", "z", "t")

@@ -1,34 +1,30 @@
-Write a loop that only looks for the end:
-load a byte, leave if it is 0, go to the next index, jump back.
-Then add the counting.
+Begin with one read and one write, without a loop.
+The short input Hello should pass. Then add the loop.
+How many bytes must write print? It is not always 16.
 ---
-Go through the text one byte at a time, until you find the 0:
+This is the path when the input has 36 bytes:
 
-> letter   a    n         a    v    o   ...    n    a   end
-> byte    97  110   32   97  118  111   ...  110   97    0
-> %rdi     1    1    1    2    2    2   ...    7    8   stop
+> read ──> 16 ──> write 16 ──┐
+> read ──> 16 ──> write 16 ──┤  jump back to read
+> read ──>  4 ──> write  4 ──┘
+> read ──>  0 ──> leave
 
-Three things change from the array of numbers:
+At the third turn, the buffer still holds 12 old bytes.
+So write must print only what read has just given.
 
-| the size | a letter is 1 byte, so load it with movzbl
-| the choice | is this byte equal to 97?
-| the end | no count: leave the loop when the byte is 0
+This number is in %rax, but write needs it in %rdx,
+and needs its own number in %rax.
+Which one must you do first?
 
-So there are two tests in a turn,
-and the last line of a turn always jumps back.
+To try it, use echo: echo Hello | ./asmlings run 35
 ---
-Prepare the address, the result and the index before the loop.
-Then load a letter, and leave at the end of the text:
+After read, leave if there is nothing. If not, save the size
+in %rdx before %rax is used again:
 
-  next_letter:
-      movzbl (%rsi, %r8), %eax
-      testq %rax, %rax
-      jz end_of_text
+  testq %rax, %rax
+  jz end_of_input
+  movq %rax, %rdx
 
-Next, count it only if it is an a:
-
-  cmpq $97, %rax
-  jne not_an_a
-  incq %rdi
-
-At not_an_a, go to the next index, then jump to next_letter.
+Then fill the other registers for write, and call it.
+Put one label before read and jump back to it after write.
+Put end_of_input after this jump, just before the exit.

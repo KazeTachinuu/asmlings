@@ -24,8 +24,22 @@ An exercise is made of four files:
 | `expected/NN.txt` | How it is checked. See [the format](expected/README.md) |
 | `hints/NN.txt` | Three hints separated by `---`, from small to big |
 
+An exercise has one new idea, and at most 100 words before the code.
 Text has at most 72 columns in exercises and 70 in hints. Break lines at the end
 of a sentence, or after a comma.
+
+The learner should understand by finding out, not by being told:
+
+1. Start from a program with one mistake that makes sense, one they could make.
+2. Never name the trap in the text, the comments or the messages.
+3. Give a clue they can read: 108 is the number in place 8.
+4. After a mistake, ask a question about it (`Q` in the expected file).
+5. Once it passes, say why it works (`W`), in one or two lines.
+
+No magic: use an instruction, a symbol or a GDB command only once an exercise
+has explained it. Write characters as characters: `$'0'`, not `$48`.
+
+Tell only what nobody can guess, such as the number of a system call.
 
 In a hint, asmlings adds the spacing and the colors:
 

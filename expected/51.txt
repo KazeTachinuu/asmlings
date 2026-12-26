@@ -1,2 +1,6 @@
+Q crash:Is the address it used really an address?
+W The crash was far from the bug.
+W You followed the bad value back to the place where it was made.
 # 9 + 25
 X 34
+D

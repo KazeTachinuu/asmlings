@@ -2,21 +2,16 @@
 # Exercise 49: Reading a Number with C
 # ----------------------------------------------------------------------
 #
-# In C, this reads a number from the standard input:
+# In C, this reads a number:
 #
 #     long n;
 #     scanf("%ld", &n);
 #
-# Why &n? scanf must write in n, so it needs its address.
-# Here n is a local variable, in the frame of main.
+# scanf writes in n, so it needs its address.
+# Here, n is a local variable of main, at -8(%rbp).
 #
-# scanf can take any number of arguments. For such functions,
-# %al must say how many of them are floating-point numbers.
-# You have none, so set %eax to 0 just before the call.
-#
-# After the prologue, %rsp is a multiple of 16. Keep it like this:
-# reserve 16 bytes, even if n needs only 8.
-# After the call, n is in memory: read it from there.
+# One rule for scanf and printf: put 0 in %eax before the call.
+# It says that no argument is a floating-point number.
 #
 # TASK
 #

@@ -1,36 +1,29 @@
-Open the file first: it happens once, before the loop.
-Then write the loop: read, look at the result, write, go back.
+For step 1, write a loop that reads and writes, as in Echo.
+The first case then passes. After that, add the file.
 ---
-Open the file once, then read and write in a loop:
+Only the start is different. After that, it is the same loop:
 
-> openat ──> read ──> how many bytes?
->             ^         │
->             │         ├── 0          finished
->             │         ├── negative   failed
->             │         └── more       write them
->             │                           │
->             └───────────────────────────┘
+> no argument ──> 0, the standard input ──┐
+>                                         ├──> %r12 ──> the loop
+> a file name ──> openat ─────────────────┘
 
-Keep the descriptor in %r12, because the loop uses it each time.
+How do you know if there is an argument?
+argc is at (%rsp), and it is 1 when there is only the program name.
 
-One cmpq is enough for the three cases.
-You can put two jumps after it: a jump does not change the flags.
-
-Write as many bytes as read gave you, and not SIZE.
-The last part of a file is often shorter.
+You also need a buffer in .bss.
 ---
-openat is the same as before, with $O_RDONLY in %rdx.
-Then the loop starts with a read:
+The part that chooses the descriptor:
+
+  _start:
+      movq $STDIN, %r12
+      cmpq $1, (%rsp)
+      je copy
+
+After it, open the file, and put its descriptor in %r12.
+Then comes the loop that both cases share:
 
   copy:
-      movq $SYS_read, %rax
-      movq %r12, %rdi
-      leaq buffer(%rip), %rsi
-      movq $SIZE, %rdx
-      syscall
-      cmpq $0, %rax
-      jl failed
-      je finished
 
-Move %rax to %rdx, write that many bytes to the screen,
-and jump back to copy.
+It is the loop of Echo, with %r12 in place of STDIN.
+After read, a negative result goes to failed, 0 is the end.
+You wrote the path failed in the previous exercise: copy it.

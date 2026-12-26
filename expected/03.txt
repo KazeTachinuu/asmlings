@@ -1,1 +1,2 @@
+W The result was far above 255, and an exit code keeps only its last 8 bits.
 P 209

@@ -1,20 +1,23 @@
-Write two pushes before the write, and two pops after it.
-Then check the order: which count must come back first?
+In GDB, use starti, then layout regs to see the registers.
+Then use stepi: which line makes rcx light up by surprise?
+
+If the stars disturb the screen, press Ctrl+L.
 ---
-popq does not know which register a value came from.
-It takes the last value, whatever it is.
-So restore in the reverse order:
+Two lines take your registers:
+
+| movq $STDOUT, %rdi | you wrote it: write needs %rdi
+| syscall | the CPU keeps its return address in %rcx
+
+Your counts must be somewhere else between these lines.
+Push them before, and pop them after.
+
+And remember which one popq takes first:
 
 >  push A        A
 >  push B        A  B
 >                       write runs, the stack does not change
 >  pop into B    A
 >  pop into A
-
-If you pop in the same order as you pushed, the two counts are
-swapped, and the loop does not stop at 5.
-
-Each push needs one pop, at each turn of the loop.
 ---
 Before the write:
 

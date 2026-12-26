@@ -1,21 +1,19 @@
-Write down the values of a and b after each line of the swap.
-When does one of them disappear?
+In the hexadecimal value of %rbx, two digits are one byte.
+Cut it in pairs, and start from the right.
 ---
-Here is what the program does now:
+This is %rbx, with its bytes from right to left:
 
->                      a     b     %rax   %rcx
-> start               10    20
-> read b              10    20      20
-> write to a          20    20      20           <── 10 is lost
-> read a              20    20      20     20
-> write to b          20    20      20     20
+>  0x  50  4c  45  48
+>      P   L   E   H
 
-Writing to memory erases the old value.
-So both values must be in registers before you write anything.
+You asked for one letter, and got all of them.
+The first byte in memory is the lowest one in the register.
+
+You need an instruction that takes a single byte.
 ---
-No new line is needed, only another order.
-This line reads a too late:
+The first letter:
 
-  movq a(%rip), %rcx
+  movzbl (%rsi), %ebx
 
-Move it up, so that it runs before a is erased.
+Do the same for the third one, 2 bytes further.
+The lower half of %r9 is called %r9d.

@@ -1,33 +1,23 @@
-Fill the five registers of the table, then syscall.
-The file name is argv[1]. It is on the stack, at 16(%rsp).
+Add the comparison just after the syscall of openat.
+If the result is less than 0, jump over the good message.
 ---
-The descriptor goes from openat to write:
+There are two paths, and both end at exit:
 
-> openat ──> %rax ──> negative? ── yes ──> failed
->                         │
->                         no
->                         │
->                         v
->                 keep it in %r12 ──> write
+> openat ──> negative? ── no ───> The file is there ──> exit
+>                 │                                      ^
+>                 └────── yes ──> error, on STDERR ──────┘
 
-Keep it in another register, because %rax is needed for write.
-
-A file name must end with a byte 0. An argument already does.
-When the program ends, Linux closes the file for you.
-
-If the file is created but stays empty,
-look at the descriptor that you give to write.
+The error is an ordinary write. Only %rdi changes: STDERR.
+Where can you put this path, so that the good one skips it?
 ---
-Open the file, check, and keep the descriptor:
+Just after the syscall:
 
-  movq $SYS_openat, %rax
-  movq $AT_FDCWD, %rdi
-  movq 16(%rsp), %rsi
-  movq $OPTIONS, %rdx
-  movq $MODE, %r10
-  syscall
   cmpq $0, %rax
   jl failed
-  movq %rax, %r12
 
-Then write the message as usual, with %r12 copied to %rdi.
+Then, just before exit:
+
+  failed:
+
+After this label, write error with STDERR in %rdi,
+and put 1 in %rdi for the exit code.

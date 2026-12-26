@@ -1,2 +1,11 @@
-O 357\n4096\n0\n
+Q 4:one, two, three. Look at the drawing: what is the other word?
+W The name of the program is the first word you typed, so Linux gives it too.
+A one
+A two
+A three
+X 3
+---
 X 0
+---
+A hello
+X 1

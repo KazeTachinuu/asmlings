@@ -1,1 +1,3 @@
+W movq copies: for one line, 25 was in both registers.
+W Then the next line erased it in %rax, and your copy was safe.
 X 25

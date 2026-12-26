@@ -1,30 +1,16 @@
-Type the commands in a second terminal.
-print/d shows the value in decimal.
+The message gives the four numbers that are allowed.
+And look again: how many times does %rax count in this line?
 ---
-A breakpoint stops the program just before an instruction:
+The same register can be BASE and INDEX:
 
->     subq $321, %rbx
-> checkpoint:              <── GDB stops here
->     movq $0, %rbx            this line has not run yet
+>        2(%rbx, %rbx, 8)
+>        │   │     │   │
+>        │   │     └───┴──  %rbx x 8
+>        │   └────────────  + %rbx
+>        └────────────────  + 2
 
-So %rbx still has the value you need.
-
-If GDB says "No symbol table is loaded",
-you started it without the name of the program:
-
-  gdb /tmp/gdb
-
-If GDB asks to enable debuginfod, answer n.
-
-Two more commands, to explore:
-
-| stepi | execute one instruction
-| info registers | show all the registers
+This is %rbx x 9 + 2, not x 8.
+What does the line of the exercise ask for, with a 5?
 ---
-Inside GDB, type these three lines:
-
-  break checkpoint
-  run
-  print/d $rbx
-
-GDB answers with $1 = and a number. That number is the answer.
+With a scale of 5, it would be %rax x 6.
+You need %rax once, then 4 times.

@@ -1,1 +1,3 @@
-X 53
+W One digit is 4 bits, so moving 8 bits removes two digits: 10.
+W The mask 0xFF then keeps the last two that are left: 2A.
+P 42

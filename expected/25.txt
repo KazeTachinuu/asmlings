@@ -1,1 +1,14 @@
-P 42
+Q 1:The letter was not y. After movq $0, %rdi, which line runs next?
+W A label is only a name for a place. The CPU does not stop there.
+W Without a jump, the next line always runs.
+I y
+X 1
+---
+I n
+X 0
+---
+I z
+X 0
+---
+I x
+X 0

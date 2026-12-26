@@ -1,3 +1,8 @@
+Q loop:%rcx should go down from 5. What does it hold now?
+Q loop:In GDB, stepi over the syscall, and look at it before and after.
+W syscall puts its return address in %rcx, so no count can stay there.
+W And %rdi belonged to you and to write at the same time.
+D
 T 500
 O *****
 X 5

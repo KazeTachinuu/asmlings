@@ -1,1 +1,4 @@
-X 53
+Q 25:The program calculated 50 + 17. Which register holds 67?
+W The result goes to the second place, and the first one does not change.
+W It is the same order as movq: source, then destination.
+X 42

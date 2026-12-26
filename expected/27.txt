@@ -1,22 +1,14 @@
-I 5
+W A value AND itself does not change, so the flags describe the register.
+# No input at all
+I
 X 1
 ---
+I hello
+X 0
+---
+# The character 0 is not the number 0
 I 0
-X 1
----
-I 9
-X 1
----
-# The character just before 0
-I /
 X 0
 ---
-# The character just after 9
-I :
-X 0
----
-I a
-X 0
----
-I !
+I \n
 X 0

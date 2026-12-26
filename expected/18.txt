@@ -1,1 +1,6 @@
-X 74
+Q output:The byte 7 was printed. Is it the byte of the character 7?
+Q output:The command man ascii lists all the characters.
+W The number 7 and the character 7 are not the same byte.
+W The characters 0 to 9 are the bytes 48 to 57, so add '0'.
+X 0
+O Level 7\n

@@ -1,1 +1,2 @@
-P 26
+W jnz does not count the turns. It only looks at the last result.
+X 42

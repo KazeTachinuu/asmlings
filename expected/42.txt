@@ -1,2 +1,8 @@
+Q 0:What is in %rcx before the call of square, and after it?
+Q 24:The two sums are right now. But where is the total of _start?
+Q 24:Who promised to preserve %rbx?
+W %rbx survives a call only because every function that uses it puts it back.
+W This time, that function was yours.
 # 34 + 20: _start keeps the total in %rbx
+D
 X 54

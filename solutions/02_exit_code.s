@@ -12,7 +12,6 @@
 #
 # In the code, a number takes a $ sign: $5, $60.
 # So does a name that stands for a number: $SYS_exit.
-# Without the $, it would mean a place in memory.
 #
 # TASK
 #

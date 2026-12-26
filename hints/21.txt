@@ -1,34 +1,26 @@
-You have done each part before:
-
-| read a line | Reading Input
-| load one character | Working with Bytes
-| print a digit | Writing a Byte
-
-The second digit is 2 bytes after the first one.
+Start with movzbl: load the character into %edi.
+Then look at the table: which bit is not worth an even number?
 ---
-The input is made of characters, not numbers:
+Every bit is worth an even number, except the last one.
+So the last bit alone says if the number is odd:
 
->  buffer
->    │
->    v
-> ┌─────┬─────┬─────┬─────┐
-> │ '3' │ '+' │ '4' │ \n  │   characters
-> │ 51  │ 43  │ 52  │ 10  │   the bytes in memory
-> └─────┴─────┴─────┴─────┘
->    0     1     2     3
+>       128  64  32  16   8   4   2   1
+>  6      0   0   1   1   0   1   1   0     even
+>  7      0   0   1   1   0   1   1   1     odd
+>                                     ^
 
-| 51 - 48 = 3 | from a character to a number
-| 7 + 48 = 55 | from a number to a character
+You do not need to subtract '0': it is 48, an even number,
+so the character is odd when the digit is odd.
 
-Reserve a buffer for the input in .bss.
-For the answer, prepare a short text in .data and change one byte.
+Your mask must keep this bit, and clear all the others:
+
+| to keep the last 4 bits | 0b00001111, or 15
+| to keep the last bit | ?
 ---
-After read, the key part turns the two characters into numbers:
+Load the byte that %rsi points to:
 
-  movzbl (%rsi), %eax
-  movzbl 2(%rsi), %ecx
-  subq $48, %rax
-  subq $48, %rcx
+  movzbl (%rsi), %edi
 
-Add them, then turn the result back into a character.
-Store it in your text, as you did for the level, and print it.
+Then keep only its last bit, which is worth 1:
+
+  andq $1, %rdi

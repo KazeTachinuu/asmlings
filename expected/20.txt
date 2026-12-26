@@ -1,13 +1,11 @@
-I test\n
-X 5
+I 3+4\n
+O 7\n
 ---
-I a longer line\n
-X 14
+I 0+0\n
+O 0\n
 ---
-# Empty input
-I
-X 0
+I 2+7\n
+O 9\n
 ---
-# More than the buffer can hold
-I 0123456789012345678901234567890123456789012345678901234567890123456789\n
-X 64
+I 8+0\n
+O 8\n

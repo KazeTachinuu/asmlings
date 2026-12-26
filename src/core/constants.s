@@ -32,7 +32,11 @@
 .equ RULE_WIDTH,            68
 .equ LABEL_WIDTH,           12      # results
 .equ HARD_WRAP,             74      # hints are written for this many columns
-.equ REG_VALUE_WIDTH,       10
+.equ GDB_NAME_WIDTH,        15      # columns of "info registers"
+.equ GDB_HEX_WIDTH,         20
+.equ GDB_VALUE_WIDTH,       18
+.equ GDB_NOTE_FROM,         75      # narrower, there is no room for a note
+.equ GDB_TAUGHT,            0x3036  # "06": the exercise that teaches GDB
 .equ ARGUMENTS_SIZE,        0x100000 # above the first %rsp: arguments, names
 .equ OVERFLOW_SIZE,         0x400000 # a stack this big means endless calls
 .equ STACK_LIMIT,           0x4000000 # further than this from the start is not the stack
@@ -123,6 +127,7 @@
 # Offsets in struct user_regs_struct
 .equ REG_RAX,               80
 .equ REG_RCX,               88
+.equ REG_RBP,               32
 .equ REG_R11,               48
 .equ REG_RDI,               112
 .equ REG_ORIG_RAX,          120

@@ -5,8 +5,12 @@
 # This program should calculate (10 + 5) x 3 and exit with 45,
 # but it does not.
 #
-# When it fails, asmlings shows the registers at exit.
-# Is the right value there, but in an unexpected place?
+# To find a bug, do not change lines until it works.
+# Ask three questions:
+#
+#     1. What did I expect?                 45 in %rdi
+#     2. What do I see?                     look at the registers
+#     3. Which line makes the difference?   follow the values
 #
 # TASK
 #

@@ -2,24 +2,20 @@
 # Exercise 54: The Last Digit
 # ----------------------------------------------------------------------
 #
-# How do you print the number 357?
-# In memory it is one number. On the screen it is three characters.
-# You have to take it apart, and a division by 10 does that:
+# 357 is one number in memory, but three characters on the screen.
+# A division by 10 takes it apart:
 #
 #     357 / 10    is 35, and the remainder is 7
 #
-# The remainder is the last digit.
+# The remainder is the last digit. As a reminder, for divq:
 #
-# A reminder of how divq works:
-#
-#     before    the number in %rax, and 0 in %rdx
-#     divisor   in a register, never a number
+#     before    the number in %rax, 0 in %rdx, a register as divisor
 #     after     the quotient in %rax, the remainder in %rdx
 #
 # TASK
 #
 # Write print_last_digit. It prints the last digit of %rdi.
-# The digit 7 on the screen is the character 48 + 7.
+# The digit 7 on the screen is the character '0' + 7.
 #
 # The program calls it with 357, 42 and 1000, so it must print 720.
 #
@@ -40,7 +36,7 @@ _start:
     movq $1000, %rdi
     call print_last_digit
 
-    movq $10, %rdi              # a new line
+    movq $'\n', %rdi            # a new line
     call print_char
 
     movq $SYS_exit, %rax
@@ -53,7 +49,7 @@ print_last_digit:
     movq $10, %rcx
     divq %rcx
     movq %rdx, %rdi             # the remainder is the digit
-    addq $48, %rdi              # and now a character
+    addq $'0', %rdi             # and now a character
     call print_char
     ret
 

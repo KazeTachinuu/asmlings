@@ -1,35 +1,37 @@
-For step 1, the call to read is the one of the previous exercise.
-Then call to_number, and give its result to print_number.
-Add the loop only when one number is printed.
+Divide by 10 in a loop, and store each digit in memory.
+Stop when the quotient is 0, not the digit: 4096 has a 0 inside.
+Go back before you store: digits_end is just after the buffer.
 ---
-The data goes through your functions:
+The buffer during the work on 357, and where %rsi points:
 
->  read         to_number      print_number, print_char
->  "3" ───────> 3 ───────────> 3, new line
->               │     ^
->               v     │
->               not 0: subtract 1
+>                   ┌───┬───┬───┬───┐
+> at the start      │   │   │   │   │ <── %rsi, after the end
+>                   ├───┼───┼───┼───┤
+> 357: go back, 7   │   │   │   │ 7 │
+>                   ├───┼───┼───┼───┤
+>  35: go back, 5   │   │   │ 5 │ 7 │
+>                   ├───┼───┼───┼───┤
+>   3: go back, 3   │   │ 3 │ 5 │ 7 │
+>                   └───┴───┴───┴───┘
+>                         ^
+>                         %rsi at the end: the text starts here
 
-You have to write three things yourself:
+The text goes from %rsi to digits_end.
+So its length is digits_end - %rsi, which is 3.
 
-| .bss | a buffer for the text
-| before the loop | read, then to_number
-| the loop | print, stop after 0, or subtract 1
-
-Your functions change %rax and %rdi.
-Which register keeps its value during a call?
+Test the quotient at the end of the loop, not at the start:
+0 has one digit too.
 ---
-The loop, with the current number in %rbx:
+One turn of the loop:
 
-  count:
-      movq %rbx, %rdi
-      call print_number
-      movq $10, %rdi
-      call print_char
-      testq %rbx, %rbx
-      jz finished
-      decq %rbx
-      jmp count
+  .Lnext_digit:
+      xorl %edx, %edx
+      divq %rcx
+      addq $'0', %rdx
+      decq %rsi
+      movb %dl, (%rsi)
 
-Before it, call read with a buffer of 32 bytes in .bss.
-Then give the address of the buffer to to_number.
+Finish it: jump back if %rax is not 0.
+
+For part 2, load the address of digits_end in %rdx with leaq,
+then subtract %rsi from it.

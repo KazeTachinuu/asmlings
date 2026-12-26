@@ -1,24 +1,27 @@
-Add two lines: compare %rax with 121, then jump.
-Find the label of the path for the letter y.
+Ask one question first: is the character before 0?
+Write a cmpq and a jump for it. Then do the same for after 9.
 ---
-There are two paths, and both end at exit:
+Each question can send the character out:
 
->               compare
->                  │
->         ┌────────┴────────┐
->     not equal           equal
->         │                 │
->    %rdi is 0           is_yes:
->    jmp exit          %rdi is 1
->         │                 │
->         └─────> exit <────┘
+>  0  ...  47 │ '0' ...  '9' │ 58  ...  255
+>  too small  │   a digit    │  too large
+>  not_digit  │              │  not_digit
 
-If je does not jump, the next line runs: this is the left path.
-Without jmp exit, it would continue into the right path too.
+Jump when the answer is bad. If no jump is taken,
+the program arrives at the line for a digit.
 
-A number needs a $ in front of it, and comes first.
+'0' and '9' are digits too, so they must not jump.
+Read each jump from right to left to be sure:
+
+  cmpq $20, %rbx
+  jg too_large
+
+This says: if %rbx is greater than 20, go to too_large.
 ---
-Compare the character with 121, then jump if they are equal:
+The first question:
 
-  cmpq $121, %rax
-  je is_yes
+  cmpq $'0', %rax
+  jl not_digit
+
+Write the second one the same way,
+with '9' and the jump for greater.

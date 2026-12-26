@@ -1,29 +1,33 @@
-For step 1, write a loop that reads and writes, as in Echo.
-The first case then passes. After that, add the file.
+Read "hi  you" with your finger, letter by letter.
+At which letters do you count one more? What was just before them?
 ---
-Only the start is different. After that, it is the same loop:
+Follow "hi  you", with %rdx at 0 at the start:
 
-> no argument ──> 0, the standard input ──┐
->                                         ├──> %r12 ──> the loop
-> a file name ──> openat ─────────────────┘
+> byte           h   i           y   o   u
+> %rdx before    0   1   1   0   0   1   1
+> %rdx after     1   1   0   0   1   1   1
+> %rdi (words)   1   1   1   1   2   2   2
+>                ^               ^
+>                a word starts here: %rdx goes from 0 to 1
 
-How do you know if there is an argument?
-argc is at (%rsp), and it is 1 when there is only the program name.
+Three things can happen:
 
-You also need a buffer in .bss.
+| a separator | set %rdx to 0
+| a letter, and %rdx is 1 | nothing, it is the same word
+| a letter, and %rdx is 0 | set %rdx to 1, count a word
+
+Test %rcx before you load a byte. The text can be empty.
 ---
-The part that chooses the descriptor:
+The separator only says: I am outside.
 
-  _start:
-      movq $STDIN, %r12
-      cmpq $1, (%rsp)
-      je copy
+  separator:
+      xorl %edx, %edx
+      jmp next_byte
 
-After it, open the file, and put its descriptor in %r12.
-Then comes the loop that both cases share:
+For any other byte, look at %rdx:
 
-  copy:
-
-It is the same loop as in the previous exercise,
-with the same ends: finished, failed and exit.
-The error message at failed is there too: copy it, with its text.
+      testq %rdx, %rdx
+      jnz next_byte
+      movq $1, %rdx
+      incq %rdi
+      jmp next_byte

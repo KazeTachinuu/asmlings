@@ -2,22 +2,19 @@
 # Exercise 39: Saving a Register
 # ----------------------------------------------------------------------
 #
-# This loop should print 5 stars, then exit with the number of stars.
-# But the stars never stop.
+# This loop should print 5 stars, then exit with the number
+# of stars. But the stars never stop.
 #
 #     %rcx    how many stars are left
 #     %rdi    how many stars are printed
 #
-# But write needs %rdi for its own argument,
-# and syscall overwrites %rcx. Both counts are lost at the first star.
-#
-# The stack solves this. Save a register before it is overwritten,
-# and restore it afterwards. The last one pushed is popped first.
-# The syscall does not touch the stack.
+# The code looks right. So look at the two registers instead:
+# do they still hold what they should?
 #
 # TASK
 #
-# Repair the loop: keep both counts safe around the write.
+# Find which lines change the two counts.
+# Then keep the counts safe on the stack during that time.
 # The program must print ***** and exit with 5.
 #
 # ----------------------------------------------------------------------

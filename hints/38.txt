@@ -1,27 +1,23 @@
-Write one popq, and note which value it takes: 42 or 99?
-Then write the second one, into another register.
+The commands are the ones you know, with one more at the end:
+break, run, then x/3gd $rsp.
 ---
-The stack works like a pile of plates:
-the last one placed is the first one taken.
+The full list, from the terminal to the stack:
 
->                 99
->     42          42          42
-> ─────────   ─────────   ─────────   ─────────
-> pushq $42   pushq $99     popq        popq
->                         takes 99    takes 42
+  as -g exercises/38_watch_stack.s -o /tmp/watch_stack.o
+  ld /tmp/watch_stack.o -o /tmp/watch_stack
+  gdb /tmp/watch_stack
 
-In memory, each value takes 8 bytes, and %rsp follows the last one:
+Then inside GDB:
 
->             ┌──────┐
->             │  42  │   higher address
->             ├──────┤
->   %rsp ──>  │  99  │   8 bytes lower
->             └──────┘
+  break checkpoint
+  run
+  x/3gd $rsp
 ---
-The first pop gives 99. You subtract from it, so put it in %rdi.
-The second pop gives 42, in any other register:
+GDB shows two values on the first line, and one on the second:
 
-  popq %rdi
-  popq %rcx
-
-Now subtract %rcx from %rdi.
+>   address:      1st value    2nd value
+>   address:      3rd value
+>
+>   1st   (%rsp)      the last one pushed
+>   2nd   8(%rsp)     the answer
+>   3rd   16(%rsp)    the first one pushed

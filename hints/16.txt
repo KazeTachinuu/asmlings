@@ -1,22 +1,21 @@
-Bring both values into registers.
-Then it is a multiplication, as you did before.
+Write down the values of a and b after each line of the swap.
+When does one of them disappear?
 ---
-A label is a name for an address, and the value is stored there:
+Here is what the program does now:
 
->               memory
->             ┌────────┐
-> price ──>   │   14   │   8 bytes
->             ├────────┤
-> count ──>   │   3    │   8 bytes
->             └────────┘
+>                      a     b     %rax   %rcx
+> start               10    20
+> read b              10    20      20
+> write to a          20    20      20           <── 10 is lost
+> read a              20    20      20     20
+> write to b          20    20      20     20
 
-| leaq price(%rip), %rbx | the address of the first box
-| movq price(%rip), %rbx | 14, what the box contains
-
-There is no $ sign: you want what is in memory.
+Writing to memory erases the old value.
+So both values must be in registers before you write anything.
 ---
-Read the first value:
+No new line is needed, only another order.
+This line reads a too late:
 
-  movq price(%rip), %rdi
+  movq a(%rip), %rcx
 
-Read count into another register, then multiply %rdi by it.
+Move it up, so that it runs before a is erased.

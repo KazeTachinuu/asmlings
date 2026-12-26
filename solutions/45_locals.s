@@ -2,31 +2,24 @@
 # Exercise 45: Local Variables
 # ----------------------------------------------------------------------
 #
-# %rbx can keep one value during a call. What if you need more?
-# A function can keep them in its frame, under the saved %rbp.
+# A function can keep values in its frame, under the saved %rbp.
 # They are its local variables:
 #
 #        (%rbp)    saved %rbp
 #      -8(%rbp)    first local
 #     -16(%rbp)    second local
 #
-# First, lower %rsp to reserve the room, 8 bytes for each.
-# For four locals, it would be:
-#
-#     subq $32, %rsp
-#
-# Then a local is used like any place in memory:
-#
-#     movq %rcx, -8(%rbp)    writes %rcx in the first local
-#
-# Without the room, the next call pushes its return address there,
-# and overwrites your first local.
+# %rsp says where the next push goes.
 #
 # TASK
 #
-# Complete sum_of_cubes(a, b), with two locals.
-# The plan is in the code.
-# The sums are 35 and 65, so the exit code is 100.
+# sum_of_cubes(a, b) uses two locals. It should give 100,
+# but it exits with 131. The calculation is right!
+#
+# In GDB, this shows the first local. Look at it before
+# the first call of cube, then inside cube:
+#
+#     x/ga $rbp-8    the memory at -8(%rbp), with its name
 #
 # ----------------------------------------------------------------------
 
@@ -65,7 +58,7 @@ sum_of_cubes:
     call cube                   # cube(b)
     addq -16(%rbp), %rax
 
-    movq %rbp, %rsp             # give the room back
+    movq %rbp, %rsp             # drop everything above
     popq %rbp
     ret
 

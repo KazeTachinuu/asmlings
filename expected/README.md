@@ -37,6 +37,10 @@ How it is built and run:
 | `G` | Build with `gcc` and the C library |
 | `G path.c` | The same, together with a C file. With `c_helpers/strict.c`, C functions crash when the stack is not aligned |
 | `T 500` | Stop after 500 ms. Without `T`, the limit is 2000 ms |
+| `D` | Solved with GDB: a failure hides the registers, the stack and the line of the crash, and shows how to open the program in GDB |
+| `D strace` | The same, with strace |
+| `Q key:text` | A question for one mistake, in place of the tip. The key is the exit code, or `crash`, `loop` (it never exits), `output` (wrong output), `nothing` (no output) |
+| `W text` | What happened: the mechanism, shown once the exercise passes |
 | `C path` | Delete a file afterwards |
 | `# text` | A comment |
 
@@ -59,7 +63,7 @@ I Another line\n
 O Another line\n
 ```
 
-`G` and `T` go in the first case and apply to all of them.
+`G`, `T`, `D`, `Q` and `W` go in the first case and apply to all of them.
 
 ## Questions
 
