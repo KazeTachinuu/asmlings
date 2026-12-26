@@ -2,195 +2,195 @@
 
 # Print the logo, or only a blank line if it does not fit
 print_banner:
-    cmp qword ptr [rip + term_width], LOGO_WIDTH
+    cmpq $LOGO_WIDTH, term_width(%rip)
     jl print_newline
-    lea rdi, [rip + style_logo]
-    lea rsi, [rip + banner]
+    leaq style_logo(%rip), %rdi
+    leaq banner(%rip), %rsi
     jmp print_colored
 
-# Print colored message: rdi = color, rsi = message
+# Print colored message: %rdi = color, %rsi = message
 # Prints: color + message + reset
 print_colored:
-    push rbx
-    push r12
-    mov r12, rsi
+    pushq %rbx
+    pushq %r12
+    movq %rsi, %r12
     call print_str              # print color
-    mov rdi, r12
+    movq %r12, %rdi
     call print_str              # print message
     call print_reset
-    pop r12
-    pop rbx
+    popq %r12
+    popq %rbx
     ret
 
 print_str:
-    push rbx
-    mov rbx, rdi
+    pushq %rbx
+    movq %rdi, %rbx
     call str_len
-    mov rdx, rax
-    mov rax, SYS_WRITE
-    mov rdi, 1
-    mov rsi, rbx
+    movq %rax, %rdx
+    movq $SYS_WRITE, %rax
+    movq $1, %rdi
+    movq %rbx, %rsi
     syscall
-    pop rbx
+    popq %rbx
     ret
 
 print_char:
-    push rdi
-    mov rax, SYS_WRITE
-    mov rdi, 1
-    mov rsi, rsp
-    mov rdx, 1
+    pushq %rdi
+    movq $SYS_WRITE, %rax
+    movq $1, %rdi
+    movq %rsp, %rsi
+    movq $1, %rdx
     syscall
-    pop rdi
+    popq %rdi
     ret
 
 print_newline:
-    lea rdi, [rip + msg_newline]
+    leaq msg_newline(%rip), %rdi
     jmp print_str
 
 print_reset:
-    lea rdi, [rip + color_reset]
+    leaq color_reset(%rip), %rdi
     jmp print_str
 
-# Print rdi as an unsigned number
+# Print %rdi as an unsigned number
 print_number:
     call format_number
-    mov rdi, rax
+    movq %rax, %rdi
     jmp print_str
 
-# Write rdi in base 10 into dec_buf
-# Returns: pointer to the first digit in rax
+# Write %rdi in base 10 into dec_buf
+# Returns: pointer to the first digit in %rax
 format_number:
-    mov rax, rdi
-    lea rsi, [rip + dec_buf + 23]
-    mov byte ptr [rsi], 0
-    mov ecx, 10
+    movq %rdi, %rax
+    leaq dec_buf+23(%rip), %rsi
+    movb $0, (%rsi)
+    movl $10, %ecx
 .fn_loop:
-    xor edx, edx
-    div rcx
-    add dl, '0'
-    dec rsi
-    mov [rsi], dl
-    test rax, rax
+    xorl %edx, %edx
+    divq %rcx
+    addb $'0', %dl
+    decq %rsi
+    movb %dl, (%rsi)
+    testq %rax, %rax
     jnz .fn_loop
-    mov rax, rsi
+    movq %rsi, %rax
     ret
 
 format_signed:
-    test rdi, rdi
+    testq %rdi, %rdi
     jns format_number
-    neg rdi
+    negq %rdi
     call format_number
-    dec rax
-    mov byte ptr [rax], '-'
+    decq %rax
+    movb $'-', (%rax)
     ret
 
-# Write rdi as "0x..." into hex_buf
-# Returns: hex_buf in rax
+# Write %rdi as "0x..." into hex_buf
+# Returns: hex_buf in %rax
 format_hex:
-    lea rsi, [rip + hex_buf + 20]
-    mov byte ptr [rsi], 0
+    leaq hex_buf+20(%rip), %rsi
+    movb $0, (%rsi)
 .fh_loop:
-    mov eax, edi
-    and eax, 15
-    add al, '0'
-    cmp al, '9'
+    movl %edi, %eax
+    andl $15, %eax
+    addb $'0', %al
+    cmpb $'9', %al
     jbe .fh_store
-    add al, 'a' - '9' - 1
+    addb $('a' - '9' - 1), %al
 .fh_store:
-    dec rsi
-    mov [rsi], al
-    shr rdi, 4
+    decq %rsi
+    movb %al, (%rsi)
+    shrq $4, %rdi
     jnz .fh_loop
-    mov byte ptr [rsi - 1], 'x'
-    mov byte ptr [rsi - 2], '0'
-    lea rax, [rsi - 2]
+    movb $'x', -1(%rsi)
+    movb $'0', -2(%rsi)
+    leaq -2(%rsi), %rax
     ret
 
 # Print a text in quotes with \n, \0... made visible, then a newline
-# rdi = text, rsi = length
+# %rdi = text, %rsi = length
 print_quoted:
-    mov edx, QUOTED_MAX
+    movl $QUOTED_MAX, %edx
     jmp print_quoted_max
 
 # Same, for a text that is only a reminder
 print_quoted_short:
-    mov edx, QUOTED_SHORT
+    movl $QUOTED_SHORT, %edx
 
-# Same, cut after rdx bytes
+# Same, cut after %rdx bytes
 print_quoted_max:
-    push rbx
-    push r12
-    push r13
-    push r14
-    push r15
-    mov r15, rsi                    # length
-    mov rbx, rdi
-    lea r12, [rdi + rsi]
-    lea r13, [rdi + rdx]     # where to cut
-    mov r14d, LABEL_WIDTH + 5       # column, after the label and the quote
-    lea rdi, [rip + msg_quote]
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    pushq %r14
+    pushq %r15
+    movq %rsi, %r15                 # length
+    movq %rdi, %rbx
+    leaq (%rdi, %rsi), %r12
+    leaq (%rdi, %rdx), %r13  # where to cut
+    movl $(LABEL_WIDTH + 5), %r14d  # column, after the label and the quote
+    leaq msg_quote(%rip), %rdi
     call print_str
 .pq_loop:
-    cmp rbx, r12
+    cmpq %r12, %rbx
     jae .pq_done
-    cmp rbx, r13
+    cmpq %r13, %rbx
     jae .pq_cut
-    lea rax, [r14 + 6]              # room for \x00 and the last quote
-    cmp rax, [rip + term_width]
+    leaq 6(%r14), %rax              # room for \x00 and the last quote
+    cmpq term_width(%rip), %rax
     jle .pq_fits
     call print_newline
-    lea rdi, [rip + msg_empty]
-    mov esi, LABEL_WIDTH + 5
-    mov r14d, esi
+    leaq msg_empty(%rip), %rdi
+    movl $(LABEL_WIDTH + 5), %esi
+    movl %esi, %r14d
     call print_padding
 .pq_fits:
-    movzx edi, byte ptr [rbx]
-    inc rbx
-    inc r14
-    cmp dil, 10
+    movzbl (%rbx), %edi
+    incq %rbx
+    incq %r14
+    cmpb $'\n', %dil
     je .pq_newline
-    cmp dil, 32
+    cmpb $32, %dil
     jb .pq_binary
-    cmp dil, 127
+    cmpb $127, %dil
     jae .pq_binary
     call print_char
     jmp .pq_loop
 .pq_newline:
-    inc r14
-    lea rdi, [rip + esc_newline]
+    incq %r14
+    leaq esc_newline(%rip), %rdi
     call print_str
     jmp .pq_loop
 .pq_binary:
-    sub r13, QUOTED_BINARY - 1
-    add r14, 3
-    push rdi
-    lea rdi, [rip + esc_byte]
+    subq $(QUOTED_BINARY - 1), %r13
+    addq $3, %r14
+    pushq %rdi
+    leaq esc_byte(%rip), %rdi
     call print_str
-    pop rdi
-    or edi, 0x100                   # force two digits: 0x1NN
+    popq %rdi
+    orl $0x100, %edi                # force two digits: 0x1NN
     call format_hex
-    lea rdi, [rax + 3]
+    leaq 3(%rax), %rdi
     call print_str
     jmp .pq_loop
 .pq_cut:
     # Two long texts can start the same, so also show the length
-    lea rdi, [rip + msg_cut]
+    leaq msg_cut(%rip), %rdi
     call print_str
-    mov rdi, r15
+    movq %r15, %rdi
     call print_number
-    lea rdi, [rip + msg_bytes]
+    leaq msg_bytes(%rip), %rdi
     call print_str
     jmp .pq_return
 .pq_done:
-    lea rdi, [rip + msg_quote_end]
+    leaq msg_quote_end(%rip), %rdi
     call print_str
 .pq_return:
-    pop r15
-    pop r14
-    pop r13
-    pop r12
-    pop rbx
+    popq %r15
+    popq %r14
+    popq %r13
+    popq %r12
+    popq %rbx
     ret
 
 esc_newline: .asciz "\\n"

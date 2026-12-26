@@ -4,123 +4,123 @@
 # Returns: exit status
 cmd_list:
     call load_exercises
-    cmp qword ptr [rip + exercise_count], 0
+    cmpq $0, exercise_count(%rip)
     je .cl_none
     call check_all
     call print_list
     call print_newline
-    xor eax, eax
+    xorl %eax, %eax
     ret
 .cl_none:
-    lea rdi, [rip + msg_no_exercises]
+    leaq msg_no_exercises(%rip), %rdi
     call print_problem
-    mov eax, 1
+    movl $1, %eax
     ret
 
 # Print all exercises from their recorded states, then the progress
 # In a terminal the list is laid out in columns so that it fits on one screen
 print_list:
-    push rbx
-    push r12
-    push r13
-    push r14
-    push r15
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    pushq %r14
+    pushq %r15
     call print_newline
     call print_title_line
     call print_rule
     call print_newline
-    xor edi, edi
+    xorl %edi, %edi
     call next_unsolved
-    mov r15, rax                    # where the learner is
+    movq %rax, %r15                 # where the learner is
 
-    # r13 = rows per column
-    mov r13, [rip + exercise_count]
-    cmp byte ptr [rip + stdout_is_tty], 0
+    # %r13 = rows per column
+    movq exercise_count(%rip), %r13
+    cmpb $0, stdout_is_tty(%rip)
     je .pli_start
-    mov edi, 3 * LIST_COLUMN
-    mov esi, 2
+    movl $(3 * LIST_COLUMN), %edi
+    movl $2, %esi
     call fit_width
-    xor edx, edx
-    mov ecx, LIST_COLUMN
-    div ecx
-    mov ecx, 1
-    test eax, eax
-    cmovnz ecx, eax                 # columns, from 1 to 3
-    lea rax, [r13 + rcx - 1]
-    xor edx, edx
-    div rcx
-    cmp rax, LIST_ROWS_MIN
-    mov ecx, LIST_ROWS_MIN
-    cmovb rax, rcx
-    mov r13, rax
+    xorl %edx, %edx
+    movl $LIST_COLUMN, %ecx
+    divl %ecx
+    movl $1, %ecx
+    testl %eax, %eax
+    cmovnz %eax, %ecx               # columns, from 1 to 3
+    leaq -1(%r13, %rcx), %rax
+    xorl %edx, %edx
+    divq %rcx
+    cmpq $LIST_ROWS_MIN, %rax
+    movl $LIST_ROWS_MIN, %ecx
+    cmovb %rcx, %rax
+    movq %rax, %r13
 .pli_start:
-    xor r12d, r12d                  # row
+    xorl %r12d, %r12d               # row
 .pli_row:
-    cmp r12, r13
+    cmpq %r13, %r12
     jge .pli_done
-    cmp r12, [rip + exercise_count]
+    cmpq exercise_count(%rip), %r12
     jge .pli_done
-    mov rbx, r12                    # index: row, row + rows, row + 2*rows
-    lea rdi, [rip + msg_margin]
+    movq %r12, %rbx                 # index: row, row + rows, row + 2*rows
+    leaq msg_margin(%rip), %rdi
     call print_str
 .pli_cell:
-    mov rdi, rbx
+    movq %rbx, %rdi
     call get_exercise_ptr
-    mov r14, rax
+    movq %rax, %r14
 
-    lea rdi, [rip + color_green]
-    lea rsi, [rip + symbol_check]
-    cmp byte ptr [r14 + MAX_PATH], STATE_PASSED
+    leaq color_green(%rip), %rdi
+    leaq symbol_check(%rip), %rsi
+    cmpb $STATE_PASSED, MAX_PATH(%r14)
     je .pli_symbol
-    lea rdi, [rip + color_yellow]
-    lea rsi, [rip + symbol_current]
-    cmp r14, r15
+    leaq color_yellow(%rip), %rdi
+    leaq symbol_current(%rip), %rsi
+    cmpq %r15, %r14
     je .pli_symbol
-    lea rdi, [rip + style_dim]
-    lea rsi, [rip + symbol_todo]
+    leaq style_dim(%rip), %rdi
+    leaq symbol_todo(%rip), %rsi
 .pli_symbol:
     call print_colored
-    mov rdi, r14
-    lea rsi, [rip + msg_empty]
+    movq %r14, %rdi
+    leaq msg_empty(%rip), %rsi
     call build_named_path           # the name alone, without ".s"
     call str_len_path
-    mov byte ptr [rax - 2], 0
-    mov rdi, r14
+    movb $0, -2(%rax)
+    movq %r14, %rdi
     call is_project
-    lea rdi, [rip + style_bold]     # a project stands out
-    lea rcx, [rip + msg_empty]
-    test eax, eax
-    cmovz rdi, rcx
-    lea rsi, [rip + path_buf]
+    leaq style_bold(%rip), %rdi     # a project stands out
+    leaq msg_empty(%rip), %rcx
+    testl %eax, %eax
+    cmovz %rcx, %rdi
+    leaq path_buf(%rip), %rsi
     call print_colored
 
-    add rbx, r13
-    cmp rbx, [rip + exercise_count]
+    addq %r13, %rbx
+    cmpq exercise_count(%rip), %rbx
     jge .pli_row_end
-    lea rdi, [rip + path_buf]
-    mov esi, LIST_COLUMN
+    leaq path_buf(%rip), %rdi
+    movl $LIST_COLUMN, %esi
     call print_padding
     jmp .pli_cell
 .pli_row_end:
     call print_newline
-    inc r12
+    incq %r12
     jmp .pli_row
 
 .pli_done:
-    pop r15
-    pop r14
-    pop r13
-    pop r12
-    pop rbx
+    popq %r15
+    popq %r14
+    popq %r13
+    popq %r12
+    popq %rbx
     ret
 
 # "asmlings   ━━━━──────────   5/48"
 print_title_line:
-    lea rdi, [rip + msg_margin]
+    leaq msg_margin(%rip), %rdi
     call print_str
-    lea rdi, [rip + style_bold]
-    lea rsi, [rip + msg_app_name]
+    leaq style_bold(%rip), %rdi
+    leaq msg_app_name(%rip), %rsi
     call print_colored
-    lea rdi, [rip + msg_gap]
+    leaq msg_gap(%rip), %rdi
     call print_str
     jmp print_progress

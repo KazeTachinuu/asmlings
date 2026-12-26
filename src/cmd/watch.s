@@ -2,195 +2,195 @@
 
 # Watch mode - main learning loop
 # Returns: exit status
-# rbx = current exercise
-# r12 = hint level shown, 0 for the result, -1 for the list
+# %rbx = current exercise
+# %r12 = hint level shown, 0 for the result, -1 for the list
 cmd_watch:
-    push rbx
-    push r12
-    push r13
-    push r14                        # 1 if this check was asked for
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    pushq %r14                      # 1 if this check was asked for
 
     call load_exercises
-    lea rsi, [rip + msg_no_exercises]
-    cmp qword ptr [rip + exercise_count], 0
+    leaq msg_no_exercises(%rip), %rsi
+    cmpq $0, exercise_count(%rip)
     je .watch_error
 
     # Watch before the first check, so that no save is missed
-    lea rsi, [rip + msg_error]
-    mov rax, SYS_INOTIFY_INIT
+    leaq msg_error(%rip), %rsi
+    movq $SYS_INOTIFY_INIT, %rax
     syscall
-    test rax, rax
+    testq %rax, %rax
     js .watch_error
-    mov [rip + watch_fds], eax
-    mov dword ptr [rip + watch_fds + 4], POLLIN
-    mov edi, eax
-    mov rax, SYS_INOTIFY_ADD_WATCH
-    lea rsi, [rip + exercises_dir]
-    mov edx, IN_WATCH_MASK
+    movl %eax, watch_fds(%rip)
+    movl $POLLIN, watch_fds+4(%rip)
+    movl %eax, %edi
+    movq $SYS_INOTIFY_ADD_WATCH, %rax
+    leaq exercises_dir(%rip), %rsi
+    movl $IN_WATCH_MASK, %edx
     syscall
-    lea rsi, [rip + msg_error]
-    test rax, rax
+    leaq msg_error(%rip), %rsi
+    testq %rax, %rax
     js .watch_error
 
     call term_enter_raw
-    dec eax                         # 1 -> fd 0, 0 -> fd -1 (ignored)
-    mov [rip + watch_fds + 8], eax
-    mov dword ptr [rip + watch_fds + 12], POLLIN
+    decl %eax                       # 1 -> fd 0, 0 -> fd -1 (ignored)
+    movl %eax, watch_fds+8(%rip)
+    movl $POLLIN, watch_fds+12(%rip)
     call open_resize_fd
-    mov [rip + watch_fds + 16], eax
-    mov dword ptr [rip + watch_fds + 20], POLLIN
+    movl %eax, watch_fds+16(%rip)
+    movl $POLLIN, watch_fds+20(%rip)
 
     call print_newline
     call check_all
-    mov al, [rip + stdout_is_tty]
-    mov [rip + show_status_on], al
-    xor r14d, r14d
-    xor edi, edi
+    movb stdout_is_tty(%rip), %al
+    movb %al, show_status_on(%rip)
+    xorl %r14d, %r14d
+    xorl %edi, %edi
 
-.watch_go_unsolved:                 # rdi = index to search from
+.watch_go_unsolved:                 # %rdi = index to search from
     call next_unsolved
-    test rax, rax
+    testq %rax, %rax
     jz .watch_complete
 .watch_go:
-    mov rbx, rax
+    movq %rax, %rbx
 .watch_check:
-    xor r12d, r12d
+    xorl %r12d, %r12d
     call print_watch_header
-    lea rdi, [rip + cursor_save]
-    cmp byte ptr [rip + show_status_on], 0
+    leaq cursor_save(%rip), %rdi
+    cmpb $0, show_status_on(%rip)
     je .watch_run
     call print_str
 .watch_run:
-    mov rdi, rbx
-    mov esi, r14d
+    movq %rbx, %rdi
+    movl %r14d, %esi
     call check_visibly
-    test r14d, r14d
-    setz [rip + is_first_look]
-    xor r14d, r14d
-    mov edi, eax
-    mov rsi, rbx
+    testl %r14d, %r14d
+    setz is_first_look(%rip)
+    xorl %r14d, %r14d
+    movl %eax, %edi
+    movq %rbx, %rsi
     call print_result
     call remove_exe
-    lea r13, [rip + key_list]
-    lea rax, [rip + key_list_passed]
-    cmp byte ptr [rbx + MAX_PATH], STATE_PASSED
-    cmove r13, rax
-.watch_footer:                      # r13 = keys to show
-    cmp dword ptr [rip + watch_fds + 8], 0
+    leaq key_list(%rip), %r13
+    leaq key_list_passed(%rip), %rax
+    cmpb $STATE_PASSED, MAX_PATH(%rbx)
+    cmove %rax, %r13
+.watch_footer:                      # %r13 = keys to show
+    cmpl $0, watch_fds+8(%rip)
     jl .watch_wait
-    mov rdi, r13
+    movq %r13, %rdi
     call print_footer
 
 .watch_wait:
     call watch_poll
-    test rax, rax
+    testq %rax, %rax
     jle .watch_wait
-    cmp word ptr [rip + watch_fds + 22], 0
+    cmpw $0, watch_fds+22(%rip)
     je .watch_event
 
-    xor eax, eax                    # SYS_READ
-    mov edi, [rip + watch_fds + 16]
-    lea rsi, [rip + signal_info]
-    mov edx, 128
+    xorl %eax, %eax                 # SYS_READ
+    movl watch_fds+16(%rip), %edi
+    leaq signal_info(%rip), %rsi
+    movl $128, %edx
     syscall
     call measure_terminal
-    test eax, eax
+    testl %eax, %eax
     jz .watch_wait
     # The window has a new width: draw again
-    test r12d, r12d
+    testl %r12d, %r12d
     jz .watch_check
     js .watch_list
-    lea rax, [rip + key_list_more]
-    cmp r13, rax
+    leaq key_list_more(%rip), %rax
+    cmpq %rax, %r13
     jne .watch_hint
-    dec r12
+    decq %r12
     jmp .watch_hint
 
 .watch_event:
-    cmp word ptr [rip + watch_fds + 14], 0
+    cmpw $0, watch_fds+14(%rip)
     jne .watch_key
 
     call read_saved_exercise
-    mov r14d, 1
-    test rax, rax
+    movl $1, %r14d
+    testq %rax, %rax
     jnz .watch_go
-    xor r14d, r14d
+    xorl %r14d, %r14d
     jmp .watch_wait
 
 .watch_key:
     call read_key
-    test r12d, r12d
+    testl %r12d, %r12d
     js .watch_check                 # any key leaves the list
-    cmp al, 'q'
+    cmpb $'q', %al
     je .watch_quit
-    cmp eax, KEY_CTRL_C
+    cmpl $KEY_CTRL_C, %eax
     je .watch_quit
-    cmp eax, KEY_CTRL_D
+    cmpl $KEY_CTRL_D, %eax
     je .watch_quit
-    cmp rax, -1
+    cmpq $-1, %rax
     je .watch_quit
-    cmp eax, KEY_CTRL_Z
+    cmpl $KEY_CTRL_Z, %eax
     je .watch_suspend
-    cmp al, 'h'
+    cmpb $'h', %al
     je .watch_hint
-    cmp al, 'n'
+    cmpb $'n', %al
     je .watch_next
-    cmp al, 'p'
+    cmpb $'p', %al
     je .watch_previous
-    cmp al, 'l'
+    cmpb $'l', %al
     je .watch_list
-    cmp al, 13
+    cmpb $13, %al
     je .watch_again
-    cmp al, 10
+    cmpb $'\n', %al
     je .watch_again
     jmp .watch_wait
 
 .watch_again:
-    mov r14d, 1
+    movl $1, %r14d
     jmp .watch_check
 
 .watch_hint:
-    inc r12
+    incq %r12
     call print_watch_header
-    mov rdi, rbx
-    mov rsi, r12
+    movq %rbx, %rdi
+    movq %r12, %rsi
     call print_hint
-    lea r13, [rip + key_list_more]
-    test eax, eax
+    leaq key_list_more(%rip), %r13
+    testl %eax, %eax
     jnz .watch_footer
-    dec r12                         # stay on the last level
-    lea r13, [rip + key_list]
+    decq %r12                       # stay on the last level
+    leaq key_list(%rip), %r13
     jmp .watch_footer
 
 .watch_next:
-    mov rdi, rbx
+    movq %rbx, %rdi
     call get_exercise_index
-    lea rdi, [rax + 1]
+    leaq 1(%rax), %rdi
     jmp .watch_go_unsolved
 
 .watch_previous:
-    lea rax, [rip + exercises]
-    cmp rbx, rax
+    leaq exercises(%rip), %rax
+    cmpq %rax, %rbx
     je .watch_check
-    lea rax, [rbx - EXERCISE_SIZE]
+    leaq -EXERCISE_SIZE(%rbx), %rax
     jmp .watch_go
 
 .watch_list:
     call measure_terminal
     call clear_terminal
     call print_list
-    lea rdi, [rip + key_list_back]
+    leaq key_list_back(%rip), %rdi
     call print_footer
-    mov r12d, -1
+    movl $-1, %r12d
     jmp .watch_wait
 
 .watch_suspend:
     call term_restore
-    mov rax, SYS_GETPID
+    movq $SYS_GETPID, %rax
     syscall
-    mov rdi, rax
-    mov esi, SIGTSTP
-    mov rax, SYS_KILL
+    movq %rax, %rdi
+    movl $SIGTSTP, %esi
+    movq $SYS_KILL, %rax
     syscall
     call term_enter_raw             # back from "fg"
     jmp .watch_check
@@ -199,251 +199,251 @@ cmd_watch:
     call print_finish
 .watch_quit:
     call term_restore
-    xor eax, eax
+    xorl %eax, %eax
     jmp .watch_exit
 
 .watch_error:
-    mov rdi, rsi
+    movq %rsi, %rdi
     call print_problem
-    mov eax, 1
+    movl $1, %eax
 .watch_exit:
-    pop r14
-    pop r13
-    pop r12
-    pop rbx
+    popq %r14
+    popq %r13
+    popq %r12
+    popq %rbx
     ret
 
 # Check an exercise, and show that it is happening
-# rdi = exercise, esi = 1 to leave the time to see it
+# %rdi = exercise, %esi = 1 to leave the time to see it
 # Returns: state
 check_visibly:
-    push rbx
-    push r12
-    push r13
-    push r14
-    mov rbx, rdi
-    mov r14d, esi
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    pushq %r14
+    movq %rdi, %rbx
+    movl %esi, %r14d
     call now_ms
-    mov r12, rax
-    mov rdi, rbx
+    movq %rax, %r12
+    movq %rbx, %rdi
     call check_exercise
-    mov r13d, eax
-    cmp byte ptr [rip + show_status_on], 0
+    movl %eax, %r13d
+    cmpb $0, show_status_on(%rip)
     je .cv_done
     call now_ms
-    sub rax, r12
-    mov r12, rax                    # how long it took
-    test r14d, r14d
+    subq %r12, %rax
+    movq %rax, %r12                 # how long it took
+    testl %r14d, %r14d
     jz .cv_show
-    mov edx, CHECK_MS
-    sub edx, eax
+    movl $CHECK_MS, %edx
+    subl %eax, %edx
     jle .cv_show
-    mov rax, SYS_POLL               # no files: just wait
-    xor edi, edi
-    xor esi, esi
+    movq $SYS_POLL, %rax            # no files: just wait
+    xorl %edi, %edi
+    xorl %esi, %esi
     syscall
 .cv_show:
-    lea rdi, [rip + clear_status]
+    leaq clear_status(%rip), %rdi
     call print_str
-    mov rdi, r12
+    movq %r12, %rdi
     call print_check_time
-    cmp r13d, STATE_PASSED
+    cmpl $STATE_PASSED, %r13d
     jne .cv_done
     call refresh_progress
 .cv_done:
-    mov eax, r13d
-    pop r14
-    pop r13
-    pop r12
-    pop rbx
+    movl %r13d, %eax
+    popq %r14
+    popq %r13
+    popq %r12
+    popq %rbx
     ret
 
-# Clear the screen, then print the progress and the current exercise (rbx)
+# Clear the screen, then print the progress and the current exercise (%rbx)
 print_watch_header:
     call measure_terminal
     call clear_terminal
     call print_newline
     call print_title_line
     call print_next_project
-    push rax
+    pushq %rax
     call print_newline
-    mov rdi, rbx
+    movq %rbx, %rdi
     call print_exercise_header
-    pop rax
-    add [rip + path_row], rax
+    popq %rax
+    addq %rax, path_row(%rip)
     ret
 
-# "3 to go before the project Shout". rbx = current exercise
+# "3 to go before the project Shout". %rbx = current exercise
 # Returns: how many lines were printed, 0 if this is a project or none is left
 print_next_project:
-    push r12
-    push r13
-    mov rdi, rbx
+    pushq %r12
+    pushq %r13
+    movq %rbx, %rdi
     call get_exercise_index
-    mov r12, rax
-    xor r13d, r13d                  # how far it is
+    movq %rax, %r12
+    xorl %r13d, %r13d               # how far it is
 .pnp_loop:
-    lea rdi, [r12 + r13]
-    cmp rdi, [rip + exercise_count]
+    leaq (%r12, %r13), %rdi
+    cmpq exercise_count(%rip), %rdi
     jge .pnp_none
     call get_exercise_ptr
-    mov rdi, rax
-    call is_project                 # leaves its title in rdx
-    test eax, eax
+    movq %rax, %rdi
+    call is_project                 # leaves its title in %rdx
+    testl %eax, %eax
     jnz .pnp_found
-    inc r13
+    incq %r13
     jmp .pnp_loop
 .pnp_found:
-    test r13, r13
+    testq %r13, %r13
     jz .pnp_none
-    mov r12, rdx
-    lea rdi, [rip + msg_margin]
+    movq %rdx, %r12
+    leaq msg_margin(%rip), %rdi
     call print_str
-    lea rdi, [rip + style_dim]
+    leaq style_dim(%rip), %rdi
     call print_str
-    mov rdi, r13
+    movq %r13, %rdi
     call print_number
-    lea rdi, [rip + msg_to_go]
+    leaq msg_to_go(%rip), %rdi
     call print_str
-    lea rdi, [r12 + 9]              # after "Project, "
+    leaq 9(%r12), %rdi              # after "Project, "
     call print_str
     call print_reset
     call print_newline
-    mov eax, 1
+    movl $1, %eax
     jmp .pnp_done
 .pnp_none:
-    xor eax, eax
+    xorl %eax, %eax
 .pnp_done:
-    pop r13
-    pop r12
+    popq %r13
+    popq %r12
     ret
 
-# Print the keys under a rule. rdi = list of strings: key, word, ..., ""
+# Print the keys under a rule. %rdi = list of strings: key, word, ..., ""
 print_footer:
-    push rbx
-    push r12
-    push r13
-    mov rbx, rdi
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    movq %rdi, %rbx
     call print_newline
     call print_rule
-    lea rdi, [rip + msg_margin]
+    leaq msg_margin(%rip), %rdi
     call print_str
-    mov r12d, 2                     # column
+    movl $2, %r12d                  # column
 .pf_key:
-    cmp byte ptr [rbx], 0
+    cmpb $0, (%rbx)
     je .pf_done
     # Start a new line if the key and its word do not fit
-    mov rdi, rbx
+    movq %rbx, %rdi
     call str_len
-    mov r13, rax
-    lea rdi, [rbx + rax + 1]
+    movq %rax, %r13
+    leaq 1(%rbx, %rax), %rdi
     call str_len
-    lea r13, [r13 + rax + 1]
-    cmp r12d, 2
+    leaq 1(%r13, %rax), %r13
+    cmpl $2, %r12d
     je .pf_print                    # the first of its line
-    lea rax, [r12 + r13 + 3]
-    cmp rax, [rip + term_width]
+    leaq 3(%r12, %r13), %rax
+    cmpq term_width(%rip), %rax
     jg .pf_newline
-    lea rdi, [rip + msg_gap]
+    leaq msg_gap(%rip), %rdi
     call print_str
-    add r12d, 3
+    addl $3, %r12d
     jmp .pf_print
 .pf_newline:
     call print_newline
-    lea rdi, [rip + msg_margin]
+    leaq msg_margin(%rip), %rdi
     call print_str
-    mov r12d, 2
+    movl $2, %r12d
 .pf_print:
-    add r12, r13
-    lea rdi, [rip + style_bold]
-    mov rsi, rbx
+    addq %r13, %r12
+    leaq style_bold(%rip), %rdi
+    movq %rbx, %rsi
     call print_colored
-    mov edi, ' '
+    movl $' ', %edi
     call print_char
-    mov rdi, rbx
+    movq %rbx, %rdi
     call str_len
-    lea rbx, [rbx + rax + 1]
-    lea rdi, [rip + style_dim]
-    mov rsi, rbx
+    leaq 1(%rbx, %rax), %rbx
+    leaq style_dim(%rip), %rdi
+    movq %rbx, %rsi
     call print_colored
-    mov rdi, rbx
+    movq %rbx, %rdi
     call str_len
-    lea rbx, [rbx + rax + 1]
+    leaq 1(%rbx, %rax), %rbx
     jmp .pf_key
 .pf_done:
-    pop r13
-    pop r12
-    pop rbx
+    popq %r13
+    popq %r12
+    popq %rbx
     jmp print_newline
 
 # The header was printed before the check: count the exercise that just passed
 refresh_progress:
-    cmp byte ptr [rip + stdout_is_tty], 0
+    cmpb $0, stdout_is_tty(%rip)
     je .rp_done
-    lea rdi, [rip + cursor_save_home]
+    leaq cursor_save_home(%rip), %rdi
     call print_str
     call print_newline
     call print_title_line
-    lea rdi, [rip + cursor_restore]
+    leaq cursor_restore(%rip), %rdi
     call print_str
 .rp_done:
     ret
 
 # Wait for a save, a key or a resize
 watch_poll:
-    mov edx, -1                     # no timeout
-    mov rax, SYS_POLL
-    lea rdi, [rip + watch_fds]
-    mov esi, 3
+    movl $-1, %edx                  # no timeout
+    movq $SYS_POLL, %rax
+    leaq watch_fds(%rip), %rdi
+    movl $3, %esi
     syscall
     ret
 
 # Read the pending inotify events, and wait for the editor to be done
 # Returns: the exercise saved last, or 0 if none was
 read_saved_exercise:
-    push rbx
-    push r12
-    push r13
-    xor r13d, r13d
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    xorl %r13d, %r13d
 .rse_read:
-    xor eax, eax                    # SYS_READ
-    mov edi, [rip + watch_fds]
-    lea rsi, [rip + inotify_buffer]
-    mov edx, INOTIFY_BUF_SIZE
+    xorl %eax, %eax                 # SYS_READ
+    movl watch_fds(%rip), %edi
+    leaq inotify_buffer(%rip), %rsi
+    movl $INOTIFY_BUF_SIZE, %edx
     syscall
-    test rax, rax
+    testq %rax, %rax
     jle .rse_done
-    lea rbx, [rip + inotify_buffer]
-    lea r12, [rbx + rax]
+    leaq inotify_buffer(%rip), %rbx
+    leaq (%rbx, %rax), %r12
 .rse_event:
     # struct inotify_event: wd, mask, cookie, len (4 bytes each), name[len]
-    cmp dword ptr [rbx + 12], 0
+    cmpl $0, 12(%rbx)
     je .rse_next
-    lea rdi, [rbx + 16]
-    lea rsi, [rip + ext_s]
+    leaq 16(%rbx), %rdi
+    leaq ext_s(%rip), %rsi
     call str_ends_with
-    test eax, eax
+    testl %eax, %eax
     jz .rse_next                    # editor temporary files
-    lea rdi, [rbx + 16]
+    leaq 16(%rbx), %rdi
     call find_exercise_by_name
-    test rax, rax
-    cmovnz r13, rax
+    testq %rax, %rax
+    cmovnz %rax, %r13
 .rse_next:
-    mov eax, [rbx + 12]
-    lea rbx, [rbx + rax + 16]
-    cmp rbx, r12
+    movl 12(%rbx), %eax
+    leaq 16(%rbx, %rax), %rbx
+    cmpq %r12, %rbx
     jb .rse_event
 
-    mov rax, SYS_POLL
-    lea rdi, [rip + watch_fds]
-    mov esi, 1                      # inotify only
-    mov edx, DEBOUNCE_MS
+    movq $SYS_POLL, %rax
+    leaq watch_fds(%rip), %rdi
+    movl $1, %esi                   # inotify only
+    movl $DEBOUNCE_MS, %edx
     syscall
-    test rax, rax
+    testq %rax, %rax
     jg .rse_read
 .rse_done:
-    mov rax, r13
-    pop r13
-    pop r12
-    pop rbx
+    movq %r13, %rax
+    popq %r13
+    popq %r12
+    popq %rbx
     ret

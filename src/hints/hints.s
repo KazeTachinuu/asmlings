@@ -3,100 +3,100 @@
 # Hint files hold several levels separated by "---" lines, from a small nudge
 # to nearly the answer. Only one level is shown at a time.
 
-# Load the hint file of an exercise. rdi = path
+# Load the hint file of an exercise. %rdi = path
 # Returns: number of levels, 0 if there is no hint
 load_hint:
-    lea rsi, [rip + hints_dir]
+    leaq hints_dir(%rip), %rsi
     call build_numbered_path
-    lea rdi, [rip + path_buf]
-    lea rsi, [rip + hint_buffer]
-    mov edx, HINT_BUFFER_SIZE
+    leaq path_buf(%rip), %rdi
+    leaq hint_buffer(%rip), %rsi
+    movl $HINT_BUFFER_SIZE, %edx
     call read_file
-    test rax, rax
+    testq %rax, %rax
     jle .lh_none
 
     # Cut the text at each separator
-    mov eax, 1
-    lea rdi, [rip + hint_buffer]
+    movl $1, %eax
+    leaq hint_buffer(%rip), %rdi
 .lh_loop:
-    mov cl, [rdi]
-    test cl, cl
+    movb (%rdi), %cl
+    testb %cl, %cl
     jz .lh_done
-    cmp dword ptr [rdi], 0x2d2d2d0a # "\n---"
+    cmpl $0x2d2d2d0a, (%rdi)        # "\n---"
     jne .lh_next
-    cmp byte ptr [rdi + 4], 10
+    cmpb $'\n', 4(%rdi)
     jne .lh_next
-    mov byte ptr [rdi + 1], 0
-    inc eax
-    add rdi, 4
+    movb $0, 1(%rdi)
+    incl %eax
+    addq $4, %rdi
 .lh_next:
-    inc rdi
+    incq %rdi
     jmp .lh_loop
 .lh_none:
-    xor eax, eax
+    xorl %eax, %eax
 .lh_done:
     ret
 
 # Print one hint level, clamped to what exists
-# rdi = exercise, rsi = level (from 1)
+# %rdi = exercise, %rsi = level (from 1)
 # Returns: 1 if there are more levels after this one
 print_hint:
-    push rbx
-    push r12
-    push r13
-    mov r12, rsi
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    movq %rsi, %r12
     call load_hint
-    mov r13d, eax
-    test eax, eax
+    movl %eax, %r13d
+    testl %eax, %eax
     jnz .ph_header
     call print_newline
-    lea rdi, [rip + msg_margin]
+    leaq msg_margin(%rip), %rdi
     call print_str
-    lea rdi, [rip + hint_default]
+    leaq hint_default(%rip), %rdi
     call print_str
     call print_newline
-    xor eax, eax
+    xorl %eax, %eax
     jmp .ph_done
 
 .ph_header:
-    cmp r12, r13
-    cmova r12, r13
+    cmpq %r13, %r12
+    cmova %r13, %r12
     call print_newline
-    lea rdi, [rip + msg_margin]
+    leaq msg_margin(%rip), %rdi
     call print_str
-    lea rdi, [rip + color_yellow]
+    leaq color_yellow(%rip), %rdi
     call print_str
-    lea rdi, [rip + style_bold]
+    leaq style_bold(%rip), %rdi
     call print_str
-    lea rdi, [rip + msg_hint]
+    leaq msg_hint(%rip), %rdi
     call print_str
-    mov rdi, r12
+    movq %r12, %rdi
     call print_number
-    lea rdi, [rip + msg_hint_of]
+    leaq msg_hint_of(%rip), %rdi
     call print_str
-    mov rdi, r13
+    movq %r13, %rdi
     call print_number
     call print_reset
     call print_newline
     call print_newline
 
     # Skip to the level: each one ends with a null, then "--\n"
-    lea rdi, [rip + hint_buffer]
-    mov rbx, r12
+    leaq hint_buffer(%rip), %rdi
+    movq %r12, %rbx
 .ph_skip:
-    dec rbx
+    decq %rbx
     jz .ph_print
     call str_len
-    lea rdi, [rdi + rax + 4]
+    leaq 4(%rdi, %rax), %rdi
     jmp .ph_skip
 .ph_print:
-    xor esi, esi
+    xorl %esi, %esi
     call render_text
-    xor eax, eax
-    cmp r12, r13
-    setb al
+    xorl %eax, %eax
+    cmpq %r13, %r12
+    setb %al
 .ph_done:
-    pop r13
-    pop r12
-    pop rbx
+    popq %r13
+    popq %r12
+    popq %rbx
     ret

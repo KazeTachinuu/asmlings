@@ -1,69 +1,69 @@
 .section .text
 
 # Compile exercise using scripts/compile.sh
-# rdi = path
+# %rdi = path
 # Returns: 1 on success, 0 on failure. See print_log for the errors
 compile_exercise:
-    mov rsi, rdi
-    lea rdi, [rip + compile_script]
-    lea rdx, [rip + tmp_exe]
-    xor ecx, ecx                    # no mode: plain as + ld
-    cmp byte ptr [rip + test_use_gcc], 0
+    movq %rdi, %rsi
+    leaq compile_script(%rip), %rdi
+    leaq tmp_exe(%rip), %rdx
+    xorl %ecx, %ecx                 # no mode: plain as + ld
+    cmpb $0, test_use_gcc(%rip)
     je run_script
-    lea rcx, [rip + test_c_file]    # G with a C file
-    cmp byte ptr [rcx], 0
+    leaq test_c_file(%rip), %rcx    # G with a C file
+    cmpb $0, (%rcx)
     jne run_script
-    lea rcx, [rip + gcc_mode_str]   # G alone
+    leaq gcc_mode_str(%rip), %rcx   # G alone
     jmp run_script
 
 # Keep the compiled exercise: exercises/35_shout.s -> build/shout
-# rdi = exercise path
+# %rdi = exercise path
 # Returns: 1 if it was kept, with its new path in path_buf. 0 if there is none
 keep_exe:
-    push rbx
+    pushq %rbx
     call get_filename_ptr
-    lea rbx, [rax + 3]              # skip the number
-    mov rax, SYS_MKDIR              # fails if it is there already: fine
-    lea rdi, [rip + build_dir]
-    mov esi, DIR_PERM
+    leaq 3(%rax), %rbx              # skip the number
+    movq $SYS_MKDIR, %rax           # fails if it is there already: fine
+    leaq build_dir(%rip), %rdi
+    movl $DIR_PERM, %esi
     syscall
-    lea rdi, [rip + path_buf]
-    lea rsi, [rip + build_dir]
+    leaq path_buf(%rip), %rdi
+    leaq build_dir(%rip), %rsi
     call str_copy
-    lea rdi, [rip + path_buf]
-    mov rsi, rbx
+    leaq path_buf(%rip), %rdi
+    movq %rbx, %rsi
     call str_append
     call str_len_path
-    mov byte ptr [rax - 2], 0       # drop ".s"
-    mov rax, SYS_RENAME
-    lea rdi, [rip + tmp_exe]
-    lea rsi, [rip + path_buf]
+    movb $0, -2(%rax)               # drop ".s"
+    movq $SYS_RENAME, %rax
+    leaq tmp_exe(%rip), %rdi
+    leaq path_buf(%rip), %rsi
     syscall
-    test rax, rax
-    setz al
-    movzx eax, al
-    pop rbx
+    testq %rax, %rax
+    setz %al
+    movzbl %al, %eax
+    popq %rbx
     ret
 
 # Delete the compiled exercise and the log
 remove_exe:
-    mov rax, SYS_UNLINK
-    lea rdi, [rip + tmp_exe]
+    movq $SYS_UNLINK, %rax
+    leaq tmp_exe(%rip), %rdi
     syscall
-    mov rax, SYS_UNLINK
-    lea rdi, [rip + tmp_log]
+    movq $SYS_UNLINK, %rax
+    leaq tmp_log(%rip), %rdi
     syscall
     ret
 
 # Print the table a script left in the log
 print_log:
-    lea rdi, [rip + tmp_log]
-    lea rsi, [rip + discard_buffer]
-    mov edx, 4096
+    leaq tmp_log(%rip), %rdi
+    leaq discard_buffer(%rip), %rsi
+    movl $4096, %edx
     call read_file
-    lea rdi, [rip + tip_no_log]
-    test rax, rax
+    leaq tip_no_log(%rip), %rdi
+    testq %rax, %rax
     jle print_tip
-    lea rdi, [rip + discard_buffer]
-    mov esi, LABEL_WIDTH
+    leaq discard_buffer(%rip), %rdi
+    movl $LABEL_WIDTH, %esi
     jmp render_text

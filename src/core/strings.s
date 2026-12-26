@@ -1,181 +1,181 @@
 .section .text
 
 # str_len: Get length of null-terminated string
-# rdi = string pointer
-# Returns length in rax
+# %rdi = string pointer
+# Returns length in %rax
 str_len:
-    xor rax, rax
+    xorq %rax, %rax
 .str_len_loop:
-    cmp byte ptr [rdi + rax], 0
+    cmpb $0, (%rdi, %rax)
     je .str_len_done
-    inc rax
+    incq %rax
     jmp .str_len_loop
 .str_len_done:
     ret
 
-# str_copy: Copy string from rsi to rdi
-# Returns destination in rax
+# str_copy: Copy string from %rsi to %rdi
+# Returns destination in %rax
 str_copy:
-    push rdi
+    pushq %rdi
 .str_copy_loop:
-    mov al, [rsi]
-    mov [rdi], al
-    test al, al
+    movb (%rsi), %al
+    movb %al, (%rdi)
+    testb %al, %al
     jz .str_copy_done
-    inc rsi
-    inc rdi
+    incq %rsi
+    incq %rdi
     jmp .str_copy_loop
 .str_copy_done:
-    pop rax
+    popq %rax
     ret
 
 # str_equals: Compare two strings
-# rdi, rsi = string pointers
+# %rdi, %rsi = string pointers
 # Returns 1 if equal, 0 if not
 str_equals:
 .str_eq_loop:
-    mov al, [rdi]
-    mov cl, [rsi]
-    cmp al, cl
+    movb (%rdi), %al
+    movb (%rsi), %cl
+    cmpb %cl, %al
     jne .str_eq_false
-    test al, al
+    testb %al, %al
     jz .str_eq_true
-    inc rdi
-    inc rsi
+    incq %rdi
+    incq %rsi
     jmp .str_eq_loop
 .str_eq_true:
-    mov eax, 1
+    movl $1, %eax
     ret
 .str_eq_false:
-    xor eax, eax
+    xorl %eax, %eax
     ret
 
-# str_ends_with: Check if rdi ends with rsi
+# str_ends_with: Check if %rdi ends with %rsi
 # Returns 1 if yes, 0 if no
 str_ends_with:
-    push rbx
-    push r12
-    push r13
-    mov r12, rdi
-    mov r13, rsi
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    movq %rdi, %r12
+    movq %rsi, %r13
     call str_len
-    mov rbx, rax
-    mov rdi, r13
+    movq %rax, %rbx
+    movq %r13, %rdi
     call str_len
-    cmp rax, rbx
+    cmpq %rbx, %rax
     jg .str_ends_false
-    sub rbx, rax
-    lea rdi, [r12 + rbx]
-    mov rsi, r13
+    subq %rax, %rbx
+    leaq (%r12, %rbx), %rdi
+    movq %r13, %rsi
     call str_equals
     jmp .str_ends_done
 .str_ends_false:
-    xor eax, eax
+    xorl %eax, %eax
 .str_ends_done:
-    pop r13
-    pop r12
-    pop rbx
+    popq %r13
+    popq %r12
+    popq %rbx
     ret
 
-# str_find: Find substring rsi in string rdi
+# str_find: Find substring %rsi in string %rdi
 # Returns pointer to match or 0
 str_find:
-    push r12
-    push r13
-    mov r12, rdi
-    mov r13, rsi
+    pushq %r12
+    pushq %r13
+    movq %rdi, %r12
+    movq %rsi, %r13
 .str_find_outer:
-    cmp byte ptr [r12], 0
+    cmpb $0, (%r12)
     je .str_find_fail
-    mov rdi, r12
-    mov rsi, r13
+    movq %r12, %rdi
+    movq %r13, %rsi
 .str_find_inner:
-    mov al, [rsi]
-    test al, al
+    movb (%rsi), %al
+    testb %al, %al
     jz .str_find_success
-    mov cl, [rdi]
-    test cl, cl
+    movb (%rdi), %cl
+    testb %cl, %cl
     jz .str_find_fail
-    cmp al, cl
+    cmpb %cl, %al
     jne .str_find_next
-    inc rdi
-    inc rsi
+    incq %rdi
+    incq %rsi
     jmp .str_find_inner
 .str_find_next:
-    inc r12
+    incq %r12
     jmp .str_find_outer
 .str_find_success:
-    mov rax, r12
-    pop r13
-    pop r12
+    movq %r12, %rax
+    popq %r13
+    popq %r12
     ret
 .str_find_fail:
-    xor eax, eax
-    pop r13
-    pop r12
+    xorl %eax, %eax
+    popq %r13
+    popq %r12
     ret
 
-# memcmp: Compare rcx bytes at rdi with rsi
+# memcmp: Compare %rcx bytes at %rdi with %rsi
 # Returns: 0 if equal, non-zero if different
 memcmp:
-    test rcx, rcx
+    testq %rcx, %rcx
     jz .memcmp_eq
 .memcmp_loop:
-    mov al, [rdi]
-    cmp al, [rsi]
+    movb (%rdi), %al
+    cmpb (%rsi), %al
     jne .memcmp_diff
-    inc rdi
-    inc rsi
-    dec rcx
+    incq %rdi
+    incq %rsi
+    decq %rcx
     jnz .memcmp_loop
 .memcmp_eq:
-    xor eax, eax
+    xorl %eax, %eax
     ret
 .memcmp_diff:
-    mov eax, 1
+    movl $1, %eax
     ret
 
-# str_append: Append string rsi to string rdi
-# Finds end of rdi and copies rsi there
-# Returns destination in rax
+# str_append: Append string %rsi to string %rdi
+# Finds end of %rdi and copies %rsi there
+# Returns destination in %rax
 str_append:
-    push rdi
-    push rsi
+    pushq %rdi
+    pushq %rsi
     # Find end of destination
 .str_append_find:
-    cmp byte ptr [rdi], 0
+    cmpb $0, (%rdi)
     je .str_append_copy
-    inc rdi
+    incq %rdi
     jmp .str_append_find
 .str_append_copy:
-    mov al, [rsi]
-    mov [rdi], al
-    test al, al
+    movb (%rsi), %al
+    movb %al, (%rdi)
+    testb %al, %al
     jz .str_append_done
-    inc rsi
-    inc rdi
+    incq %rsi
+    incq %rdi
     jmp .str_append_copy
 .str_append_done:
-    pop rsi
-    pop rdi
-    mov rax, rdi
+    popq %rsi
+    popq %rdi
+    movq %rdi, %rax
     ret
 
 # get_filename_ptr: Get pointer to filename part of path (after last /)
-# rdi = path
-# Returns pointer in rax
+# %rdi = path
+# Returns pointer in %rax
 get_filename_ptr:
-    mov rax, rdi
-    mov rcx, rdi
+    movq %rdi, %rax
+    movq %rdi, %rcx
 .gfp_loop:
-    mov dl, [rcx]
-    test dl, dl
+    movb (%rcx), %dl
+    testb %dl, %dl
     jz .gfp_done
-    cmp dl, '/'
+    cmpb $'/', %dl
     jne .gfp_next
-    lea rax, [rcx + 1]
+    leaq 1(%rcx), %rax
 .gfp_next:
-    inc rcx
+    incq %rcx
     jmp .gfp_loop
 .gfp_done:
     ret

@@ -1,13 +1,12 @@
-.intel_syntax noprefix
 .global main
 .section .rodata
 msg: .asciz "Hello"
 .section .text
 main:
-    push rbp
-    mov rbp, rsp
-    lea rdi, [rip + msg]
+    pushq %rbp
+    movq %rsp, %rbp
+    leaq msg(%rip), %rdi
     call puts@PLT
-    xor eax, eax
-    pop rbp
+    xorl %eax, %eax
+    popq %rbp
     ret

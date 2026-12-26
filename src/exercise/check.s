@@ -1,177 +1,177 @@
 .section .text
 
 # Check exercise: compile it, then run every case of its expected file
-# rdi = exercise path pointer. Its state byte is updated.
+# %rdi = exercise path pointer. Its state byte is updated.
 # Returns: one of the STATE_ constants
 # The compiled file is left in place for print_result; see remove_exe
 check_exercise:
-    push rbx
-    mov rbx, rdi
+    pushq %rbx
+    movq %rdi, %rbx
 
     call get_filename_ptr
-    movzx eax, word ptr [rax]       # the number of the exercise
-    xchg al, ah
-    cmp eax, GDB_TAUGHT
-    setae [rip + knows_gdb]
+    movzwl (%rax), %eax             # the number of the exercise
+    xchgb %ah, %al
+    cmpl $GDB_TAUGHT, %eax
+    setae knows_gdb(%rip)
 
-    mov rdi, rbx
+    movq %rbx, %rdi
     call load_source
 
-    mov rdi, rbx
+    movq %rbx, %rdi
     call load_expected_file
-    test al, al
-    mov eax, STATE_NO_EXPECTED
+    testb %al, %al
+    movl $STATE_NO_EXPECTED, %eax
     jz .check_done
 
-    cmp byte ptr [rip + test_is_predict], 0
+    cmpb $0, test_is_predict(%rip)
     jne .check_answer
 
-    lea rdi, [rip + msg_compiling]
+    leaq msg_compiling(%rip), %rdi
     call show_status
-    mov rdi, rbx
+    movq %rbx, %rdi
     call compile_exercise
-    test al, al
-    mov eax, STATE_FAILED
+    testb %al, %al
+    movl $STATE_FAILED, %eax
     jz .check_done
 
-    lea rdi, [rip + msg_running]
+    leaq msg_running(%rip), %rdi
     call show_status
 .check_case:
     call check_case
-    cmp eax, STATE_PASSED
+    cmpl $STATE_PASSED, %eax
     jne .check_done
     call load_next_case
-    test al, al
+    testb %al, %al
     jnz .check_case
-    mov eax, STATE_PASSED
+    movl $STATE_PASSED, %eax
     jmp .check_done
 
 .check_answer:
     call get_student_prediction
-    mov [rip + last_prediction], rax
-    mov rcx, rax
-    mov eax, STATE_NOT_DONE
-    test rcx, rcx
+    movq %rax, last_prediction(%rip)
+    movq %rax, %rcx
+    movl $STATE_NOT_DONE, %eax
+    testq %rcx, %rcx
     js .check_done                  # still ???
-    mov eax, STATE_WRONG_PREDICT
-    cmp ecx, [rip + test_predict_ans]
+    movl $STATE_WRONG_PREDICT, %eax
+    cmpl test_predict_ans(%rip), %ecx
     jne .check_done
-    mov eax, STATE_PASSED
+    movl $STATE_PASSED, %eax
 
 .check_done:
-    mov [rbx + MAX_PATH], al
-    pop rbx
+    movb %al, MAX_PATH(%rbx)
+    popq %rbx
     ret
 
-# Read an exercise into source_buffer. rdi = path
+# Read an exercise into source_buffer. %rdi = path
 load_source:
-    lea rsi, [rip + source_buffer]
-    mov edx, SOURCE_BUFFER_SIZE
+    leaq source_buffer(%rip), %rsi
+    movl $SOURCE_BUFFER_SIZE, %edx
     jmp read_file
 
 # Run the compiled exercise once and compare with the current case
-# Returns: state in eax
+# Returns: state in %eax
 check_case:
-    push rbx
+    pushq %rbx
     call enter_tmp_dir
     call create_test_file
-    test al, al
-    mov ebx, STATE_RUN_ERROR
+    testb %al, %al
+    movl $STATE_RUN_ERROR, %ebx
     jz .case_done
 
-    mov edi, 1
+    movl $1, %edi
     call run_exercise
 
     # A crash or timeout explains everything else, so report it first
-    mov ebx, STATE_TIMEOUT
-    cmp rax, RUN_TIMEOUT
+    movl $STATE_TIMEOUT, %ebx
+    cmpq $RUN_TIMEOUT, %rax
     je .case_cleanup
-    mov ebx, STATE_CRASHED
-    cmp rax, RUN_CRASHED
+    movl $STATE_CRASHED, %ebx
+    cmpq $RUN_CRASHED, %rax
     je .case_cleanup
-    mov ebx, STATE_RUN_ERROR
-    test rax, rax
+    movl $STATE_RUN_ERROR, %ebx
+    testq %rax, %rax
     js .case_cleanup
 
-    mov ecx, [rip + test_exit_code]
-    mov [rip + last_exit_actual], rax
-    mov [rip + last_exit_expected], rcx
-    mov ebx, STATE_WRONG_EXIT
-    cmp rax, rcx
+    movl test_exit_code(%rip), %ecx
+    movq %rax, last_exit_actual(%rip)
+    movq %rcx, last_exit_expected(%rip)
+    movl $STATE_WRONG_EXIT, %ebx
+    cmpq %rcx, %rax
     jne .case_cleanup
 
-    mov ebx, STATE_WRONG_OUTPUT
-    lea rdi, [rip + actual_output]
-    lea rsi, [rip + expected_output]
-    mov rcx, [rip + expected_out_len]
-    mov rdx, [rip + actual_out_len]
+    movl $STATE_WRONG_OUTPUT, %ebx
+    leaq actual_output(%rip), %rdi
+    leaq expected_output(%rip), %rsi
+    movq expected_out_len(%rip), %rcx
+    movq actual_out_len(%rip), %rdx
     call output_matches
     jne .case_cleanup
 
-    mov ebx, STATE_WRONG_STDERR
-    lea rdi, [rip + actual_stderr]
-    lea rsi, [rip + expected_stderr]
-    mov rcx, [rip + expected_err_len]
-    mov rdx, [rip + actual_err_len]
+    movl $STATE_WRONG_STDERR, %ebx
+    leaq actual_stderr(%rip), %rdi
+    leaq expected_stderr(%rip), %rsi
+    movq expected_err_len(%rip), %rcx
+    movq actual_err_len(%rip), %rdx
     call output_matches
     jne .case_cleanup
 
-    mov ebx, STATE_WRONG_FILE
+    movl $STATE_WRONG_FILE, %ebx
     call verify_test_file
-    test al, al
+    testb %al, %al
     jz .case_cleanup
-    mov ebx, STATE_PASSED
+    movl $STATE_PASSED, %ebx
 
 .case_cleanup:
     call cleanup_test_file
 .case_done:
     call leave_tmp_dir
-    mov eax, ebx
-    pop rbx
+    movl %ebx, %eax
+    popq %rbx
     ret
 
 # An exercise that writes files does it in a folder of its own: with a wrong
 # address, the name of the file can be anything
 enter_tmp_dir:
-    cmp byte ptr [rip + test_has_verify], 0
+    cmpb $0, test_has_verify(%rip)
     je .etd_done
-    mov rax, SYS_MKDIR
-    lea rdi, [rip + tmp_dir]
-    mov esi, DIR_PERM
+    movq $SYS_MKDIR, %rax
+    leaq tmp_dir(%rip), %rdi
+    movl $DIR_PERM, %esi
     syscall
-    mov rax, SYS_CHDIR
-    lea rdi, [rip + tmp_dir]
+    movq $SYS_CHDIR, %rax
+    leaq tmp_dir(%rip), %rdi
     syscall
-    test rax, rax
+    testq %rax, %rax
     jnz .etd_done
-    lea rax, [rip + tmp_exe_up]
-    mov [rip + exe_path], rax
+    leaq tmp_exe_up(%rip), %rax
+    movq %rax, exe_path(%rip)
 .etd_done:
     ret
 
 leave_tmp_dir:
-    lea rax, [rip + tmp_exe]
-    cmp [rip + exe_path], rax
+    leaq tmp_exe(%rip), %rax
+    cmpq %rax, exe_path(%rip)
     je .ltd_done
-    mov [rip + exe_path], rax
-    mov rax, SYS_CHDIR
-    lea rdi, [rip + parent_dir]
+    movq %rax, exe_path(%rip)
+    movq $SYS_CHDIR, %rax
+    leaq parent_dir(%rip), %rdi
     syscall
-    lea rdi, [rip + clean_script]
-    lea rsi, [rip + tmp_dir]
-    xor edx, edx
+    leaq clean_script(%rip), %rdi
+    leaq tmp_dir(%rip), %rsi
+    xorl %edx, %edx
     call run_script
 .ltd_done:
     ret
 
-# rdi/rdx = actual text and length, rsi/rcx = expected text and length
+# %rdi/%rdx = actual text and length, %rsi/%rcx = expected text and length
 # Sets ZF if they match, or if nothing is expected
 output_matches:
-    test rcx, rcx
+    testq %rcx, %rcx
     jz .om_done
-    cmp rcx, rdx
+    cmpq %rdx, %rcx
     jne .om_done
     call memcmp
-    test eax, eax
+    testl %eax, %eax
 .om_done:
     ret

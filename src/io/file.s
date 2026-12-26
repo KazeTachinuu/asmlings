@@ -1,92 +1,92 @@
 .section .text
 
 # Read a file into a buffer and null-terminate it
-# rdi = path, rsi = buffer, rdx = buffer size
+# %rdi = path, %rsi = buffer, %rdx = buffer size
 # Returns: length, or negative on error (the buffer is then empty)
 read_file:
-    push rbx
-    push r12
-    push r13
-    mov r12, rsi
-    lea r13, [rdx - 1]
-    mov byte ptr [r12], 0
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    movq %rsi, %r12
+    leaq -1(%rdx), %r13
+    movb $0, (%r12)
 
-    mov rax, SYS_OPEN
-    xor esi, esi                    # O_RDONLY
-    xor edx, edx
+    movq $SYS_OPEN, %rax
+    xorl %esi, %esi                 # O_RDONLY
+    xorl %edx, %edx
     syscall
-    test rax, rax
+    testq %rax, %rax
     js .rf_done
-    mov rbx, rax
+    movq %rax, %rbx
 
-    mov rax, SYS_READ
-    mov rdi, rbx
-    mov rsi, r12
-    mov rdx, r13
+    movq $SYS_READ, %rax
+    movq %rbx, %rdi
+    movq %r12, %rsi
+    movq %r13, %rdx
     syscall
-    mov r13, rax
-    test rax, rax
+    movq %rax, %r13
+    testq %rax, %rax
     js .rf_close
-    mov byte ptr [r12 + rax], 0
+    movb $0, (%r12, %rax)
 .rf_close:
-    mov rdi, rbx
+    movq %rbx, %rdi
     call close_fd
-    mov rax, r13
+    movq %r13, %rax
 .rf_done:
-    pop r13
-    pop r12
-    pop rbx
+    popq %r13
+    popq %r12
+    popq %rbx
     ret
 
 # Build "<dir>NN.txt" in path_buf from an exercise path
-# rdi = exercise path, rsi = directory with its trailing slash
+# %rdi = exercise path, %rsi = directory with its trailing slash
 build_numbered_path:
-    push rbx
-    push r12
-    mov r12, rsi
+    pushq %rbx
+    pushq %r12
+    movq %rsi, %r12
     call get_filename_ptr
-    mov rbx, rax
-    lea rdi, [rip + path_buf]
-    mov rsi, r12
+    movq %rax, %rbx
+    leaq path_buf(%rip), %rdi
+    movq %r12, %rsi
     call str_copy
     call str_len_path
-    mov cx, [rbx]                   # the two digits
-    mov [rax], cx
-    mov byte ptr [rax + 2], 0
-    mov rdi, rax
-    lea rsi, [rip + ext_txt]
+    movw (%rbx), %cx                # the two digits
+    movw %cx, (%rax)
+    movb $0, 2(%rax)
+    movq %rax, %rdi
+    leaq ext_txt(%rip), %rsi
     call str_append
-    pop r12
-    pop rbx
+    popq %r12
+    popq %rbx
     ret
 
 # Build "<dir><filename>" in path_buf
-# rdi = exercise path, rsi = directory with its trailing slash
+# %rdi = exercise path, %rsi = directory with its trailing slash
 build_named_path:
-    push rbx
-    push r12
-    mov r12, rsi
+    pushq %rbx
+    pushq %r12
+    movq %rsi, %r12
     call get_filename_ptr
-    mov rbx, rax
-    lea rdi, [rip + path_buf]
-    mov rsi, r12
+    movq %rax, %rbx
+    leaq path_buf(%rip), %rdi
+    movq %r12, %rsi
     call str_copy
-    lea rdi, [rip + path_buf]
-    mov rsi, rbx
+    leaq path_buf(%rip), %rdi
+    movq %rbx, %rsi
     call str_append
-    pop r12
-    pop rbx
+    popq %r12
+    popq %rbx
     ret
 
 # Returns: pointer to the end of path_buf
 str_len_path:
-    lea rdi, [rip + path_buf]
+    leaq path_buf(%rip), %rdi
     call str_len
-    add rax, rdi
+    addq %rdi, %rax
     ret
 
-# edi = file descriptor
+# %edi = file descriptor
 close_fd:
-    mov rax, SYS_CLOSE
+    movq $SYS_CLOSE, %rax
     syscall
     ret

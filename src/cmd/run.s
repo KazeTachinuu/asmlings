@@ -1,106 +1,106 @@
 .section .text
 
 # Run command - execute an exercise directly in the terminal
-# rdi = argc, rsi = argv
+# %rdi = argc, %rsi = argv
 # Returns: exit status
 cmd_run:
-    push rbx
-    push r12
-    push r13
-    mov r12, rdi
-    mov r13, rsi
-    lea rdx, [rip + msg_run_usage]
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    movq %rdi, %r12
+    movq %rsi, %r13
+    leaq msg_run_usage(%rip), %rdx
     call exercise_from_args
-    test rax, rax
+    testq %rax, %rax
     jz .run_fail
-    mov rbx, rax
+    movq %rax, %rbx
 
-    mov rdi, rbx
+    movq %rbx, %rdi
     call print_header_alone
     call print_newline
 
     # The expected file says whether gcc is needed, and gives the arguments
-    mov rdi, rbx
+    movq %rbx, %rdi
     call load_expected_file
     call take_arguments
-    mov rdi, rbx
+    movq %rbx, %rdi
     call compile_exercise
-    test al, al
+    testb %al, %al
     jz .run_compile_failed
 
-    cmp dword ptr [rip + test_args_count], 0
+    cmpl $0, test_args_count(%rip)
     je .run_go
-    mov byte ptr [rip + test_has_input], 0      # stdin is the terminal here
+    movb $0, test_has_input(%rip)               # stdin is the terminal here
     call print_how_it_ran
     call print_newline
 .run_go:
     call create_test_file
-    cmp qword ptr [rip + expected_in_len], 0
+    cmpq $0, expected_in_len(%rip)
     je .run_start
-    mov rax, SYS_IOCTL              # is a person typing?
-    xor edi, edi
-    mov esi, TCGETS
-    lea rdx, [rip + term_raw]
+    movq $SYS_IOCTL, %rax           # is a person typing?
+    xorl %edi, %edi
+    movl $TCGETS, %esi
+    leaq term_raw(%rip), %rdx
     syscall
-    test rax, rax
+    testq %rax, %rax
     js .run_start
-    mov byte ptr [rip + has_rows], 0
-    lea rdi, [rip + tip_input]
+    movb $0, has_rows(%rip)
+    leaq tip_input(%rip), %rdi
     call print_tip
     call print_newline
 .run_start:
-    xor edi, edi                    # interactive
+    xorl %edi, %edi                 # interactive
     call run_exercise
-    mov rbx, rax
+    movq %rax, %rbx
     call cleanup_test_file
     call remove_exe
-    cmp rbx, RUN_CRASHED
+    cmpq $RUN_CRASHED, %rbx
     je .run_crashed
 
     call print_newline
-    lea rdi, [rip + lbl_exit_code]
-    mov rsi, rbx
+    leaq lbl_exit_code(%rip), %rdi
+    movq %rbx, %rsi
     call print_number_row
     call print_newline
-    xor eax, eax
+    xorl %eax, %eax
     jmp .run_return
 
 .run_crashed:
     call print_newline
     call print_crash
-    test rax, rax
+    testq %rax, %rax
     jz .run_fail
-    mov byte ptr [rip + has_rows], 0
-    mov rdi, rax
+    movb $0, has_rows(%rip)
+    movq %rax, %rdi
     call print_tip
     call print_newline
     jmp .run_fail
 .run_compile_failed:
-    lea rsi, [rip + msg_failed]
+    leaq msg_failed(%rip), %rsi
     call print_error
     call print_log
     call print_newline
     call remove_exe
 .run_fail:
-    mov eax, 1
+    movl $1, %eax
 .run_return:
-    pop r13
-    pop r12
-    pop rbx
+    popq %r13
+    popq %r12
+    popq %rbx
     ret
 
 # "run calc 7 / 2": the learner's arguments replace those of the first case
-# r12 = argc, r13 = argv
+# %r12 = argc, %r13 = argv
 take_arguments:
-    lea rcx, [r12 - 3]
-    test rcx, rcx
+    leaq -3(%r12), %rcx
+    testq %rcx, %rcx
     jle .ta_done
-    mov eax, 8                      # test_args_ptrs is full
-    cmp rcx, rax
-    cmovg rcx, rax
-    mov [rip + test_args_count], ecx
-    lea rsi, [r13 + 24]
-    lea rdi, [rip + test_args_ptrs]
+    movl $8, %eax                   # test_args_ptrs is full
+    cmpq %rax, %rcx
+    cmovg %rax, %rcx
+    movl %ecx, test_args_count(%rip)
+    leaq 24(%r13), %rsi
+    leaq test_args_ptrs(%rip), %rdi
     rep movsq
 .ta_done:
     ret

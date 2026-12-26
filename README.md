@@ -79,4 +79,5 @@ code and the stack on every stop: [GEF](https://github.com/hugsy/gef) and
 ## Credits
 
 Inspired by [rustlings](https://github.com/rust-lang/rustlings).
+The tool is written in the assembly that it teaches: once you finish, read `src/`.
 First written mostly by hand, then extended and polished with Claude Code.

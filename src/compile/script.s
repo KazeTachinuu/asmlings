@@ -1,54 +1,54 @@
 .section .text
 
 # Run a bash script and wait for it
-# rdi = script path, rsi/rdx/rcx = arguments (0 ends the list early)
+# %rdi = script path, %rsi/%rdx/%rcx = arguments (0 ends the list early)
 # Returns: 1 if the script succeeded, 0 otherwise
 run_script:
-    push rbx
-    lea rbx, [rip + script_argv]
-    lea rax, [rip + cmd_env]
-    mov [rbx], rax
-    lea rax, [rip + cmd_bash]
-    mov [rbx + 8], rax
-    mov [rbx + 16], rdi
-    mov [rbx + 24], rsi
-    mov [rbx + 32], rdx
-    mov [rbx + 40], rcx
-    mov qword ptr [rbx + 48], 0
+    pushq %rbx
+    leaq script_argv(%rip), %rbx
+    leaq cmd_env(%rip), %rax
+    movq %rax, (%rbx)
+    leaq cmd_bash(%rip), %rax
+    movq %rax, 8(%rbx)
+    movq %rdi, 16(%rbx)
+    movq %rsi, 24(%rbx)
+    movq %rdx, 32(%rbx)
+    movq %rcx, 40(%rbx)
+    movq $0, 48(%rbx)
 
-    mov rax, SYS_FORK
+    movq $SYS_FORK, %rax
     syscall
-    test rax, rax
+    testq %rax, %rax
     js .script_failed
     jnz .script_wait
 
-    mov edi, SIG_UNBLOCK
+    movl $SIG_UNBLOCK, %edi
     call mask_resize
-    lea rdi, [rip + cmd_env]
-    mov rsi, rbx
-    mov rdx, [rip + saved_envp]
-    mov rax, SYS_EXECVE
+    leaq cmd_env(%rip), %rdi
+    movq %rbx, %rsi
+    movq saved_envp(%rip), %rdx
+    movq $SYS_EXECVE, %rax
     syscall
-    mov rax, SYS_EXIT
-    mov rdi, 1
+    movq $SYS_EXIT, %rax
+    movq $1, %rdi
     syscall
 
 .script_wait:
-    mov rdi, rax
-    lea rsi, [rip + run_status]
-    xor edx, edx
-    xor r10d, r10d
-    mov rax, SYS_WAIT4
+    movq %rax, %rdi
+    leaq run_status(%rip), %rsi
+    xorl %edx, %edx
+    xorl %r10d, %r10d
+    movq $SYS_WAIT4, %rax
     syscall
-    test rax, rax
+    testq %rax, %rax
     js .script_failed
-    cmp dword ptr [rip + run_status], 0
+    cmpl $0, run_status(%rip)
     jne .script_failed
-    mov eax, 1
-    pop rbx
+    movl $1, %eax
+    popq %rbx
     ret
 
 .script_failed:
-    xor eax, eax
-    pop rbx
+    xorl %eax, %eax
+    popq %rbx
     ret

@@ -1,5 +1,4 @@
 # asmlings - Learn x86-64 assembly
-.intel_syntax noprefix
 
 # Core
 .include "src/core/constants.s"

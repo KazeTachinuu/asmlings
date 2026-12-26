@@ -2,130 +2,130 @@
 
 # Load exercises using scripts/list_exercises.sh
 load_exercises:
-    push rbx
-    push r12
-    push r13
-    push r14
-    sub rsp, 16                     # pipe fds at [rsp]
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    pushq %r14
+    subq $16, %rsp                  # pipe fds at (%rsp)
 
-    mov qword ptr [rip + exercise_count], 0
+    movq $0, exercise_count(%rip)
 
     # Create pipe
-    mov rax, SYS_PIPE
-    lea rdi, [rsp]
+    movq $SYS_PIPE, %rax
+    leaq (%rsp), %rdi
     syscall
-    test rax, rax
+    testq %rax, %rax
     js .load_done
 
     # Fork
-    mov rax, SYS_FORK
+    movq $SYS_FORK, %rax
     syscall
-    test rax, rax
+    testq %rax, %rax
     js .load_done
     jnz .load_parent
 
     # Child: redirect stdout to pipe, exec script
-    mov rax, SYS_CLOSE
-    mov edi, [rsp]                  # close read end
+    movq $SYS_CLOSE, %rax
+    movl (%rsp), %edi               # close read end
     syscall
 
-    mov rax, SYS_DUP2
-    mov edi, [rsp + 4]              # write end -> stdout
-    mov rsi, 1
+    movq $SYS_DUP2, %rax
+    movl 4(%rsp), %edi              # write end -> stdout
+    movq $1, %rsi
     syscall
 
-    mov rax, SYS_CLOSE
-    mov edi, [rsp + 4]
+    movq $SYS_CLOSE, %rax
+    movl 4(%rsp), %edi
     syscall
 
     # Outside the asmlings folder, bash would complain about the script
-    mov rax, SYS_CLOSE
-    mov edi, 2
+    movq $SYS_CLOSE, %rax
+    movl $2, %edi
     syscall
-    sub rsp, 32
-    lea rax, [rip + cmd_env]
-    mov [rsp], rax
-    lea rax, [rip + cmd_bash]
-    mov [rsp + 8], rax
-    lea rax, [rip + list_script]
-    mov [rsp + 16], rax
-    mov qword ptr [rsp + 24], 0
-    lea rdi, [rip + cmd_env]
-    mov rsi, rsp
-    mov rdx, [rip + saved_envp]
-    mov rax, SYS_EXECVE
+    subq $32, %rsp
+    leaq cmd_env(%rip), %rax
+    movq %rax, (%rsp)
+    leaq cmd_bash(%rip), %rax
+    movq %rax, 8(%rsp)
+    leaq list_script(%rip), %rax
+    movq %rax, 16(%rsp)
+    movq $0, 24(%rsp)
+    leaq cmd_env(%rip), %rdi
+    movq %rsp, %rsi
+    movq saved_envp(%rip), %rdx
+    movq $SYS_EXECVE, %rax
     syscall
-    mov rax, SYS_EXIT
-    mov rdi, 1
+    movq $SYS_EXIT, %rax
+    movq $1, %rdi
     syscall
 
 .load_parent:
-    mov r14, rax                    # child pid
-    mov rax, SYS_CLOSE
-    mov edi, [rsp + 4]              # close write end
+    movq %rax, %r14                 # child pid
+    movq $SYS_CLOSE, %rax
+    movl 4(%rsp), %edi              # close write end
     syscall
 
-    mov r12d, [rsp]                 # read fd
+    movl (%rsp), %r12d              # read fd
 
 .load_read_loop:
-    mov rax, [rip + exercise_count]
-    cmp rax, MAX_EXERCISES
+    movq exercise_count(%rip), %rax
+    cmpq $MAX_EXERCISES, %rax
     jge .load_wait
 
-    mov rdi, rax
+    movq %rax, %rdi
     call get_exercise_ptr
-    mov r13, rax                    # current exercise slot
+    movq %rax, %r13                 # current exercise slot
 
     # Read one line
-    xor rbx, rbx
+    xorq %rbx, %rbx
 .load_read_char:
-    mov rax, SYS_READ
-    mov edi, r12d
-    lea rsi, [r13 + rbx]
-    mov rdx, 1
+    movq $SYS_READ, %rax
+    movl %r12d, %edi
+    leaq (%r13, %rbx), %rsi
+    movq $1, %rdx
     syscall
-    test rax, rax
+    testq %rax, %rax
     jle .load_line_done
 
-    movzx eax, byte ptr [r13 + rbx]
-    cmp al, 10                      # newline
+    movzbl (%r13, %rbx), %eax
+    cmpb $'\n', %al
     je .load_line_complete
-    inc rbx
-    cmp rbx, MAX_PATH - 1
+    incq %rbx
+    cmpq $(MAX_PATH - 1), %rbx
     jl .load_read_char
 
 .load_line_complete:
-    mov byte ptr [r13 + rbx], 0     # null terminate
-    test rbx, rbx
+    movb $0, (%r13, %rbx)           # null terminate
+    testq %rbx, %rbx
     jz .load_read_loop              # skip empty lines
-    mov byte ptr [r13 + MAX_PATH], STATE_NOT_DONE
-    inc qword ptr [rip + exercise_count]
+    movb $STATE_NOT_DONE, MAX_PATH(%r13)
+    incq exercise_count(%rip)
     jmp .load_read_loop
 
 .load_line_done:
     # Check if we have partial line
-    test rbx, rbx
+    testq %rbx, %rbx
     jz .load_wait
-    mov byte ptr [r13 + rbx], 0
-    mov byte ptr [r13 + MAX_PATH], STATE_NOT_DONE
-    inc qword ptr [rip + exercise_count]
+    movb $0, (%r13, %rbx)
+    movb $STATE_NOT_DONE, MAX_PATH(%r13)
+    incq exercise_count(%rip)
 
 .load_wait:
-    mov rax, SYS_CLOSE
-    mov edi, r12d
+    movq $SYS_CLOSE, %rax
+    movl %r12d, %edi
     syscall
 
-    mov rax, SYS_WAIT4
-    mov rdi, r14
-    xor rsi, rsi
-    xor rdx, rdx
-    xor r10, r10
+    movq $SYS_WAIT4, %rax
+    movq %r14, %rdi
+    xorq %rsi, %rsi
+    xorq %rdx, %rdx
+    xorq %r10, %r10
     syscall
 
 .load_done:
-    add rsp, 16
-    pop r14
-    pop r13
-    pop r12
-    pop rbx
+    addq $16, %rsp
+    popq %r14
+    popq %r13
+    popq %r12
+    popq %rbx
     ret

@@ -1,87 +1,87 @@
 .section .text
 
 # Hint command: hint [exercise] [level]
-# rdi = argc, rsi = argv
+# %rdi = argc, %rsi = argv
 # Returns: exit status
 cmd_hint:
-    push rbx
-    push r12
-    push r13
-    mov rbx, rdi                    # argc
-    mov r13, rsi                    # argv
-    mov r12d, 1                     # level
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    movq %rdi, %rbx                 # argc
+    movq %rsi, %r13                 # argv
+    movl $1, %r12d                  # level
 
-    cmp rbx, 3
+    cmpq $3, %rbx
     jl .hint_current
     call exercise_from_args
-    test rax, rax
+    testq %rax, %rax
     jz .hint_fail
-    cmp rbx, 4
+    cmpq $4, %rbx
     jl .hint_show
-    push rax
-    mov rdi, [r13 + 24]
+    pushq %rax
+    movq 24(%r13), %rdi
     call parse_decimal
-    mov r12d, eax
-    test eax, eax
-    mov ecx, 1
-    cmovz r12d, ecx
-    pop rax
+    movl %eax, %r12d
+    testl %eax, %eax
+    movl $1, %ecx
+    cmovz %ecx, %r12d
+    popq %rax
     jmp .hint_show
 
 .hint_current:
     call load_exercises
     call find_incomplete
-    push rax
+    pushq %rax
     call remove_exe
-    pop rax
-    test rax, rax
+    popq %rax
+    testq %rax, %rax
     jz .hint_all_done
 
 .hint_show:
-    mov rbx, rax
-    mov rdi, rax
+    movq %rax, %rbx
+    movq %rax, %rdi
     call print_header_alone
-    mov rdi, rbx
-    mov rsi, r12
+    movq %rbx, %rdi
+    movq %r12, %rsi
     call print_hint
-    push rax
+    pushq %rax
     call print_newline
-    pop rax
-    test eax, eax
+    popq %rax
+    testl %eax, %eax
     jz .hint_ok
 
     # "./asmlings hint 05 2"
     call print_rule
-    lea rdi, [rip + msg_margin]
+    leaq msg_margin(%rip), %rdi
     call print_str
-    lea rdi, [rip + msg_hint_more]
+    leaq msg_hint_more(%rip), %rdi
     call print_str
-    mov rdi, rbx
+    movq %rbx, %rdi
     call get_filename_ptr
-    mov rdi, rax
+    movq %rax, %rdi
     call parse_decimal
-    mov edi, eax
+    movl %eax, %edi
     call print_number
-    mov edi, ' '
+    movl $' ', %edi
     call print_char
-    lea rdi, [r12 + 1]
+    leaq 1(%r12), %rdi
     call print_number
     call print_newline
     jmp .hint_ok
 
 .hint_all_done:
     call print_newline
-    lea rdi, [rip + symbol_check]
-    lea rsi, [rip + msg_no_hint]
-    lea rdx, [rip + color_green]
+    leaq symbol_check(%rip), %rdi
+    leaq msg_no_hint(%rip), %rsi
+    leaq color_green(%rip), %rdx
     call print_headline
 .hint_ok:
-    xor eax, eax
+    xorl %eax, %eax
     jmp .hint_exit
 .hint_fail:
-    mov eax, 1
+    movl $1, %eax
 .hint_exit:
-    pop r13
-    pop r12
-    pop rbx
+    popq %r13
+    popq %r12
+    popq %rbx
     ret

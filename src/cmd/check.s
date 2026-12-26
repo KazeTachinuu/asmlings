@@ -1,31 +1,31 @@
 .section .text
 
 # Check command - check a specific exercise
-# rdi = argc, rsi = argv
+# %rdi = argc, %rsi = argv
 # Returns: exit status, 0 if the exercise passes
 cmd_check:
-    push rbx
-    lea rdx, [rip + msg_check_usage]
+    pushq %rbx
+    leaq msg_check_usage(%rip), %rdx
     call exercise_from_args
-    test rax, rax
+    testq %rax, %rax
     jz .chk_fail
-    mov rbx, rax
+    movq %rax, %rbx
 
-    mov rdi, rbx
+    movq %rbx, %rdi
     call print_header_alone
-    mov rdi, rbx
+    movq %rbx, %rdi
     call check_exercise
-    mov edi, eax
-    mov rsi, rbx
+    movl %eax, %edi
+    movq %rbx, %rsi
     call print_result
     call print_newline
     call remove_exe
-    cmp byte ptr [rbx + MAX_PATH], STATE_PASSED
+    cmpb $STATE_PASSED, MAX_PATH(%rbx)
     jne .chk_fail
-    xor eax, eax
-    pop rbx
+    xorl %eax, %eax
+    popq %rbx
     ret
 .chk_fail:
-    mov eax, 1
-    pop rbx
+    movl $1, %eax
+    popq %rbx
     ret

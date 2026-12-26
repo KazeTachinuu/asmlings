@@ -1,184 +1,184 @@
 .section .text
 
 # Find exercise by number or name
-# rdi = string (number like "5", or filename)
+# %rdi = string (number like "5", or filename)
 # Returns: exercise pointer or 0
 find_exercise:
-    push rbx
-    mov rbx, rdi
+    pushq %rbx
+    movq %rdi, %rbx
     call find_exercise_by_num
-    test rax, rax
+    testq %rax, %rax
     jnz .fe_done
-    mov rdi, rbx
+    movq %rbx, %rdi
     call find_exercise_by_name
 .fe_done:
-    pop rbx
+    popq %rbx
     ret
 
 # Load the exercises and find the one given as argv[2]
-# rdi = argc, rsi = argv, rdx = usage text
+# %rdi = argc, %rsi = argv, %rdx = usage text
 # Returns: exercise, or 0 after printing what is wrong
 exercise_from_args:
-    push rbx
-    mov rbx, rsi
-    cmp rdi, 3
+    pushq %rbx
+    movq %rsi, %rbx
+    cmpq $3, %rdi
     jge .efa_find
-    mov rdi, rdx
+    movq %rdx, %rdi
     call print_str
     jmp .efa_none
 .efa_find:
     call load_exercises
-    cmp qword ptr [rip + exercise_count], 0
-    lea rdi, [rip + msg_no_exercises]
+    cmpq $0, exercise_count(%rip)
+    leaq msg_no_exercises(%rip), %rdi
     je .efa_error
-    mov rdi, [rbx + 16]
+    movq 16(%rbx), %rdi
     call find_exercise
-    test rax, rax
+    testq %rax, %rax
     jnz .efa_done
-    lea rdi, [rip + msg_not_found]
+    leaq msg_not_found(%rip), %rdi
 .efa_error:
     call print_problem
 .efa_none:
-    xor eax, eax
+    xorl %eax, %eax
 .efa_done:
-    pop rbx
+    popq %rbx
     ret
 
 # Read the title of an exercise: it follows "# Exercise NN: " in the file
-# rdi = exercise
+# %rdi = exercise
 # Returns: the title, or 0
 load_title:
     call load_source
-    lea rdi, [rip + source_buffer]
-    lea rsi, [rip + marker_title]
+    leaq source_buffer(%rip), %rdi
+    leaq marker_title(%rip), %rsi
     call str_find
-    test rax, rax
+    testq %rax, %rax
     jz .lt_done
 .lt_colon:
-    inc rax
-    mov cl, [rax]
-    test cl, cl
+    incq %rax
+    movb (%rax), %cl
+    testb %cl, %cl
     jz .lt_none
-    cmp cl, 10
+    cmpb $'\n', %cl
     je .lt_none
-    cmp cl, ':'
+    cmpb $':', %cl
     jne .lt_colon
-    mov rdi, rax
-    add rax, 2
+    movq %rax, %rdi
+    addq $2, %rax
 .lt_end:
-    inc rdi
-    mov cl, [rdi]
-    test cl, cl
+    incq %rdi
+    movb (%rdi), %cl
+    testb %cl, %cl
     jz .lt_done
-    cmp cl, 10
+    cmpb $'\n', %cl
     jne .lt_end
-    mov byte ptr [rdi], 0
+    movb $0, (%rdi)
 .lt_done:
     ret
 .lt_none:
-    xor eax, eax
+    xorl %eax, %eax
     ret
 
 # Print the number, title and path of an exercise, then a rule
-# rdi = exercise pointer
+# %rdi = exercise pointer
 print_exercise_header:
-    push rbx
-    push r12
-    mov rbx, rdi
-    mov qword ptr [rip + path_row], 4
+    pushq %rbx
+    pushq %r12
+    movq %rdi, %rbx
+    movq $4, path_row(%rip)
 
     call load_title                 # without one, only the path is shown
-    test rax, rax
+    testq %rax, %rax
     jz .peh_path
-    mov r12, rax
-    inc qword ptr [rip + path_row]
-    lea rdi, [rip + msg_margin]
+    movq %rax, %r12
+    incq path_row(%rip)
+    leaq msg_margin(%rip), %rdi
     call print_str
-    lea rdi, [rip + style_bold]
-    mov rsi, r12
+    leaq style_bold(%rip), %rdi
+    movq %r12, %rsi
     call print_colored
     call print_newline
 .peh_path:
-    lea rdi, [rip + msg_margin]
+    leaq msg_margin(%rip), %rdi
     call print_str
-    lea rdi, [rip + style_dim]
-    mov rsi, rbx
+    leaq style_dim(%rip), %rdi
+    movq %rbx, %rsi
     call print_colored
-    mov rdi, rbx
+    movq %rbx, %rdi
     call str_len
-    mov [rip + path_len], rax
+    movq %rax, path_len(%rip)
     call print_newline
     call print_rule
-    pop r12
-    pop rbx
+    popq %r12
+    popq %rbx
     ret
 
 # Same, when it is the first thing printed by a command
 print_header_alone:
-    push rdi
+    pushq %rdi
     call print_newline
-    pop rdi
+    popq %rdi
     jmp print_exercise_header
 
-# Print a problem that is not about an exercise. rdi = message
+# Print a problem that is not about an exercise. %rdi = message
 print_problem:
-    push rdi
+    pushq %rdi
     call print_newline
-    pop rdi
-    mov rsi, rdi
-    lea rdi, [rip + symbol_cross]
-    lea rdx, [rip + color_red]
+    popq %rdi
+    movq %rdi, %rsi
+    leaq symbol_cross(%rip), %rdi
+    leaq color_red(%rip), %rdx
     jmp print_headline
 
 # In watch mode, say what is going on under the header, until clear_status
-# The header has saved the position of the cursor. rdi = message
+# The header has saved the position of the cursor. %rdi = message
 show_status:
-    cmp byte ptr [rip + show_status_on], 0
+    cmpb $0, show_status_on(%rip)
     je .shs_done
-    push rdi
-    lea rdi, [rip + clear_status]
+    pushq %rdi
+    leaq clear_status(%rip), %rdi
     call print_str
     call print_newline
-    lea rdi, [rip + msg_margin]
+    leaq msg_margin(%rip), %rdi
     call print_str
-    lea rdi, [rip + color_yellow]
-    pop rsi
+    leaq color_yellow(%rip), %rdi
+    popq %rsi
     jmp print_colored
 .shs_done:
     ret
 
-# "exercises/06_add.s   checked in 92 ms". rdi = time
+# "exercises/06_add.s   checked in 92 ms". %rdi = time
 print_check_time:
-    push rbx
-    mov rbx, rdi
-    mov rax, [rip + path_len]
-    add rax, 25                     # margin, gap and text
-    cmp rax, [rip + term_width]
+    pushq %rbx
+    movq %rdi, %rbx
+    movq path_len(%rip), %rax
+    addq $25, %rax                  # margin, gap and text
+    cmpq term_width(%rip), %rax
     jg .pct_done
-    lea rdi, [rip + cursor_save]
+    leaq cursor_save(%rip), %rdi
     call print_str
-    lea rdi, [rip + cursor_csi]
+    leaq cursor_csi(%rip), %rdi
     call print_str
-    mov rdi, [rip + path_row]
+    movq path_row(%rip), %rdi
     call print_number
-    mov edi, ';'
+    movl $';', %edi
     call print_char
-    mov rdi, [rip + path_len]
-    add rdi, 6
+    movq path_len(%rip), %rdi
+    addq $6, %rdi
     call print_number
-    mov edi, 'H'
+    movl $'H', %edi
     call print_char
-    lea rdi, [rip + style_dim]
+    leaq style_dim(%rip), %rdi
     call print_str
-    lea rdi, [rip + msg_checked]
+    leaq msg_checked(%rip), %rdi
     call print_str
-    mov rdi, rbx
+    movq %rbx, %rdi
     call print_number
-    lea rdi, [rip + msg_ms]
+    leaq msg_ms(%rip), %rdi
     call print_str
     call print_reset
-    lea rdi, [rip + cursor_restore]
+    leaq cursor_restore(%rip), %rdi
     call print_str
 .pct_done:
-    pop rbx
+    popq %rbx
     ret

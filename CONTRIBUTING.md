@@ -1,7 +1,7 @@
 # Contributing
 
-asmlings is itself written in x86-64 assembly, without libc. Its source is in
-`src/`, and starts at `src/main.s`.
+asmlings is itself written in x86-64 assembly, without libc, in the same AT&T
+syntax as the exercises. Its source is in `src/`, and starts at `src/main.s`.
 
 | Command | Action | Needs |
 |---------|--------|-------|

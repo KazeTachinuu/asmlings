@@ -3,8 +3,8 @@
 # Help command
 cmd_help:
     call print_banner
-    lea rdi, [rip + help_text]
-    xor esi, esi
+    leaq help_text(%rip), %rdi
+    xorl %esi, %esi
     call render_text
     jmp print_newline
 

@@ -1,370 +1,370 @@
 .section .text
 
 # Load expected file for exercise
-# rdi = exercise path (e.g., "exercises/02_exit_code.s")
+# %rdi = exercise path (e.g., "exercises/02_exit_code.s")
 # Returns: 1 on success, 0 if file not found
 # Populates: test_exit_code, test_is_predict, test_predict_ans,
 #            expected_output/expected_out_len, expected_input/expected_in_len
 load_expected_file:
-    push rbx
-    push r12
-    push r13
-    push r14
-    push r15
-    mov r12, rdi                    # save exercise path
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    pushq %r14
+    pushq %r15
+    movq %rdi, %r12                 # save exercise path
 
     # File-level settings, shared by every case
-    mov byte ptr [rip + test_is_predict], 0
-    mov byte ptr [rip + test_use_gcc], 0
-    mov byte ptr [rip + test_use_gdb], 0
-    mov byte ptr [rip + test_c_file], 0
-    mov dword ptr [rip + test_timeout], DEFAULT_TIMEOUT
+    movb $0, test_is_predict(%rip)
+    movb $0, test_use_gcc(%rip)
+    movb $0, test_use_gdb(%rip)
+    movb $0, test_c_file(%rip)
+    movl $DEFAULT_TIMEOUT, test_timeout(%rip)
 
     # Build "expected/NN.txt"
-    lea rsi, [rip + expected_dir]
+    leaq expected_dir(%rip), %rsi
     call build_numbered_path
 
-    lea rdi, [rip + path_buf]
-    lea rsi, [rip + expected_buffer]
-    mov edx, EXPECTED_BUF_SIZE
+    leaq path_buf(%rip), %rdi
+    leaq expected_buffer(%rip), %rsi
+    movl $EXPECTED_BUF_SIZE, %edx
     call read_file
-    test rax, rax
+    testq %rax, %rax
     jle .lef_not_found
 
     # Parse lines
-    lea rbx, [rip + expected_buffer]
+    leaq expected_buffer(%rip), %rbx
 
 .lef_parse_case:
-    mov qword ptr [rip + expected_next_case], 0
-    mov dword ptr [rip + test_exit_code], 0
-    mov dword ptr [rip + test_predict_ans], 0
-    mov qword ptr [rip + expected_out_len], 0
-    mov qword ptr [rip + expected_in_len], 0
-    mov qword ptr [rip + expected_err_len], 0
-    mov dword ptr [rip + test_args_count], 0
-    lea rax, [rip + test_args_buffer]
-    mov [rip + test_args_buf_ptr], rax
-    mov byte ptr [rip + test_has_input], 0
-    mov byte ptr [rip + test_has_file], 0
-    mov byte ptr [rip + test_has_verify], 0
-    mov byte ptr [rip + test_has_cleanup], 0
+    movq $0, expected_next_case(%rip)
+    movl $0, test_exit_code(%rip)
+    movl $0, test_predict_ans(%rip)
+    movq $0, expected_out_len(%rip)
+    movq $0, expected_in_len(%rip)
+    movq $0, expected_err_len(%rip)
+    movl $0, test_args_count(%rip)
+    leaq test_args_buffer(%rip), %rax
+    movq %rax, test_args_buf_ptr(%rip)
+    movb $0, test_has_input(%rip)
+    movb $0, test_has_file(%rip)
+    movb $0, test_has_verify(%rip)
+    movb $0, test_has_cleanup(%rip)
 
 .lef_parse_loop:
     # Check for end of buffer
-    movzx eax, byte ptr [rbx]
-    test al, al
+    movzbl (%rbx), %eax
+    testb %al, %al
     jz .lef_done
 
     # Check directive code
-    cmp al, '#'
+    cmpb $'#', %al
     je .lef_next_line
-    cmp al, 10                      # newline
+    cmpb $'\n', %al
     je .lef_skip_newline
-    cmp al, '-'
+    cmpb $'-', %al
     je .lef_case_end
-    cmp al, 'X'
+    cmpb $'X', %al
     je .lef_parse_exit
-    cmp al, 'P'
+    cmpb $'P', %al
     je .lef_parse_predict
-    cmp al, 'O'
+    cmpb $'O', %al
     je .lef_parse_output
-    cmp al, 'I'
+    cmpb $'I', %al
     je .lef_parse_input
-    cmp al, 'E'
+    cmpb $'E', %al
     je .lef_parse_stderr
-    cmp al, 'A'
+    cmpb $'A', %al
     je .lef_parse_arg
-    cmp al, 'F'
+    cmpb $'F', %al
     je .lef_parse_file
-    cmp al, 'V'
+    cmpb $'V', %al
     je .lef_parse_verify
-    cmp al, 'C'
+    cmpb $'C', %al
     je .lef_parse_cleanup
-    cmp al, 'G'
+    cmpb $'G', %al
     je .lef_parse_gcc
-    cmp al, 'T'
+    cmpb $'T', %al
     je .lef_parse_timeout
-    cmp al, 'D'
+    cmpb $'D', %al
     je .lef_parse_gdb
     jmp .lef_next_line
 
 .lef_skip_newline:
-    inc rbx
+    incq %rbx
     jmp .lef_parse_loop
 
 .lef_case_end:
     # "---": the rest of the file is another case, for load_next_case
-    movzx eax, byte ptr [rbx]
-    test al, al
+    movzbl (%rbx), %eax
+    testb %al, %al
     jz .lef_done
-    inc rbx
-    cmp al, 10
+    incq %rbx
+    cmpb $'\n', %al
     jne .lef_case_end
-    mov [rip + expected_next_case], rbx
+    movq %rbx, expected_next_case(%rip)
     jmp .lef_done
 
 .lef_parse_exit:
     # Format: "X 42"
-    add rbx, 2                      # skip "X "
-    mov rdi, rbx
+    addq $2, %rbx                   # skip "X "
+    movq %rbx, %rdi
     call parse_decimal
-    mov [rip + test_exit_code], eax
-    mov rbx, rdi                    # update position
+    movl %eax, test_exit_code(%rip)
+    movq %rdi, %rbx                 # update position
     jmp .lef_next_line
 
 .lef_parse_predict:
     # Format: "P 67"
-    mov byte ptr [rip + test_is_predict], 1
-    add rbx, 2                      # skip "P "
-    mov rdi, rbx
+    movb $1, test_is_predict(%rip)
+    addq $2, %rbx                   # skip "P "
+    movq %rbx, %rdi
     call parse_decimal
-    mov [rip + test_predict_ans], eax
-    mov rbx, rdi                    # update position
+    movl %eax, test_predict_ans(%rip)
+    movq %rdi, %rbx                 # update position
     jmp .lef_next_line
 
 .lef_parse_output:
-    add rbx, 2                      # skip "O "
-    lea rdi, [rip + expected_output]
+    addq $2, %rbx                   # skip "O "
+    leaq expected_output(%rip), %rdi
     call parse_escaped_content
-    mov [rip + expected_out_len], r12
+    movq %r12, expected_out_len(%rip)
     jmp .lef_next_line
 
 .lef_parse_input:
-    mov byte ptr [rip + test_has_input], 1
-    inc rbx                         # "I" alone is an empty input
-    cmp byte ptr [rbx], ' '
+    movb $1, test_has_input(%rip)
+    incq %rbx                       # "I" alone is an empty input
+    cmpb $' ', (%rbx)
     jne .lef_input_text
-    inc rbx
+    incq %rbx
 .lef_input_text:
-    lea rdi, [rip + expected_input]
+    leaq expected_input(%rip), %rdi
     call parse_escaped_content
-    mov [rip + expected_in_len], r12
+    movq %r12, expected_in_len(%rip)
     jmp .lef_next_line
 
 .lef_parse_stderr:
-    add rbx, 2                      # skip "E "
-    lea rdi, [rip + expected_stderr]
+    addq $2, %rbx                   # skip "E "
+    leaq expected_stderr(%rip), %rdi
     call parse_escaped_content
-    mov [rip + expected_err_len], r12
+    movq %r12, expected_err_len(%rip)
     jmp .lef_next_line
 
 .lef_parse_arg:
     # Format: "A argvalue"
-    add rbx, 2                      # skip "A "
+    addq $2, %rbx                   # skip "A "
     # Get current buffer position and args count
-    mov rdi, [rip + test_args_buf_ptr]
-    mov eax, [rip + test_args_count]
-    cmp eax, 8                      # test_args_ptrs is full
+    movq test_args_buf_ptr(%rip), %rdi
+    movl test_args_count(%rip), %eax
+    cmpl $8, %eax                   # test_args_ptrs is full
     jge .lef_next_line              # too many args, skip
     # Store pointer to this arg
-    lea rcx, [rip + test_args_ptrs]
-    mov [rcx + rax*8], rdi
-    inc eax
-    mov [rip + test_args_count], eax
+    leaq test_args_ptrs(%rip), %rcx
+    movq %rdi, (%rcx, %rax, 8)
+    incl %eax
+    movl %eax, test_args_count(%rip)
     # Copy arg until newline
 .lef_copy_arg:
-    movzx eax, byte ptr [rbx]
-    cmp al, 10                      # newline
+    movzbl (%rbx), %eax
+    cmpb $'\n', %al
     je .lef_arg_done
-    cmp al, 0
+    cmpb $0, %al
     je .lef_arg_done
-    mov [rdi], al
-    inc rdi
-    inc rbx
+    movb %al, (%rdi)
+    incq %rdi
+    incq %rbx
     jmp .lef_copy_arg
 .lef_arg_done:
-    mov byte ptr [rdi], 0           # null terminate
-    inc rdi                         # advance past null
-    mov [rip + test_args_buf_ptr], rdi
+    movb $0, (%rdi)                 # null terminate
+    incq %rdi                       # advance past null
+    movq %rdi, test_args_buf_ptr(%rip)
     jmp .lef_next_line
 
 .lef_parse_file:
     # Format: "F filename:content"
-    lea rdi, [rip + test_file_path]
-    lea rsi, [rip + test_file_content]
+    leaq test_file_path(%rip), %rdi
+    leaq test_file_content(%rip), %rsi
     call parse_path_content
-    mov [rip + test_file_len], r12
-    mov [rip + test_has_file], al
+    movq %r12, test_file_len(%rip)
+    movb %al, test_has_file(%rip)
     jmp .lef_next_line
 
 .lef_parse_verify:
     # Format: "V filename:content"
-    lea rdi, [rip + verify_path]
-    lea rsi, [rip + verify_content]
+    leaq verify_path(%rip), %rdi
+    leaq verify_content(%rip), %rsi
     call parse_path_content
-    mov [rip + verify_len], r12
-    mov [rip + test_has_verify], al
+    movq %r12, verify_len(%rip)
+    movb %al, test_has_verify(%rip)
     jmp .lef_next_line
 
 .lef_parse_cleanup:
     # Format: "C filename"
-    mov byte ptr [rip + test_has_cleanup], 1
-    add rbx, 2                      # skip "C "
-    lea rdi, [rip + test_cleanup_path]
+    movb $1, test_has_cleanup(%rip)
+    addq $2, %rbx                   # skip "C "
+    leaq test_cleanup_path(%rip), %rdi
 .lef_copy_cleanup:
-    movzx eax, byte ptr [rbx]
-    cmp al, 10
+    movzbl (%rbx), %eax
+    cmpb $'\n', %al
     je .lef_cleanup_done
-    cmp al, 0
+    cmpb $0, %al
     je .lef_cleanup_done
-    mov [rdi], al
-    inc rdi
-    inc rbx
+    movb %al, (%rdi)
+    incq %rdi
+    incq %rbx
     jmp .lef_copy_cleanup
 .lef_cleanup_done:
-    mov byte ptr [rdi], 0           # null terminate
+    movb $0, (%rdi)                 # null terminate
     jmp .lef_next_line
 
 .lef_parse_timeout:
     # Format: "T 2000" (timeout in milliseconds)
-    add rbx, 2                      # skip "T "
-    mov rdi, rbx
+    addq $2, %rbx                   # skip "T "
+    movq %rbx, %rdi
     call parse_decimal
-    mov [rip + test_timeout], eax
-    mov rbx, rdi                    # update position
+    movl %eax, test_timeout(%rip)
+    movq %rdi, %rbx                 # update position
     jmp .lef_next_line
 
 .lef_parse_gdb:
     # Format: "D" for GDB, or "D strace"
-    mov byte ptr [rip + test_use_gdb], 1
-    cmp byte ptr [rbx + 1], ' '
+    movb $1, test_use_gdb(%rip)
+    cmpb $' ', 1(%rbx)
     jne .lef_next_line
-    mov byte ptr [rip + test_use_gdb], 2
+    movb $2, test_use_gdb(%rip)
     jmp .lef_next_line
 
 .lef_parse_gcc:
     # Format: "G" or "G path/to/file.c"
-    mov byte ptr [rip + test_use_gcc], 1
-    lea rdi, [rip + test_c_file]
-    mov byte ptr [rdi], 0           # default empty
-    inc rbx                         # skip "G"
+    movb $1, test_use_gcc(%rip)
+    leaq test_c_file(%rip), %rdi
+    movb $0, (%rdi)                 # default empty
+    incq %rbx                       # skip "G"
     # Check if there's more content (space + path)
-    movzx eax, byte ptr [rbx]
-    cmp al, ' '
+    movzbl (%rbx), %eax
+    cmpb $' ', %al
     jne .lef_next_line              # just "G", no path
-    inc rbx                         # skip space
+    incq %rbx                       # skip space
 .lef_copy_c_file:
-    movzx eax, byte ptr [rbx]
-    cmp al, 10
+    movzbl (%rbx), %eax
+    cmpb $'\n', %al
     je .lef_c_file_done
-    cmp al, 0
+    cmpb $0, %al
     je .lef_c_file_done
-    mov [rdi], al
-    inc rdi
-    inc rbx
+    movb %al, (%rdi)
+    incq %rdi
+    incq %rbx
     jmp .lef_copy_c_file
 .lef_c_file_done:
-    mov byte ptr [rdi], 0           # null terminate
+    movb $0, (%rdi)                 # null terminate
     jmp .lef_next_line
 
 .lef_next_line:
     # Find next line
-    movzx eax, byte ptr [rbx]
-    test al, al
+    movzbl (%rbx), %eax
+    testb %al, %al
     jz .lef_done
-    cmp al, 10
+    cmpb $'\n', %al
     je .lef_found_newline
-    inc rbx
+    incq %rbx
     jmp .lef_next_line
 .lef_found_newline:
-    inc rbx
+    incq %rbx
     jmp .lef_parse_loop
 
 .lef_done:
-    mov eax, 1
+    movl $1, %eax
     jmp .lef_return
 
 .lef_not_found:
-    xor eax, eax
+    xorl %eax, %eax
 
 .lef_return:
-    pop r15
-    pop r14
-    pop r13
-    pop r12
-    pop rbx
+    popq %r15
+    popq %r14
+    popq %r13
+    popq %r12
+    popq %rbx
     ret
 
 # Move on to the next case of the loaded expected file
 # Returns: 1 if there was one, 0 if not
 load_next_case:
-    push rbx
-    push r12
-    push r13
-    push r14
-    push r15
-    mov rbx, [rip + expected_next_case]
-    test rbx, rbx
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    pushq %r14
+    pushq %r15
+    movq expected_next_case(%rip), %rbx
+    testq %rbx, %rbx
     jnz .lef_parse_case
-    xor eax, eax
+    xorl %eax, %eax
     jmp .lef_return
 
-# Parse " path:content" at rbx + 2
-# rdi = path buffer, rsi = content buffer
-# Returns: al = 1 if well formed, content length in r12
+# Parse " path:content" at %rbx + 2
+# %rdi = path buffer, %rsi = content buffer
+# Returns: %al = 1 if well formed, content length in %r12
 parse_path_content:
-    push rsi
-    xor r12d, r12d
-    add rbx, 2
+    pushq %rsi
+    xorl %r12d, %r12d
+    addq $2, %rbx
 .ppc_path:
-    movzx eax, byte ptr [rbx]
-    cmp al, ':'
+    movzbl (%rbx), %eax
+    cmpb $':', %al
     je .ppc_content
-    cmp al, 10
+    cmpb $'\n', %al
     je .ppc_malformed
-    test al, al
+    testb %al, %al
     jz .ppc_malformed
-    mov [rdi], al
-    inc rdi
-    inc rbx
+    movb %al, (%rdi)
+    incq %rdi
+    incq %rbx
     jmp .ppc_path
 .ppc_content:
-    mov byte ptr [rdi], 0
-    inc rbx
-    pop rdi
+    movb $0, (%rdi)
+    incq %rbx
+    popq %rdi
     call parse_escaped_content
-    mov eax, 1
+    movl $1, %eax
     ret
 .ppc_malformed:
-    pop rsi
-    xor eax, eax
+    popq %rsi
+    xorl %eax, %eax
     ret
 
-# Parse escaped content from rbx to buffer at rdi
+# Parse escaped content from %rbx to buffer at %rdi
 # Handles \n and \\ escape sequences
-# Updates rbx to point past content, returns length in r12
-# rdi = destination buffer, rbx = source position (global)
+# Updates %rbx to point past content, returns length in %r12
+# %rdi = destination buffer, %rbx = source position (global)
 parse_escaped_content:
-    xor r12d, r12d                  # length counter
+    xorl %r12d, %r12d               # length counter
 .pec_loop:
-    movzx eax, byte ptr [rbx]
-    cmp al, 10                      # newline = end
+    movzbl (%rbx), %eax
+    cmpb $'\n', %al                 # the end
     je .pec_done
-    cmp al, 0                       # null = end
+    cmpb $0, %al                    # null = end
     je .pec_done
-    cmp r12d, OUTPUT_MAX_LEN
+    cmpl $OUTPUT_MAX_LEN, %r12d
     jge .pec_done
-    cmp al, '\\'
+    cmpb $'\\', %al
     jne .pec_store
-    movzx ecx, byte ptr [rbx + 1]
-    cmp cl, 'n'
+    movzbl 1(%rbx), %ecx
+    cmpb $'n', %cl
     jne .pec_check_bs
-    mov byte ptr [rdi + r12], 10    # \n -> newline
-    inc r12d
-    add rbx, 2
+    movb $'\n', (%rdi, %r12)
+    incl %r12d
+    addq $2, %rbx
     jmp .pec_loop
 .pec_check_bs:
-    cmp cl, '\\'
+    cmpb $'\\', %cl
     jne .pec_store
-    mov byte ptr [rdi + r12], '\\'  # \\ -> backslash
-    inc r12d
-    add rbx, 2
+    movb $'\\', (%rdi, %r12)        # \\ -> backslash
+    incl %r12d
+    addq $2, %rbx
     jmp .pec_loop
 .pec_store:
-    mov [rdi + r12], al
-    inc r12d
-    inc rbx
+    movb %al, (%rdi, %r12)
+    incl %r12d
+    incq %rbx
     jmp .pec_loop
 .pec_done:
-    mov byte ptr [rdi + r12], 0     # null terminate
+    movb $0, (%rdi, %r12)           # null terminate
     ret

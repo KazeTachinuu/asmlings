@@ -1,139 +1,140 @@
 .section .text
 
-# Look inside an exercise that ptrace has stopped. r12 = child pid
+# Look inside an exercise that ptrace has stopped. %r12 = child pid
 
-# edi = request, r10 = data
+# %edi = request, %r10 = data
 ptrace_child:
-    mov rax, SYS_PTRACE
-    mov rsi, r12
-    xor edx, edx
+    movq $SYS_PTRACE, %rax
+    movq %r12, %rsi
+    xorl %edx, %edx
     syscall
     ret
 
 save_regs:
-    mov edi, PTRACE_GETREGS
-    lea r10, [rip + run_regs]
+    movl $PTRACE_GETREGS, %edi
+    leaq run_regs(%rip), %r10
     call ptrace_child
-    test rax, rax
+    testq %rax, %rax
     js .sr_done
-    mov qword ptr [rip + run_has_regs], 1
+    movq $1, run_has_regs(%rip)
 .sr_done:
     ret
 
 # Remember the first system call that fails, and why
 save_syscall:
-    mov rax, SYS_PTRACE
-    mov edi, PTRACE_SYSCALL_INFO
-    mov rsi, r12
-    mov edx, SYSCALL_INFO_SIZE
-    lea r10, [rip + run_syscall_info]
+    movq $SYS_PTRACE, %rax
+    movl $PTRACE_SYSCALL_INFO, %edi
+    movq %r12, %rsi
+    movl $SYSCALL_INFO_SIZE, %edx
+    leaq run_syscall_info(%rip), %r10
     syscall
-    test rax, rax
+    testq %rax, %rax
     jle .sy_done
     # struct ptrace_syscall_info: what at 0, then number or result at 24
-    mov rax, [rip + run_syscall_info + 24]
-    cmp byte ptr [rip + run_syscall_info], 1
+    movq run_syscall_info+24(%rip), %rax
+    cmpb $1, run_syscall_info(%rip)
     jne .sy_result
-    mov [rip + run_syscall], rax
-    cmp rax, SYS_WRITE
+    movq %rax, run_syscall(%rip)
+    cmpq $SYS_WRITE, %rax
     jne .sy_done
-    mov qword ptr [rip + run_did_write], 1
+    movq $1, run_did_write(%rip)
     ret
 .sy_result:
-    cmp byte ptr [rip + run_syscall_info + 32], 0   # is_error
+    cmpb $0, run_syscall_info+32(%rip)              # is_error
     je .sy_done
-    cmp qword ptr [rip + run_failed_error], 0
+    cmpq $0, run_failed_error(%rip)
     jne .sy_done
-    neg rax
-    mov [rip + run_failed_error], rax
-    mov rax, [rip + run_syscall]
-    mov [rip + run_failed_syscall], rax
+    negq %rax
+    movq %rax, run_failed_error(%rip)
+    movq run_syscall(%rip), %rax
+    movq %rax, run_failed_syscall(%rip)
 .sy_done:
     ret
 
 # Copy the variables of the exercise: the writable part of the program
 save_data:
-    cmp byte ptr [rip + test_use_gcc], 0
+    cmpb $0, test_use_gcc(%rip)
     jne .sd_done
-    mov rdi, [rip + exe_path]
-    lea rsi, [rip + discard_buffer]
-    mov edx, 1024
+    movq exe_path(%rip), %rdi
+    leaq discard_buffer(%rip), %rsi
+    movl $1024, %edx
     call read_file
-    cmp rax, 64
+    cmpq $64, %rax
     jl .sd_done
     # ELF program headers: 56 bytes each, their number at 56, first one at 64
-    movzx ecx, word ptr [rip + discard_buffer + 56]
-    lea rdx, [rip + discard_buffer + 64]
+    movzwl discard_buffer+56(%rip), %ecx
+    leaq discard_buffer+64(%rip), %rdx
 .sd_header:
-    dec ecx
+    decl %ecx
     js .sd_done
-    cmp dword ptr [rdx], 1          # PT_LOAD
+    cmpl $1, (%rdx)                 # PT_LOAD
     jne .sd_next
-    test dword ptr [rdx + 4], 2     # PF_W
+    testl $2, 4(%rdx)               # PF_W
     jnz .sd_found
 .sd_next:
-    add rdx, 56
+    addq $56, %rdx
     jmp .sd_header
 .sd_found:
-    mov rsi, [rdx + 16]             # address
-    mov rcx, [rdx + 40]             # size
-    mov [rip + run_data_address], rsi
-    mov [rip + run_data_size], rcx
-    mov eax, DATA_MAX
-    cmp rcx, rax
-    cmova rcx, rax
-    lea rdi, [rip + run_data]
+    movq 16(%rdx), %rsi             # address
+    movq 40(%rdx), %rcx             # size
+    movq %rsi, run_data_address(%rip)
+    movq %rcx, run_data_size(%rip)
+    movl $DATA_MAX, %eax
+    cmpq %rax, %rcx
+    cmova %rax, %rcx
+    leaq run_data(%rip), %rdi
     call copy_from_child
     jne .sd_done
-    mov [rip + run_data_len], rcx
+    movq %rcx, run_data_len(%rip)
 .sd_done:
     ret
 
 # Copy the last values the exercise pushed and did not pop
 save_stack:
-    cmp qword ptr [rip + run_has_regs], 0
+    cmpq $0, run_has_regs(%rip)
     je .ss_done
-    mov rsi, [rip + run_regs + REG_RSP]
-    mov r9, [rip + run_start_rsp]
-    sub r9, rsi
+    movq run_regs+REG_RSP(%rip), %rsi
+    movq run_start_rsp(%rip), %r9
+    subq %rsi, %r9
     jle .ss_done                    # empty, or popped too much
-    test r9, 7
+    testq $7, %r9
     jnz .ss_done
-    shr r9, 3                       # values in all
-    mov ecx, STACK_MAX
-    cmp r9, rcx
-    cmovb rcx, r9
-    shl rcx, 3
+    shrq $3, %r9                    # values in all
+    movl $STACK_MAX, %ecx
+    cmpq %rcx, %r9
+    cmovb %r9, %rcx
+    shlq $3, %rcx
 
-    lea rdi, [rip + run_stack]
+    leaq run_stack(%rip), %rdi
     call copy_from_child
     jne .ss_done
-    mov [rip + run_stack_count], r9
+    movq %r9, run_stack_count(%rip)
 .ss_done:
     ret
 
 # Copy 8 bytes at a time: every kernel allows it, unlike process_vm_readv
-# rdi = our buffer, rsi = address in the child, rcx = length. Keeps r9 and rcx
+# %rdi = our buffer, %rsi = address in the child, %rcx = length
+# Keeps %r9 and %rcx
 # Returns: ZF set if everything was copied
 copy_from_child:
-    push rbx
-    push rcx                        # syscall overwrites it
-    mov rbx, rcx                    # bytes left
-    mov r10, rdi                    # to
-    mov rdx, rsi                    # from
-    mov rsi, r12
+    pushq %rbx
+    pushq %rcx                      # syscall overwrites it
+    movq %rcx, %rbx                 # bytes left
+    movq %rdi, %r10                 # to
+    movq %rsi, %rdx                 # from
+    movq %r12, %rsi
 .cfc_next:
-    mov rax, SYS_PTRACE
-    mov edi, PTRACE_PEEKDATA
+    movq $SYS_PTRACE, %rax
+    movl $PTRACE_PEEKDATA, %edi
     syscall
-    test rax, rax
+    testq %rax, %rax
     jnz .cfc_done
-    add rdx, 8
-    add r10, 8
-    sub rbx, 8
+    addq $8, %rdx
+    addq $8, %r10
+    subq $8, %rbx
     ja .cfc_next
-    xor eax, eax
+    xorl %eax, %eax
 .cfc_done:
-    pop rcx
-    pop rbx
+    popq %rcx
+    popq %rbx
     ret

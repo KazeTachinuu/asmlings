@@ -3,219 +3,219 @@
 # Find the first exercise that does not pass, running them in order
 # Returns: pointer or 0
 find_incomplete:
-    push rbx
-    xor ebx, ebx
+    pushq %rbx
+    xorl %ebx, %ebx
 .fi_loop:
-    cmp rbx, [rip + exercise_count]
+    cmpq exercise_count(%rip), %rbx
     jge .fi_none
-    mov rdi, rbx
+    movq %rbx, %rdi
     call get_exercise_ptr
-    push rax
-    mov rdi, rax
+    pushq %rax
+    movq %rax, %rdi
     call check_exercise
-    pop rdi
-    cmp eax, STATE_PASSED
+    popq %rdi
+    cmpl $STATE_PASSED, %eax
     jne .fi_found
-    inc rbx
+    incq %rbx
     jmp .fi_loop
 .fi_found:
-    mov rax, rdi
-    pop rbx
+    movq %rdi, %rax
+    popq %rbx
     ret
 .fi_none:
-    xor eax, eax
-    pop rbx
+    xorl %eax, %eax
+    popq %rbx
     ret
 
-# "Checking your progress   12/48". rbx = exercises already checked
+# "Checking your progress   12/48". %rbx = exercises already checked
 print_scanning:
-    cmp byte ptr [rip + stdout_is_tty], 0
+    cmpb $0, stdout_is_tty(%rip)
     je .psc_done
-    lea rdi, [rip + clear_line]
+    leaq clear_line(%rip), %rdi
     call print_str
-    lea rdi, [rip + msg_scanning]
+    leaq msg_scanning(%rip), %rdi
     call print_str
-    mov rdi, rbx
+    movq %rbx, %rdi
     call print_number
-    lea rdi, [rip + msg_slash]
+    leaq msg_slash(%rip), %rdi
     call print_str
-    mov rdi, [rip + exercise_count]
+    movq exercise_count(%rip), %rdi
     jmp print_number
 .psc_done:
     ret
 
 # Check every exercise and record the states
 check_all:
-    push rbx
-    push r12
-    xor ebx, ebx
+    pushq %rbx
+    pushq %r12
+    xorl %ebx, %ebx
 .ca_loop:
-    cmp rbx, [rip + exercise_count]
+    cmpq exercise_count(%rip), %rbx
     jge .ca_done
     call print_scanning
-    mov rdi, rbx
+    movq %rbx, %rdi
     call get_exercise_ptr
-    mov rdi, rax
+    movq %rax, %rdi
     call check_exercise
-    inc rbx
+    incq %rbx
     jmp .ca_loop
 .ca_done:
-    lea rdi, [rip + clear_line]
-    cmp byte ptr [rip + stdout_is_tty], 0
+    leaq clear_line(%rip), %rdi
+    cmpb $0, stdout_is_tty(%rip)
     je .ca_quiet
     call print_str
 .ca_quiet:
     call remove_exe
-    pop r12
-    pop rbx
+    popq %r12
+    popq %rbx
     ret
 
 # Returns: number of exercises whose recorded state is "passed"
 count_passed:
-    xor eax, eax
-    lea rdi, [rip + exercises + MAX_PATH]
-    mov rcx, [rip + exercise_count]
+    xorl %eax, %eax
+    leaq exercises+MAX_PATH(%rip), %rdi
+    movq exercise_count(%rip), %rcx
 .cp_loop:
-    test rcx, rcx
+    testq %rcx, %rcx
     jz .cp_done
-    cmp byte ptr [rdi], STATE_PASSED
+    cmpb $STATE_PASSED, (%rdi)
     jne .cp_next
-    inc rax
+    incq %rax
 .cp_next:
-    add rdi, EXERCISE_SIZE
-    dec rcx
+    addq $EXERCISE_SIZE, %rdi
+    decq %rcx
     jmp .cp_loop
 .cp_done:
     ret
 
-# First exercise not recorded as passed, searching from index rdi and wrapping
+# First exercise not recorded as passed, searching from index %rdi and wrapping
 # Returns: pointer, or 0 if all passed
 next_unsolved:
-    push rbx
-    push r12
-    mov rbx, rdi
-    mov r12, [rip + exercise_count]
+    pushq %rbx
+    pushq %r12
+    movq %rdi, %rbx
+    movq exercise_count(%rip), %r12
 .nu_loop:
-    test r12, r12
+    testq %r12, %r12
     jz .nu_none
-    cmp rbx, [rip + exercise_count]
+    cmpq exercise_count(%rip), %rbx
     jl .nu_check
-    xor ebx, ebx
+    xorl %ebx, %ebx
 .nu_check:
-    mov rdi, rbx
+    movq %rbx, %rdi
     call get_exercise_ptr
-    cmp byte ptr [rax + MAX_PATH], STATE_PASSED
+    cmpb $STATE_PASSED, MAX_PATH(%rax)
     jne .nu_done
-    inc rbx
-    dec r12
+    incq %rbx
+    decq %r12
     jmp .nu_loop
 .nu_none:
-    xor eax, eax
+    xorl %eax, %eax
 .nu_done:
-    pop r12
-    pop rbx
+    popq %r12
+    popq %rbx
     ret
 
 # Find exercise by name: "05_registers.s", with or without the folder, the
 # number and the ".s"
-# rdi = name, Returns: pointer or 0
+# %rdi = name, Returns: pointer or 0
 find_exercise_by_name:
-    push rbx
-    push r12
-    push r13
+    pushq %rbx
+    pushq %r12
+    pushq %r13
     call get_filename_ptr
-    mov r12, rax
-    xor ebx, ebx
+    movq %rax, %r12
+    xorl %ebx, %ebx
 .febn_name_loop:
-    cmp rbx, [rip + exercise_count]
+    cmpq exercise_count(%rip), %rbx
     jge .febn_name_none
-    mov rdi, rbx
+    movq %rbx, %rdi
     call get_exercise_ptr
-    mov rdi, rax
+    movq %rax, %rdi
     call get_filename_ptr
-    mov r13, rax
-    mov rdi, rax
+    movq %rax, %r13
+    movq %rax, %rdi
     call name_matches
-    test eax, eax
+    testl %eax, %eax
     jnz .febn_name_found
-    lea rdi, [r13 + 3]              # after "05_"
+    leaq 3(%r13), %rdi              # after "05_"
     call name_matches
-    test eax, eax
+    testl %eax, %eax
     jnz .febn_name_found
-    inc rbx
+    incq %rbx
     jmp .febn_name_loop
 .febn_name_none:
-    xor eax, eax
+    xorl %eax, %eax
     jmp .febn_name_done
 .febn_name_found:
-    mov rdi, rbx
+    movq %rbx, %rdi
     call get_exercise_ptr
 .febn_name_done:
-    pop r13
-    pop r12
-    pop rbx
+    popq %r13
+    popq %r12
+    popq %rbx
     ret
 
-# Compare a file name (rdi) with the name searched (r12). ".s" is optional.
+# Compare a file name (%rdi) with the name searched (%r12). ".s" is optional.
 # Returns: 1 if they match
 name_matches:
-    mov rsi, r12
+    movq %r12, %rsi
 .nm_loop:
-    mov al, [rsi]
-    test al, al
+    movb (%rsi), %al
+    testb %al, %al
     jz .nm_end
-    cmp al, [rdi]
+    cmpb (%rdi), %al
     jne .nm_differ
-    inc rdi
-    inc rsi
+    incq %rdi
+    incq %rsi
     jmp .nm_loop
 .nm_differ:
-    xor eax, eax
+    xorl %eax, %eax
     ret
 .nm_end:
-    cmp rsi, r12
+    cmpq %r12, %rsi
     je .nm_differ                   # empty name
-    cmp byte ptr [rdi], 0
-    mov eax, 1
+    cmpb $0, (%rdi)
+    movl $1, %eax
     je .nm_done
-    lea rsi, [rip + ext_s]          # is only ".s" left?
+    leaq ext_s(%rip), %rsi          # is only ".s" left?
     jmp str_equals
 .nm_done:
     ret
 
 # Find exercise by number: "5" and "05" both work
-# rdi = number string, Returns: pointer or 0
+# %rdi = number string, Returns: pointer or 0
 find_exercise_by_num:
-    push rbx
-    push r12
-    push r13
-    mov rbx, rdi
+    pushq %rbx
+    pushq %r12
+    pushq %r13
+    movq %rdi, %rbx
     call parse_decimal
-    cmp rdi, rbx
+    cmpq %rbx, %rdi
     je .febn_none                   # no digit
-    cmp byte ptr [rdi], 0
+    cmpb $0, (%rdi)
     jne .febn_none                  # something after the digits
-    mov r12d, eax
-    xor ebx, ebx
+    movl %eax, %r12d
+    xorl %ebx, %ebx
 .febn_loop:
-    cmp rbx, [rip + exercise_count]
+    cmpq exercise_count(%rip), %rbx
     jge .febn_none
-    mov rdi, rbx
+    movq %rbx, %rdi
     call get_exercise_ptr
-    mov r13, rax
-    mov rdi, rax
+    movq %rax, %r13
+    movq %rax, %rdi
     call get_filename_ptr
-    mov rdi, rax
+    movq %rax, %rdi
     call parse_decimal
-    cmp eax, r12d
-    mov rax, r13
+    cmpl %r12d, %eax
+    movq %r13, %rax
     je .febn_done
-    inc rbx
+    incq %rbx
     jmp .febn_loop
 .febn_none:
-    xor eax, eax
+    xorl %eax, %eax
 .febn_done:
-    pop r13
-    pop r12
-    pop rbx
+    popq %r13
+    popq %r12
+    popq %rbx
     ret

@@ -1,80 +1,80 @@
 .section .text
 
-# Collect what the exercise prints. r12 = child pid
+# Collect what the exercise prints. %r12 = child pid
 
 # Read whatever the exercise printed so far
-# edi = how long to wait for something, in ms
+# %edi = how long to wait for something, in ms
 # Returns: number of streams that had data or closed
 drain_output:
-    push rbx
-    mov edx, edi
-    mov rax, SYS_POLL
-    lea rdi, [rip + run_fds]
-    mov esi, 2
+    pushq %rbx
+    movl %edi, %edx
+    movq $SYS_POLL, %rax
+    leaq run_fds(%rip), %rdi
+    movl $2, %esi
     syscall
-    mov rbx, rax
-    test rax, rax
+    movq %rax, %rbx
+    testq %rax, %rax
     jle .do_done
-    lea rdi, [rip + run_fds]
-    lea rsi, [rip + actual_output]
-    lea rdx, [rip + actual_out_len]
+    leaq run_fds(%rip), %rdi
+    leaq actual_output(%rip), %rsi
+    leaq actual_out_len(%rip), %rdx
     call drain_stream
-    lea rdi, [rip + run_fds + 8]
-    lea rsi, [rip + actual_stderr]
-    lea rdx, [rip + actual_err_len]
+    leaq run_fds+8(%rip), %rdi
+    leaq actual_stderr(%rip), %rsi
+    leaq actual_err_len(%rip), %rdx
     call drain_stream
 .do_done:
-    mov rax, rbx
-    pop rbx
+    movq %rbx, %rax
+    popq %rbx
     ret
 
-# rdi = pollfd, rsi = buffer, rdx = pointer to its length
+# %rdi = pollfd, %rsi = buffer, %rdx = pointer to its length
 drain_stream:
-    push rbx
-    push r12
-    cmp word ptr [rdi + 6], 0       # revents
+    pushq %rbx
+    pushq %r12
+    cmpw $0, 6(%rdi)                # revents
     je .ds_done
-    mov rbx, rdi
-    mov r12, rdx
-    mov rcx, [r12]
-    add rsi, rcx
-    mov edx, OUTPUT_MAX_LEN
-    sub rdx, rcx
+    movq %rdi, %rbx
+    movq %rdx, %r12
+    movq (%r12), %rcx
+    addq %rcx, %rsi
+    movl $OUTPUT_MAX_LEN, %edx
+    subq %rcx, %rdx
     jnz .ds_read
-    lea rsi, [rip + discard_buffer] # full: keep the pipe moving, drop the rest
-    mov edx, 4096
-    lea r12, [rip + run_time]       # scratch, the count is not wanted
+    leaq discard_buffer(%rip), %rsi # full: keep the pipe moving, drop the rest
+    movl $4096, %edx
+    leaq run_time(%rip), %r12       # scratch, the count is not wanted
 .ds_read:
-    mov rax, SYS_READ
-    mov edi, [rbx]
+    movq $SYS_READ, %rax
+    movl (%rbx), %edi
     syscall
-    cmp rax, -EAGAIN
+    cmpq $-EAGAIN, %rax
     je .ds_done                     # nothing, see watch_pipe
-    test rax, rax
+    testq %rax, %rax
     jle .ds_eof
-    add [r12], rax
+    addq %rax, (%r12)
     jmp .ds_done
 .ds_eof:
-    mov edi, [rbx]
+    movl (%rbx), %edi
     call close_fd
-    mov dword ptr [rbx], -1         # poll ignores negative fds
+    movl $-1, (%rbx)                # poll ignores negative fds
 .ds_done:
-    pop r12
-    pop rbx
+    popq %r12
+    popq %rbx
     ret
 
 # The exercise is dead: read what is left in the pipes and close them
 finish_output:
-    mov rax, SYS_KILL
-    mov rdi, r12
-    neg rdi                         # the whole group
-    mov esi, SIGKILL
+    movq $SYS_KILL, %rax
+    movq %r12, %rdi
+    negq %rdi                       # the whole group
+    movl $SIGKILL, %esi
     syscall
-    xor edi, edi
+    xorl %edi, %edi
     call drain_output
-    test rax, rax
+    testq %rax, %rax
     jg finish_output
-    mov edi, [rip + run_fds]
+    movl run_fds(%rip), %edi
     call close_fd
-    mov edi, [rip + run_fds + 8]
+    movl run_fds+8(%rip), %edi
     jmp close_fd

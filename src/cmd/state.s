@@ -2,244 +2,244 @@
 
 # Show the registers, the variables and the stack of the exercise
 
-# Print the non-zero registers of run_regs, and %rdi, as GDB does. rdi = title
+# Print the non-zero registers of run_regs, and %rdi, as GDB does. %rdi = title
 # A program starts with all of them at zero, so these are the ones it used.
 print_registers:
-    push rbx
-    push r12
+    pushq %rbx
+    pushq %r12
     call print_section
     call print_registers_command
-    lea rbx, [rip + reg_table]
+    leaq reg_table(%rip), %rbx
 .prg_loop:
     call next_register
-    test rax, rax
+    testq %rax, %rax
     jz .prg_done
-    mov r12, rax
-    lea rdi, [rip + msg_indent]
+    movq %rax, %r12
+    leaq msg_indent(%rip), %rdi
     call print_str
-    mov rdi, r12
+    movq %r12, %rdi
     call print_str
-    mov rdi, r12
-    mov esi, GDB_NAME_WIDTH
+    movq %r12, %rdi
+    movl $GDB_NAME_WIDTH, %esi
     call print_padding
-    mov rdi, [rbx - 8]
-    lea rax, [rip + run_regs]
-    mov r12, [rax + rdi]
-    mov rdi, r12
+    movq -8(%rbx), %rdi
+    leaq run_regs(%rip), %rax
+    movq (%rax, %rdi), %r12
+    movq %r12, %rdi
     call format_hex
-    push rax
-    mov rdi, rax
+    pushq %rax
+    movq %rax, %rdi
     call print_str
-    pop rdi
-    mov esi, GDB_HEX_WIDTH
+    popq %rdi
+    movl $GDB_HEX_WIDTH, %esi
     call print_padding
-    mov rdi, r12
-    cmp qword ptr [rbx - 8], REG_RBP    # for GDB, always an address
+    movq %r12, %rdi
+    cmpq $REG_RBP, -8(%rbx)             # for GDB, always an address
     je .prg_hex
     call format_signed
     jmp .prg_value
 .prg_hex:
     call format_hex
 .prg_value:
-    mov rdi, rax
-    push rax
+    movq %rax, %rdi
+    pushq %rax
     call print_str
-    pop rdi
-    cmp qword ptr [rip + term_width], GDB_NOTE_FROM
+    popq %rdi
+    cmpq $GDB_NOTE_FROM, term_width(%rip)
     jl .prg_eol
-    push rdi
-    mov rdi, r12
+    pushq %rdi
+    movq %r12, %rdi
     call name_address
-    pop rdi
-    test rax, rax
+    popq %rdi
+    testq %rax, %rax
     jz .prg_eol
-    push rax
-    mov esi, GDB_VALUE_WIDTH
+    pushq %rax
+    movl $GDB_VALUE_WIDTH, %esi
     call print_padding
-    lea rdi, [rip + style_dim]
-    pop rsi
+    leaq style_dim(%rip), %rdi
+    popq %rsi
     call print_colored
 .prg_eol:
     call print_newline
     jmp .prg_loop
 .prg_done:
-    pop r12
-    pop rbx
+    popq %r12
+    popq %rbx
     ret
 
 # The command that shows them in GDB, once GDB has been taught
 print_registers_command:
-    cmp byte ptr [rip + knows_gdb], 0
+    cmpb $0, knows_gdb(%rip)
     je .prc_none
-    push rbx
-    lea rdi, [rip + discard_buffer]
-    lea rsi, [rip + msg_gdb_registers]
+    pushq %rbx
+    leaq discard_buffer(%rip), %rdi
+    leaq msg_gdb_registers(%rip), %rsi
     call str_copy
-    lea rbx, [rip + reg_table]
+    leaq reg_table(%rip), %rbx
 .prc_loop:
     call next_register
-    test rax, rax
+    testq %rax, %rax
     jz .prc_done
-    push rax
-    lea rdi, [rip + discard_buffer]
-    lea rsi, [rip + msg_space]
+    pushq %rax
+    leaq discard_buffer(%rip), %rdi
+    leaq msg_space(%rip), %rsi
     call str_append
-    pop rsi
-    lea rdi, [rip + discard_buffer]
+    popq %rsi
+    leaq discard_buffer(%rip), %rdi
     call str_append
     jmp .prc_loop
 .prc_done:
-    lea rdi, [rip + msg_indent]
+    leaq msg_indent(%rip), %rdi
     call print_str
-    lea rdi, [rip + style_dim]
+    leaq style_dim(%rip), %rdi
     call print_str
-    lea rdi, [rip + discard_buffer]
-    mov esi, 4
+    leaq discard_buffer(%rip), %rdi
+    movl $4, %esi
     call print_wrapped
     call print_reset
     call print_newline
-    pop rbx
+    popq %rbx
 .prc_none:
     ret
 
-# Find the next register to show. rbx = place in reg_table, updated
-# Returns: its name, with its offset at rbx - 8. 0 at the end
+# Find the next register to show. %rbx = place in reg_table, updated
+# Returns: its name, with its offset at %rbx - 8. 0 at the end
 next_register:
-    mov rax, rbx
-    cmp qword ptr [rbx], 0
+    movq %rbx, %rax
+    cmpq $0, (%rbx)
     je .nr_none
-    add rbx, 16
-    mov rcx, [rax + 8]
-    cmp ecx, REG_RDI                # the exit code: 0 is worth showing
+    addq $16, %rbx
+    movq 8(%rax), %rcx
+    cmpl $REG_RDI, %ecx             # the exit code: 0 is worth showing
     je .nr_done
-    lea rdx, [rip + run_regs]
-    cmp qword ptr [rdx + rcx], 0
+    leaq run_regs(%rip), %rdx
+    cmpq $0, (%rdx, %rcx)
     je next_register
 .nr_done:
     ret
 .nr_none:
-    xor eax, eax
+    xorl %eax, %eax
     ret
 
-# Print the variables of .data, when there are some. rdi = title
+# Print the variables of .data, when there are some. %rdi = title
 print_variables:
-    cmp qword ptr [rip + run_data_len], 0
+    cmpq $0, run_data_len(%rip)
     je .pv_none
-    push rdi
-    lea rsi, [rip + run_data]
-    mov rdx, [rip + run_data_len]
+    pushq %rdi
+    leaq run_data(%rip), %rsi
+    movq run_data_len(%rip), %rdx
     call write_log
-    test eax, eax
+    testl %eax, %eax
     jz .pv_done
-    mov rdi, [rip + run_data_address]
+    movq run_data_address(%rip), %rdi
     call format_hex
-    mov rdx, rax
-    lea rdi, [rip + variables_script]
-    lea rsi, [rip + tmp_exe]
-    xor ecx, ecx
+    movq %rax, %rdx
+    leaq variables_script(%rip), %rdi
+    leaq tmp_exe(%rip), %rsi
+    xorl %ecx, %ecx
     call run_script
-    test eax, eax
+    testl %eax, %eax
     jz .pv_done
-    mov rdi, [rsp]
+    movq (%rsp), %rdi
     call print_section
     call print_log
 .pv_done:
-    pop rdi
+    popq %rdi
 .pv_none:
     ret
 
-# Print what the exercise left on the stack, as GDB does. rdi = title
+# Print what the exercise left on the stack, as GDB does. %rdi = title
 # With the C library, the stack is mostly not the learner's.
 print_stack:
-    cmp byte ptr [rip + test_use_gcc], 0
+    cmpb $0, test_use_gcc(%rip)
     jne .pst_none
-    cmp qword ptr [rip + run_stack_count], 0
+    cmpq $0, run_stack_count(%rip)
     je .pst_none
-    push rdi
-    lea rsi, [rip + run_stack]
-    mov rdx, [rip + run_stack_count]
-    mov ecx, STACK_MAX
-    cmp rdx, rcx
-    cmova rdx, rcx
-    shl rdx, 3
+    pushq %rdi
+    leaq run_stack(%rip), %rsi
+    movq run_stack_count(%rip), %rdx
+    movl $STACK_MAX, %ecx
+    cmpq %rcx, %rdx
+    cmova %rcx, %rdx
+    shlq $3, %rdx
     call write_log
-    test eax, eax
+    testl %eax, %eax
     jz .pst_done
-    mov rdi, [rip + run_stack_count]
+    movq run_stack_count(%rip), %rdi
     call format_number
-    mov rcx, rax
-    mov rdi, [rip + run_regs + REG_RSP]
-    push rcx
+    movq %rax, %rcx
+    movq run_regs+REG_RSP(%rip), %rdi
+    pushq %rcx
     call format_hex
-    pop rcx
-    mov rdx, rax
-    lea rdi, [rip + stack_script]
-    lea rsi, [rip + tmp_exe]
+    popq %rcx
+    movq %rax, %rdx
+    leaq stack_script(%rip), %rdi
+    leaq tmp_exe(%rip), %rsi
     call run_script
-    test eax, eax
+    testl %eax, %eax
     jz .pst_done
-    mov rdi, [rsp]
+    movq (%rsp), %rdi
     call print_section
     call print_log
 .pst_done:
-    pop rdi
+    popq %rdi
 .pst_none:
     ret
 
-# Give bytes to a script, through the log. rsi = bytes, rdx = length
+# Give bytes to a script, through the log. %rsi = bytes, %rdx = length
 # Returns: 1 if it worked
 write_log:
-    push rsi
-    push rdx
-    mov rax, SYS_OPEN
-    lea rdi, [rip + tmp_log]
-    mov esi, O_WRONLY_CREAT_TRUNC
-    mov edx, FILE_PERM_RW
+    pushq %rsi
+    pushq %rdx
+    movq $SYS_OPEN, %rax
+    leaq tmp_log(%rip), %rdi
+    movl $O_WRONLY_CREAT_TRUNC, %esi
+    movl $FILE_PERM_RW, %edx
     syscall
-    pop rdx
-    pop rsi
-    test rax, rax
+    popq %rdx
+    popq %rsi
+    testq %rax, %rax
     js .wl_failed
-    push rax
-    mov rdi, rax
-    mov rax, SYS_WRITE
+    pushq %rax
+    movq %rax, %rdi
+    movq $SYS_WRITE, %rax
     syscall
-    pop rdi
+    popq %rdi
     call close_fd
-    mov eax, 1
+    movl $1, %eax
     ret
 .wl_failed:
-    xor eax, eax
+    xorl %eax, %eax
     ret
 
-# Say where an address is. rdi = address, preserved
+# Say where an address is. %rdi = address, preserved
 # Returns: a name, or 0 if it does not look like an address
 name_address:
-    lea rax, [rip + msg_stack_address]
-    cmp rdi, [rip + run_regs + REG_RSP]
+    leaq msg_stack_address(%rip), %rax
+    cmpq run_regs+REG_RSP(%rip), %rdi
     jb .na_program
-    mov rcx, [rip + run_start_rsp]
-    sub rcx, rdi
-    cmp rcx, STACK_LIMIT            # much too low: %rsp itself is wrong
+    movq run_start_rsp(%rip), %rcx
+    subq %rdi, %rcx
+    cmpq $STACK_LIMIT, %rcx         # much too low: %rsp itself is wrong
     jg .na_program
-    cmp rcx, -ARGUMENTS_SIZE
+    cmpq $-ARGUMENTS_SIZE, %rcx
     jg .na_done
 .na_program:
     # The code is in one page, the constants and the variables come after it
-    mov rcx, [rip + run_start_rip]
-    and rcx, -4096
-    sub rcx, rdi
-    neg rcx                         # distance from the start of the code
-    lea rax, [rip + msg_code_address]
-    cmp rcx, 4096
+    movq run_start_rip(%rip), %rcx
+    andq $-4096, %rcx
+    subq %rdi, %rcx
+    negq %rcx                       # distance from the start of the code
+    leaq msg_code_address(%rip), %rax
+    cmpq $4096, %rcx
     jb .na_done
-    lea rax, [rip + msg_data_address]
-    cmp rcx, 8192
+    leaq msg_data_address(%rip), %rax
+    cmpq $8192, %rcx
     jb .na_done
-    mov rcx, rdi
-    sub rcx, [rip + run_data_address]
-    cmp rcx, [rip + run_data_size]
+    movq %rdi, %rcx
+    subq run_data_address(%rip), %rcx
+    cmpq run_data_size(%rip), %rcx
     jb .na_done
-    xor eax, eax
+    xorl %eax, %eax
 .na_done:
     ret

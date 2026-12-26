@@ -2,71 +2,71 @@
 .global _start
 
 _start:
-    mov rbp, rsp                    # [rbp] = argc, [rbp + 8] = argv[0]
-    mov rdi, [rbp]
-    lea rax, [rbp + rdi*8 + 16]     # envp comes after argv and its NULL
-    mov [rip + saved_envp], rax
+    movq %rsp, %rbp                 # (%rbp) = argc, 8(%rbp) = argv[0]
+    movq (%rbp), %rdi
+    leaq 16(%rbp, %rdi, 8), %rax    # envp comes after argv and its NULL
+    movq %rax, saved_envp(%rip)
 
     call init_output
 
     # A file name per process, so that two asmlings can run side by side
-    mov rax, SYS_GETPID
+    movq $SYS_GETPID, %rax
     syscall
-    mov rdi, rax
+    movq %rax, %rdi
     call format_hex
-    lea rdi, [rip + tmp_exe_pid]
-    lea rsi, [rax + 2]              # without "0x"
+    leaq tmp_exe_pid(%rip), %rdi
+    leaq 2(%rax), %rsi              # without "0x"
     call str_copy
 
-    lea rdi, [rip + tmp_log]
-    lea rsi, [rip + tmp_exe]
+    leaq tmp_log(%rip), %rdi
+    leaq tmp_exe(%rip), %rsi
     call str_copy
-    lea rdi, [rip + tmp_log]
-    lea rsi, [rip + ext_log]
+    leaq tmp_log(%rip), %rdi
+    leaq ext_log(%rip), %rsi
     call str_append
-    lea rdi, [rip + tmp_dir]
-    lea rsi, [rip + tmp_exe]
+    leaq tmp_dir(%rip), %rdi
+    leaq tmp_exe(%rip), %rsi
     call str_copy
-    lea rdi, [rip + tmp_dir]
-    lea rsi, [rip + ext_dir]
+    leaq tmp_dir(%rip), %rdi
+    leaq ext_dir(%rip), %rsi
     call str_append
 
     call catch_signals
 
-    lea rbx, [rip + commands]
-    cmp qword ptr [rbp], 1
+    leaq commands(%rip), %rbx
+    cmpq $1, (%rbp)
     jle .main_run                   # no command: the first one, watch
 
 .main_find:
-    mov rdi, [rbx]
-    test rdi, rdi
+    movq (%rbx), %rdi
+    testq %rdi, %rdi
     jz .main_unknown
-    mov rsi, [rbp + 16]
+    movq 16(%rbp), %rsi
     call str_equals
-    test eax, eax
+    testl %eax, %eax
     jnz .main_run
-    add rbx, 16
+    addq $16, %rbx
     jmp .main_find
 
 .main_run:
-    mov rdi, [rbp]
-    lea rsi, [rbp + 8]
-    call [rbx + 8]
-    mov edi, eax
+    movq (%rbp), %rdi
+    leaq 8(%rbp), %rsi
+    call *8(%rbx)
+    movl %eax, %edi
     jmp .main_exit
 
 .main_unknown:
-    lea rdi, [rip + msg_unknown_cmd]
+    leaq msg_unknown_cmd(%rip), %rdi
     call print_problem
     call cmd_help
-    mov edi, 1
+    movl $1, %edi
 .main_exit:
-    mov rax, SYS_EXIT
+    movq $SYS_EXIT, %rax
     syscall
 
 .main_help:
     call cmd_help
-    xor eax, eax
+    xorl %eax, %eax
     ret
 
 .section .data
